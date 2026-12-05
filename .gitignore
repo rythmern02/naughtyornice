@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+.DS_Store

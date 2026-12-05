@@ -1,0 +1,16 @@
+title = "naughtyornice secret scan"
+[extend]
+useDefault = true
+
+# Hedera / EVM private keys: 32-byte hex (optionally 0x) or DER-encoded ECDSA/ED25519 keys
+[[rules]]
+id = "hex-private-key"
+description = "32-byte hex private key assigned to a key-like variable"
+regex = '''(?i)(private[_-]?key|priv[_-]?key|operator[_-]?key|secret)\s*[:=]\s*["']?(0x)?[0-9a-f]{64}\b'''
+keywords = ["key", "secret"]
+
+[[rules]]
+id = "hedera-der-private-key"
+description = "Hedera DER-encoded private key"
+regex = '''\b30(2e|30)02010(0|1)30(05|07)06(03|052b8104000a)[0-9a-fA-F]{60,}\b'''
+keywords = ["302e", "3030"]
