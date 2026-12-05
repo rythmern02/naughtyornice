@@ -193,6 +193,9 @@ importers:
       '@hiero-ledger/sdk':
         specifier: 2.90.1
         version: 2.90.1
+      '@non/policy':
+        specifier: workspace:*
+        version: link:../policy
       '@non/shared':
         specifier: workspace:*
         version: link:../shared

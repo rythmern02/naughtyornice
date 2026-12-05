@@ -1,0 +1,45 @@
+import { readFileSync } from "node:fs";
+import { ElfName, Genome, HEDERA_MAINNET, HEDERA_TESTNET, HederaEntityId } from "@non/shared";
+import { z } from "zod";
+
+const csv = z
+  .string()
+  .transform((s) =>
+    s
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.url()).min(1));
+
+/** Everything an elf process needs, from the environment. Secrets never come from files in the repo. */
+export const ElfEnv = z.object({
+  HEDERA_NETWORK: z.enum([HEDERA_TESTNET, HEDERA_MAINNET]),
+  HEDERA_MIRROR_URL: z.url(),
+  ELF_NAME: ElfName,
+  ELF_ACCOUNT_ID: HederaEntityId,
+  ELF_PRIVATE_KEY: z.string().regex(/^(0x)?[0-9a-fA-F]{64}$/, "raw 32-byte ECDSA key hex"),
+  ELF_GENOME_PATH: z.string().min(1),
+  ELF_EPOCH_INPUT_CAP_USDC: z.string().regex(/^\d+(\.\d{1,6})?$/),
+  SUPPLIERS_PATH: z.string().min(1),
+  NON_LEDGER_TOPIC_ID: HederaEntityId,
+  X402_FACILITATOR_URLS: csv,
+  EPOCH_GENESIS_UNIX: z.coerce.number().int().positive(),
+  EPOCH_SECONDS: z.coerce.number().int().positive().default(21_600),
+  PORT: z.coerce.number().int().positive().default(8402),
+  PUBLIC_URL: z.url(),
+  JOURNAL_PATH: z.string().default("var/ledger-journal.jsonl"),
+});
+export type ElfEnv = z.infer<typeof ElfEnv>;
+
+export function loadGenome(path: string): Genome {
+  return Genome.parse(JSON.parse(readFileSync(path, "utf8")));
+}
+
+export function epochClock(genesis: number, seconds: number, now: () => number = () => Date.now()) {
+  return () => {
+    const t = Math.floor(now() / 1000);
+    if (t < genesis) throw new Error("before epoch genesis");
+    return Math.floor((t - genesis) / seconds);
+  };
+}
