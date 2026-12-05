@@ -8,7 +8,7 @@ import {
 } from "@non/policy";
 import type { PaymentRequirements } from "@x402/core/types";
 import type { ClientHederaSigner } from "@x402/hedera";
-import { buildX402Transfer, parseTransfer } from "./hedera.js";
+import { buildX402Transfer, normaliseTxId, parseTransfer } from "./hedera.js";
 
 export class PolicyDenied extends Error {
   constructor(readonly reason: string) {
@@ -28,7 +28,8 @@ export function createPolicySigner(deps: {
   policy: PolicyConfig;
   ledger: SpendLedger;
   epoch: () => number;
-  onReserved: (intent: PaymentIntent) => void;
+  /** Called before signing with the intent and the id of the transaction about to be signed. */
+  onReserved: (intent: PaymentIntent, hederaTxId: string) => void;
 }): ClientHederaSigner {
   return {
     accountId: deps.accountId,
@@ -58,7 +59,7 @@ export function createPolicySigner(deps: {
       if (!d2.allow) throw new PolicyDenied(d2.reason);
 
       deps.ledger.reserve(intent);
-      deps.onReserved(intent);
+      deps.onReserved(intent, normaliseTxId(tx.transactionId?.toString() ?? ""));
       const signed = await tx.sign(deps.key);
       return Buffer.from(signed.toBytes()).toString("base64");
     },

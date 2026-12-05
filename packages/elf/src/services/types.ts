@@ -41,6 +41,9 @@ export class RequiredInputUnavailable extends Error {}
  * Everything a service may do while running one paid request. Every buy goes through the
  * policy-gated Buyer and is recorded for the decision trail; the service never signs anything.
  */
+/** Below this much time left, a supplier call is not started. */
+const MIN_CALL_MS = 4_000;
+
 export class Job {
   readonly decisions: DecisionInput[] = [];
   modelUsed: string | null = null;
@@ -56,6 +59,8 @@ export class Job {
       supplierFor: (provides: Supplier["provides"]) => Supplier | null;
       now: () => Date;
       fetchImpl: typeof fetch;
+      /** Epoch ms by which the job must finish (the response still has to settle and travel). */
+      deadline?: number;
     },
   ) {}
 
@@ -95,10 +100,14 @@ export class Job {
     };
     if (opts.optional && this.deps.mode === "low-balance") return skip("low-balance");
     if (this.deps.buyer.isSuspended(supplier.id)) return skip("suspended");
+    const left =
+      this.deps.deadline === undefined ? undefined : this.deps.deadline - this.deps.now().getTime();
+    if (left !== undefined && left < MIN_CALL_MS) return skip("deadline");
     try {
       const p = await this.deps.buyer.buy(supplier, request, schema, {
         category: opts.category ?? "input",
         service: this.deps.service,
+        timeoutMs: left,
       });
       this.decisions.push({
         supplier: supplier.id,

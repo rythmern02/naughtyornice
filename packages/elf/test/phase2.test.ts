@@ -8,6 +8,7 @@ import express from "express";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BalanceMonitor, type Mode } from "../src/balance.js";
+import { Buyer } from "../src/buyer.js";
 import { workerEnv } from "../src/fleet-main.js";
 import { HcsWriter } from "../src/ledger.js";
 import { ModelRegistry } from "../src/models.js";
@@ -468,4 +469,156 @@ describe("fleet genomes", () => {
       );
     },
   );
+});
+
+describe("payments whose call failed after signing", () => {
+  const supplier = sup("vouch-price", "price");
+  const requirements = {
+    x402Version: 2,
+    resource: { url: supplier.url, description: "", mimeType: "application/json" },
+    accepts: [
+      {
+        scheme: "exact",
+        network: "hedera:testnet",
+        asset: "0.0.429274",
+        amount: "3000",
+        payTo: supplier.payTo,
+        maxTimeoutSeconds: 60,
+        extra: { feePayer: "0.0.7162784" },
+      },
+    ],
+  };
+  const setup = (result: string | null) => {
+    const lines: Array<Record<string, unknown>> = [];
+    const released: unknown[] = [];
+    const logs: string[] = [];
+    // valid-start long ago, so the on-chain check runs at once
+    const txId = "0.0.1001@1000000000.000000001";
+    const buyer = new Buyer({
+      elf: "tinsel.elves.naughtyornice.eth",
+      usdcTokenId: "0.0.429274",
+      policy: {} as never,
+      ledger: { release: (i: unknown) => released.push(i) } as never,
+      signer: (onReserved) => ({
+        accountId: "0.0.1001",
+        createPartiallySignedTransferTransaction: async () => {
+          onReserved(
+            {
+              network: "hedera:testnet",
+              token: "0.0.429274",
+              amount: 3000n,
+              payTo: supplier.payTo,
+              epoch: 4,
+            },
+            txId,
+          );
+          return Buffer.from("signed").toString("base64");
+        },
+      }),
+      txResult: async () => result,
+      writer: { write: async (l: Record<string, unknown>) => lines.push(l) } as never,
+      epoch: () => 4,
+      log: (e) => logs.push(e),
+      fetchImpl: async (_u, init) =>
+        new Headers(init?.headers).has("payment-signature")
+          ? new Response("upstream timeout", { status: 502 })
+          : new Response("{}", {
+              status: 402,
+              headers: {
+                "payment-required": Buffer.from(JSON.stringify(requirements)).toString("base64"),
+              },
+            }),
+    });
+    return { buyer, lines, released, logs, txId };
+  };
+  const settle = async (b: Buyer) => {
+    for (let i = 0; i < 50 && b.unresolved.size > 0; i++)
+      await new Promise((r) => setTimeout(r, 10));
+  };
+
+  it("writes the COST line when the transfer went through anyway", async () => {
+    const t = setup("SUCCESS");
+    await expect(
+      t.buyer.buy(supplier, {}, { parse: (x: unknown) => x } as never, {
+        category: "input",
+        service: "token-brief",
+      }),
+    ).rejects.toThrow();
+    await settle(t.buyer);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(t.lines).toHaveLength(1);
+    expect(t.lines[0]).toMatchObject({
+      type: "COST",
+      hederaTxId: t.txId,
+      amount: "0.003000",
+      counterparty: supplier.payTo,
+      epoch: 4,
+    });
+    expect(t.released).toHaveLength(0);
+  });
+
+  it("releases the reservation when the transfer never landed", async () => {
+    const t = setup(null);
+    await expect(
+      t.buyer.buy(supplier, {}, { parse: (x: unknown) => x } as never, {
+        category: "input",
+        service: "token-brief",
+      }),
+    ).rejects.toThrow();
+    await settle(t.buyer);
+    expect(t.lines).toHaveLength(0);
+    expect(t.released).toHaveLength(1);
+    expect(t.logs).toContain("buy.not_settled");
+  });
+
+  it("a job past its deadline skips optional inputs without calling the supplier", async () => {
+    let called = false;
+    const job = new Job({
+      service: "token-brief",
+      mode: "normal",
+      buyer: {
+        isSuspended: () => false,
+        buy: async () => {
+          called = true;
+        },
+      } as never,
+      mirror: {} as never,
+      model: null,
+      inferenceSupplier: null,
+      supplierFor: () => null,
+      now: () => new Date(10_000),
+      fetchImpl: fetch,
+      deadline: 12_000,
+    });
+    expect(await job.buy(supplier, {}, {} as never, { optional: true })).toBeNull();
+    expect(job.decisions).toEqual([
+      { supplier: "vouch-price", action: "skipped", reason: "deadline" },
+    ]);
+    await expect(job.buy(supplier, {}, {} as never, { optional: false })).rejects.toBeInstanceOf(
+      RequiredInputUnavailable,
+    );
+    expect(called).toBe(false);
+  });
+});
+
+describe("supplier suspension", () => {
+  it("suspends after two failures and retries once after the cooldown", () => {
+    const b = new Buyer({ log: () => {} } as never);
+    const fail = (b as unknown as { fail: (id: string, r: string) => void }).fail.bind(b);
+    const realNow = Date.now;
+    try {
+      let now = 1_000_000;
+      Date.now = () => now;
+      fail("s", "x");
+      expect(b.isSuspended("s")).toBe(false);
+      fail("s", "x");
+      expect(b.isSuspended("s")).toBe(true);
+      now += Buyer.SUSPENSION_MS;
+      expect(b.isSuspended("s")).toBe(false);
+      fail("s", "x");
+      expect(b.isSuspended("s")).toBe(true);
+    } finally {
+      Date.now = realNow;
+    }
+  });
 });

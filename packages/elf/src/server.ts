@@ -55,6 +55,8 @@ export interface ElfServerDeps {
   balance: BalanceMonitor;
   /** Highest price the elf may charge, as a multiple of its genome price, when inputs get dearer. */
   maxPriceMultiple: number;
+  /** Time budget for a paid job's supplier calls, in ms (Heroku's router gives a request 30 s). */
+  jobBudgetMs?: number;
   epoch: () => number;
   now: () => Date;
   fetchImpl?: typeof fetch;
@@ -345,6 +347,7 @@ export function createElfApp(deps: ElfServerDeps): Express {
       supplierFor,
       now: deps.now,
       fetchImpl: deps.fetchImpl ?? fetch,
+      deadline: deps.now().getTime() + (deps.jobBudgetMs ?? 20_000),
     });
     pending.job = job;
     try {

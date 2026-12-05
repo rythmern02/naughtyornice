@@ -1,20 +1,27 @@
 import { join } from "node:path";
 import { type PolicyConfig, SpendLedger } from "@non/policy";
-import { toAtomic, USDC } from "@non/shared";
+import { toAtomic, toMirrorTxId, USDC } from "@non/shared";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { privateKeyToAccount } from "viem/accounts";
+import { z } from "zod";
 import { BalanceMonitor } from "./balance.js";
 import { Buyer } from "./buyer.js";
 import { ElfEnv, epochClock, loadGenome } from "./config.js";
 import { clientFor, parseEcdsaKey } from "./hedera.js";
 import { DecisionWriter, LedgerWriter } from "./ledger.js";
-import { Mirror } from "./mirror.js";
+import { Mirror, MirrorNotFound } from "./mirror.js";
 import { ModelRegistry } from "./models.js";
 import { createPolicySigner } from "./policy-signer.js";
 import { createElfApp } from "./server.js";
 import { SERVICE_DEFS } from "./services/index.js";
 import { restoreSpend } from "./spend.js";
 import { loadSuppliers } from "./suppliers.js";
+
+const MirrorTxResult = z.object({
+  transactions: z.array(
+    z.object({ result: z.string(), nonce: z.number(), scheduled: z.boolean() }),
+  ),
+});
 
 const env = ElfEnv.parse(process.env);
 const label = env.ELF_NAME.split(".")[0] as string;
@@ -110,6 +117,15 @@ async function main() {
       }),
     writer,
     epoch,
+    txResult: async (id) => {
+      try {
+        const r = await mirror.get(`/api/v1/transactions/${toMirrorTxId(id)}`, MirrorTxResult);
+        return r.transactions.find((t) => t.nonce === 0 && !t.scheduled)?.result ?? null;
+      } catch (err) {
+        if (err instanceof MirrorNotFound) return null;
+        throw err;
+      }
+    },
     log,
   });
   const balance = new BalanceMonitor({

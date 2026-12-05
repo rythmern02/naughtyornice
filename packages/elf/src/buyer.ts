@@ -35,6 +35,9 @@ export interface Purchase<T> {
  */
 export class Buyer {
   private readonly failures = new Map<string, number>();
+  private readonly suspendedAt = new Map<string, number>();
+  /** A suspended supplier gets one retry after this long; another failure suspends it again. */
+  static readonly SUSPENSION_MS = 10 * 60_000;
 
   constructor(
     private readonly deps: {
@@ -43,7 +46,9 @@ export class Buyer {
       policy: PolicyConfig;
       ledger: SpendLedger;
       /** Factory so each purchase gets a signer whose reservation callback is scoped to it. */
-      signer: (onReserved: (i: PaymentIntent) => void) => ClientHederaSigner;
+      signer: (onReserved: (i: PaymentIntent, hederaTxId: string) => void) => ClientHederaSigner;
+      /** Mirror Node result of a transaction ("SUCCESS", another result code, or null if unknown). */
+      txResult: (hederaTxId: string) => Promise<string | null>;
       writer: LedgerWriter;
       epoch: () => number;
       fetchImpl?: typeof fetch;
@@ -53,14 +58,22 @@ export class Buyer {
 
   /** PRD: stop buying from a supplier after 2 failed deliveries. */
   isSuspended(supplierId: string): boolean {
-    return (this.failures.get(supplierId) ?? 0) >= 2;
+    if ((this.failures.get(supplierId) ?? 0) < 2) return false;
+    const at = this.suspendedAt.get(supplierId) ?? 0;
+    if (Date.now() - at < Buyer.SUSPENSION_MS) return true;
+    this.failures.set(supplierId, 1); // probation: one more failure re-suspends
+    return false;
   }
 
   async buy<S extends z.ZodType>(
     supplier: Supplier,
     request: { query?: Record<string, string>; body?: unknown },
     schema: S,
-    attribution: { category: (typeof COST_CATEGORIES)[number]; service: Service },
+    attribution: {
+      category: (typeof COST_CATEGORIES)[number];
+      service: Service;
+      timeoutMs?: number | undefined;
+    },
   ): Promise<Purchase<z.infer<S>>> {
     if (this.isSuspended(supplier.id)) throw new SupplierError(`${supplier.id} suspended`);
     const url = new URL(supplier.url);
@@ -77,9 +90,17 @@ export class Buyer {
     });
 
     let reserved: PaymentIntent | null = null;
-    const signer = this.deps.signer((i) => {
+    let signedTxId: string | null = null;
+    const signer = this.deps.signer((i, txId) => {
       reserved = i;
+      signedTxId = txId;
     });
+    // A failure after signing does not prove the supplier never settled: resolve it on chain.
+    const giveUp = () => {
+      if (reserved && signedTxId) {
+        this.resolveLater(reserved, signedTxId, supplier.id, requestHash, attribution);
+      } else this.release(reserved);
+    };
     const client = new x402Client()
       .register(supplier.network as `${string}:${string}`, new ExactHederaScheme(signer))
       .setSpendControls(false) // our policy layer is stricter; see packages/policy
@@ -96,9 +117,12 @@ export class Buyer {
 
     let res: Response;
     try {
-      res = await paidFetch(url, { ...init, signal: AbortSignal.timeout(60_000) });
+      res = await paidFetch(url, {
+        ...init,
+        signal: AbortSignal.timeout(Math.min(60_000, attribution.timeoutMs ?? 60_000)),
+      });
     } catch (err) {
-      this.release(reserved);
+      giveUp();
       if (err instanceof PolicyDenied || (err as Error)?.cause instanceof PolicyDenied) throw err;
       this.fail(supplier.id, String(err));
       throw new SupplierError(`${supplier.id}: ${String(err)}`);
@@ -107,7 +131,7 @@ export class Buyer {
     const settlementHeader =
       res.headers.get("payment-response") ?? res.headers.get("x-payment-response");
     if (!res.ok || !settlementHeader || !reserved) {
-      this.release(reserved);
+      giveUp();
       this.fail(
         supplier.id,
         `HTTP ${res.status}${settlementHeader ? "" : ", no settlement header"}`,
@@ -116,7 +140,7 @@ export class Buyer {
     }
     const settlement = decodePaymentResponseHeader(settlementHeader);
     if (!settlement.success || !settlement.transaction) {
-      this.release(reserved);
+      giveUp();
       this.fail(supplier.id, `settlement failed: ${settlement.errorReason ?? "unknown"}`);
       throw new SupplierError(`${supplier.id}: settlement failed`);
     }
@@ -159,6 +183,7 @@ export class Buyer {
       throw new SupplierError(`${supplier.id}: response failed schema`);
     }
     this.failures.delete(supplier.id);
+    this.suspendedAt.delete(supplier.id);
     return {
       data: parsed,
       hederaTxId,
@@ -169,12 +194,78 @@ export class Buyer {
     };
   }
 
+  /** Signed payments whose fate is not known yet (for shutdown and tests). */
+  readonly unresolved = new Set<string>();
+
+  /**
+   * After the transaction's validity window (120 s from its valid-start) Mirror Node is final:
+   * SUCCESS means the supplier settled although the call failed, so write the COST line;
+   * anything else means the money never moved, so release the reservation.
+   */
+  private resolveLater(
+    intent: PaymentIntent,
+    hederaTxId: string,
+    supplierId: string,
+    requestHash: Hex,
+    attribution: { category: (typeof COST_CATEGORIES)[number]; service: Service },
+    attempt = 0,
+  ) {
+    this.unresolved.add(hederaTxId);
+    const validStartMs = Number(hederaTxId.split("@")[1]?.split(".")[0] ?? 0) * 1000;
+    const delay = attempt === 0 ? Math.max(0, validStartMs + 135_000 - Date.now()) : 30_000;
+    setTimeout(async () => {
+      let result: string | null;
+      try {
+        result = await this.deps.txResult(hederaTxId);
+      } catch (err) {
+        if (attempt < 10)
+          return this.resolveLater(
+            intent,
+            hederaTxId,
+            supplierId,
+            requestHash,
+            attribution,
+            attempt + 1,
+          );
+        // keep the reservation: never under-count spend we cannot rule out
+        this.deps.log("buy.unresolved", { supplier: supplierId, hederaTxId, error: String(err) });
+        return;
+      }
+      this.unresolved.delete(hederaTxId);
+      if (result !== "SUCCESS") {
+        this.release(intent);
+        this.deps.log("buy.not_settled", { supplier: supplierId, hederaTxId, result });
+        return;
+      }
+      const token = intent.token === HBAR_ASSET ? "HBAR" : "USDC";
+      await this.deps.writer.write({
+        v: 1,
+        type: "COST",
+        elf: this.deps.elf,
+        epoch: intent.epoch,
+        counterparty: intent.payTo,
+        amount: fromAtomic(intent.amount, TOKEN_DECIMALS[token]),
+        token,
+        hederaTxId,
+        category: attribution.category,
+        service: attribution.service,
+        requestHash,
+      });
+      this.deps.log("buy.settled_late", {
+        supplier: supplierId,
+        hederaTxId,
+        amount: intent.amount.toString(),
+      });
+    }, delay);
+  }
+
   private release(intent: PaymentIntent | null) {
     if (intent) this.deps.ledger.release(intent);
   }
 
   private fail(id: string, reason: string) {
     this.failures.set(id, (this.failures.get(id) ?? 0) + 1);
+    if ((this.failures.get(id) ?? 0) >= 2) this.suspendedAt.set(id, Date.now());
     this.deps.log("buy.failed", { supplier: id, reason, failures: this.failures.get(id) });
   }
 }
