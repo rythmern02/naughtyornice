@@ -3,7 +3,10 @@ import { z } from "zod";
 import { canonicalHash } from "./canonical.js";
 import { SERVICES } from "./constants.js";
 import { decodePaymentPreference } from "./erc7930.js";
-import { decimalString, EnsName } from "./primitives.js";
+import { decimalString } from "./primitives.js";
+
+/** Registered-supplier id (fleet/suppliers.json). Real x402 sellers rarely have ENS names; see docs/DEVIATIONS. */
+export const SupplierId = z.string().regex(/^[a-z0-9][a-z0-9.-]{0,127}$/);
 
 /**
  * Genome v1 (PRD § Elf agent spec → Genome). Gene names match the PRD exactly.
@@ -21,7 +24,7 @@ export const Genome = z
     price_usdc: decimalString(6),
     model: z.string().regex(/^[a-z0-9][a-z0-9._:/-]{0,127}$/, "model id"),
     prompt_variant: z.string().regex(/^[a-z0-9][a-z0-9-]{0,31}$/, "prompt variant id"),
-    suppliers: z.array(EnsName).max(16),
+    suppliers: z.array(SupplierId).max(16),
     max_input_spend_per_call: decimalString(6),
     pay_in: z
       .string()

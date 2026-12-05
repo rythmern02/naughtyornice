@@ -69,7 +69,7 @@ describe("Genome", () => {
     ["zero price", { price_usdc: "0" }],
     ["7 dp price", { price_usdc: "0.0500001" }],
     ["margin >= 1", { floor_margin: "1.0" }],
-    ["bad supplier", { suppliers: ["Not An ENS Name"] }],
+    ["bad supplier", { suppliers: ["Not A Supplier Id"] }],
     ["duplicate supplier", { suppliers: ["a.eth", "a.eth"] }],
     ["empty pay_in", { pay_in: "0x" }],
     ["malformed pay_in", { pay_in: "0x0001" }],
