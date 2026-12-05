@@ -14,6 +14,7 @@ export const DECISION_REASONS = [
   "not-applicable", // skipped: input does not apply to this request
   "supplier-error", // failed: supplier did not deliver or failed schema
   "policy-denied", // failed: deterministic policy refused to sign
+  "deadline", // skipped: not enough of the job's time budget left
 ] as const;
 
 export const DecisionInput = z
