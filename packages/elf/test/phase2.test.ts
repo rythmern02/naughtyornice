@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -428,4 +428,44 @@ describe("elf HTTP: pricing and refusals happen before payment", () => {
     expect((await fetch(`${short.base}/token-brief?token=HBAR`)).status).toBe(503);
     short.close();
   });
+});
+
+describe("fleet genomes", () => {
+  const dir = fleetFile("genomes");
+  const registry = new Map(
+    (JSON.parse(readFileSync(fleetFile("suppliers.json"), "utf8")) as Supplier[]).map((s) => [
+      s.id,
+      s,
+    ]),
+  );
+  const PROVIDES: Record<string, Supplier["provides"] | null> = {
+    "token-brief": "price",
+    "counterparty-check": "identity",
+    "news-to-signal": "news",
+    "contract-explainer": null,
+  };
+  it.each(readdirSync(dir).filter((f) => f.endsWith(".json")))(
+    "%s keeps its margin at its own price",
+    (f) => {
+      const g = Genome.parse(JSON.parse(readFileSync(`${dir}/${f}`, "utf8")));
+      const m = models.get(g.model);
+      const inputs = g.suppliers.map((id) => registry.get(id) as Supplier);
+      const need = PROVIDES[g.service];
+      if (need) expect(inputs.map((s) => s.provides)).toContain(need);
+      const caps = Math.round(Number(g.max_input_spend_per_call) * 1e6);
+      for (const s of inputs) expect(Number(s.maxAmount)).toBeLessThanOrEqual(caps);
+      const plan = [
+        ...inputs.map((s) => ({ supplier: s, category: "input" as const, optional: false })),
+        {
+          supplier: registry.get(m.supplier) as Supplier,
+          category: "inference" as const,
+          optional: true,
+        },
+      ];
+      const cost = planCost(plan, "normal", m);
+      expect(Number(cost)).toBeLessThanOrEqual(
+        Number(g.price_usdc) * 1e6 * (1 - Number(g.floor_margin)),
+      );
+    },
+  );
 });

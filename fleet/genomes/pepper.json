@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "service": "token-brief",
+  "price_usdc": "0.02",
+  "model": "rhizo-inference:nvidia/minimax-m3.1-flash",
+  "prompt_variant": "risk-brief-v2",
+  "suppliers": ["vouch-price"],
+  "max_input_spend_per_call": "0.003",
+  "pay_in": "0x00010000020128140000000000000000000000000000000000068cda",
+  "floor_margin": "0.25"
+}

@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "service": "counterparty-check",
+  "price_usdc": "0.03",
+  "model": "rhizo-inference:nvidia/nemotron-3-super-120b",
+  "prompt_variant": "counterparty-v1",
+  "suppliers": ["paidcheck-check"],
+  "max_input_spend_per_call": "0.005",
+  "pay_in": "0x00010000020128140000000000000000000000000000000000068cda",
+  "floor_margin": "0.3"
+}

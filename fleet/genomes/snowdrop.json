@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "service": "contract-explainer",
+  "price_usdc": "0.02",
+  "model": "rhizo-inference:nvidia/nemotron-3-super-120b",
+  "prompt_variant": "explain-v1",
+  "suppliers": [],
+  "max_input_spend_per_call": "0.003",
+  "pay_in": "0x00010000020128140000000000000000000000000000000000068cda",
+  "floor_margin": "0.25"
+}

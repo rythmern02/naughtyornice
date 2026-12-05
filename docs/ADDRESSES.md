@@ -229,6 +229,7 @@ Created 2026-12-05.
 | Elf `tinsel` account (ECDSA) | `0.0.11746790` / `0xb305d565e08f2d6499584502dd7566050ae52032` | faucet auto-create; USDC associated in `0.0.11746790@1796480281.648617355` | [HashScan](https://hashscan.io/testnet/account/0.0.11746790) |
 | Self-hosted facilitator fee payer (ECDSA) | `0.0.11746797` / `0xdc9fcce11f23af8187397acf65df57a2ab8dbee5` | faucet auto-create; finalised in `0.0.11746797@1796480280.974981182` | [HashScan](https://hashscan.io/testnet/account/0.0.11746797) |
 | `non.ledger` topic (no admin key, no submit key) | `0.0.11746835` | `0.0.11746790@1796480282.067706790` | [HashScan](https://hashscan.io/testnet/topic/0.0.11746835) |
+| `non.decisions.tinsel` topic (no admin key; submit key = tinsel's key) | `0.0.11747471` | `0.0.11746790@1796483227.348448167` | [HashScan](https://hashscan.io/testnet/topic/0.0.11747471) |
 
 ### Ethereum Sepolia (ENSv2)
 
