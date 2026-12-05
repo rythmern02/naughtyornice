@@ -220,5 +220,19 @@ limit, video length rule and exact prize names are **unconfirmed** — see quest
 
 ## 12. HCS topics and our own deployments
 
-None yet (phase 1+). Topic IDs, contract addresses and ENS names will be added here as they are
-created, each with its HashScan/Etherscan link.
+Created 2026-12-05.
+
+### Hedera testnet
+
+| What | ID | Created in | Link |
+|---|---|---|---|
+| Elf `tinsel` account (ECDSA) | `0.0.11746790` / `0xb305d565e08f2d6499584502dd7566050ae52032` | faucet auto-create; USDC associated in `0.0.11746790@1796480281.648617355` | [HashScan](https://hashscan.io/testnet/account/0.0.11746790) |
+| Self-hosted facilitator fee payer (ECDSA) | `0.0.11746797` / `0xdc9fcce11f23af8187397acf65df57a2ab8dbee5` | faucet auto-create; finalised in `0.0.11746797@1796480280.974981182` | [HashScan](https://hashscan.io/testnet/account/0.0.11746797) |
+| `non.ledger` topic (no admin key, no submit key) | `0.0.11746835` | `0.0.11746790@1796480282.067706790` | [HashScan](https://hashscan.io/testnet/topic/0.0.11746835) |
+
+### Ethereum Sepolia (ENSv2)
+
+| What | Value | Tx |
+|---|---|---|
+| Deployer / name owner | `0x0CDb68D74136Da89953B7fEb7dDd5856FdFB0B8E` | — |
+| `naughtyornice.eth` registered, 1 year, resolver PublicResolverV2, no subregistry yet | — | commit [`0x2b780494…`](https://sepolia.etherscan.io/tx/0x2b78049410fca280e144f89363c77f399aaabca91e519bf595b04a17bddc7dd7), register [`0x214832d8…`](https://sepolia.etherscan.io/tx/0x214832d80f3bcce59becbc23eadb2dcf43197303a04bba59772cf7acb570e5d2) |
