@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
+    "@non/indexer": "workspace:*",
     "@non/policy": "workspace:*",
     "@non/shared": "workspace:*",
     "@x402/core": "2.33.0",

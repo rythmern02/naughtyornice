@@ -5,6 +5,7 @@ import {
   type Genome,
   genomeHash,
   HederaEntityId,
+  SEPOLIA,
   toAtomic,
   USDC,
 } from "@non/shared";
@@ -12,7 +13,7 @@ import { HTTPFacilitatorClient, x402ResourceServer } from "@x402/core/server";
 import { paymentMiddleware } from "@x402/express";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
-import { type Hex, keccak256 } from "viem";
+import { type Address, getAddress, type Hex, keccak256 } from "viem";
 import type { BalanceMonitor, Mode } from "./balance.js";
 import type { Buyer } from "./buyer.js";
 import { normaliseTxId } from "./hedera.js";
@@ -30,6 +31,31 @@ import {
 import type { Supplier } from "./suppliers.js";
 
 type Log = (event: string, data: Record<string, unknown>) => void;
+
+/** One ElfCheckout `Paid` event (same shape as @non/indexer CheckoutPayment). */
+export interface CheckoutPaid {
+  elf: Address;
+  payer: Address;
+  tokenOut: Address;
+  amountOut: bigint;
+  ref: Hex;
+}
+
+/**
+ * Sepolia pay-in-any-token (PRD § Uniswap spec): the buyer pays through ElfCheckout with
+ * `ref` = the request hash, then calls the elf with `X-CHECKOUT-TX: <tx hash>`.
+ */
+export interface CheckoutDeps {
+  /** ElfCheckout on Sepolia; the card tells buyers where to pay. */
+  contract: Address;
+  /** Sepolia USDC: the asset the elf must have received. */
+  usdc: Address;
+  /** The elf's address on Sepolia (its Hedera ECDSA alias). */
+  elfAddress: Address;
+  payments(
+    txHash: Hex,
+  ): Promise<{ status: "success" | "reverted" | "missing"; paid: CheckoutPaid[] }>;
+}
 
 export interface ElfServerDeps {
   name: string;
@@ -57,6 +83,8 @@ export interface ElfServerDeps {
   maxPriceMultiple: number;
   /** Time budget for a paid job's supplier calls, in ms (Heroku's router gives a request 30 s). */
   jobBudgetMs?: number;
+  /** Optional: accept ElfCheckout payments on Sepolia as well as x402 on Hedera. */
+  checkout?: CheckoutDeps;
   epoch: () => number;
   now: () => Date;
   fetchImpl?: typeof fetch;
@@ -256,6 +284,17 @@ export function createElfApp(deps: ElfServerDeps): Express {
       decisionsTopic: deps.decisionsTopicId,
       mode: deps.balance.mode,
       x402: { version: 2, scheme: "exact", headers: ["PAYMENT-SIGNATURE", "X-PAYMENT"] },
+      ...(deps.checkout && {
+        checkout: {
+          chain: SEPOLIA,
+          contract: deps.checkout.contract,
+          asset: deps.checkout.usdc,
+          payTo: deps.checkout.elfAddress,
+          label: deps.name.split(".")[0],
+          ref: "requestHash: canonicalHash({ method, path, query }) of the GET you will send",
+          header: "X-CHECKOUT-TX",
+        },
+      }),
     });
   });
   app.get(`${deps.basePath}/healthz`, (_req, res) => {
@@ -320,6 +359,89 @@ export function createElfApp(deps: ElfServerDeps): Express {
     next();
   });
 
+  // Sepolia checkout: paid on-chain beforehand, so it skips the x402 middleware entirely.
+  const usedCheckouts = new Set<string>();
+  app.get(fullPath, async (req, res, next) => {
+    const tx = req.header("x-checkout-tx");
+    if (!tx) {
+      next();
+      return;
+    }
+    const co = deps.checkout;
+    if (!co) {
+      res.status(400).json({ error: "this elf takes x402 payments on Hedera only" });
+      return;
+    }
+    if (!/^0x[0-9a-fA-F]{64}$/.test(tx)) {
+      res.status(400).json({ error: "X-CHECKOUT-TX must be a 32-byte tx hash" });
+      return;
+    }
+    const txHash = tx.toLowerCase() as Hex;
+    if (usedCheckouts.has(txHash)) {
+      res.status(409).json({ error: "this payment was already used" });
+      return;
+    }
+    usedCheckouts.add(txHash); // reserved now, released if the job fails (the buyer may retry)
+    try {
+      const pending = res.locals.pending as Pending;
+      const requestHash = requestHashOf(req);
+      const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+      const { status, paid } = await co.payments(txHash);
+      const hit = paid.find(
+        (p) => eq(p.elf, co.elfAddress) && eq(p.ref, requestHash) && eq(p.tokenOut, co.usdc),
+      );
+      if (status !== "success" || !hit) {
+        usedCheckouts.delete(txHash);
+        res.status(402).json({
+          error: `no ElfCheckout payment to this elf for this request (tx ${status})`,
+          requestHash,
+        });
+        return;
+      }
+      if (hit.amountOut < pending.priceAtomic) {
+        usedCheckouts.delete(txHash);
+        res.status(402).json({
+          error: `paid ${hit.amountOut} USDC atomic, price is ${pending.priceAtomic}`,
+          requestHash,
+        });
+        return;
+      }
+      const body = await runJob(req, res);
+      if (!body) {
+        usedCheckouts.delete(txHash);
+        return;
+      }
+      const bytes = Buffer.from(JSON.stringify(body));
+      const responseHash = keccak256(new Uint8Array(bytes));
+      const payer = getAddress(hit.payer);
+      res.setHeader(
+        "X-NON-RECEIPT",
+        JSON.stringify({ requestHash, responseHash, payer, txHash, chain: SEPOLIA }),
+      );
+      res.type("application/json").send(bytes);
+      await deps.writer.write({
+        v: 1,
+        type: "REVENUE",
+        elf: deps.name,
+        epoch: deps.epoch(),
+        chain: SEPOLIA,
+        counterparty: payer,
+        amount: fromAtomic(hit.amountOut, 6),
+        token: "USDC",
+        txHash,
+        service: svc.name,
+        requestHash,
+        responseHash,
+      });
+      await writeDecision(pending, req, responseHash, null);
+      deps.log("revenue.checkout", { payer, txHash, amount: hit.amountOut.toString() });
+    } catch (err) {
+      usedCheckouts.delete(txHash);
+      deps.log("checkout.failed", { txHash, error: String(err) });
+      if (!res.headersSent) res.status(502).json({ error: "could not verify the payment; retry" });
+    }
+  });
+
   app.use(legacyHeaderShim);
   app.use(
     paymentMiddleware(
@@ -346,7 +468,8 @@ export function createElfApp(deps: ElfServerDeps): Express {
     ),
   );
 
-  app.get(fullPath, async (req, res) => {
+  /** Run the paid job. Returns the response body, or null after sending an error (not charged). */
+  const runJob = async (req: Request, res: Response): Promise<Record<string, unknown> | null> => {
     const pending = res.locals.pending as Pending;
     const inferenceSupplier = pending.model
       ? (deps.inferenceSuppliers.get(pending.model.supplier) ?? null)
@@ -366,13 +489,13 @@ export function createElfApp(deps: ElfServerDeps): Express {
     pending.job = job;
     try {
       const result = await svc.run(pending.input, job);
-      res.json({
+      return {
         elf: deps.name,
         service: svc.name,
         mode: pending.mode,
         requestHash: requestHashOf(req),
         ...result,
-      });
+      };
     } catch (err) {
       // A 4xx/5xx makes the middleware cancel settlement: the buyer is not charged.
       // Inputs already bought were real costs, so the decision trail still records them.
@@ -383,16 +506,22 @@ export function createElfApp(deps: ElfServerDeps): Express {
         err instanceof MirrorNotFound
       ) {
         res.status(404).json({ error: (err as Error).message });
-        return;
+        return null;
       }
       if (err instanceof RequiredInputUnavailable) {
         res.status(502).json({ error: "a required input was unavailable; you were not charged" });
         deps.log("job.failed", { reason: "required input", error: String(err) });
-        return;
+        return null;
       }
       deps.log("job.failed", { error: String(err) });
       res.status(502).json({ error: "job failed; you were not charged" });
+      return null;
     }
+  };
+
+  app.get(fullPath, async (req, res) => {
+    const body = await runJob(req, res);
+    if (body) res.json(body);
   });
 
   return app;

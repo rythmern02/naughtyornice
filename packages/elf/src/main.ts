@@ -1,7 +1,9 @@
 import { join } from "node:path";
+import { SepoliaCheckoutSource } from "@non/indexer";
 import { type PolicyConfig, SpendLedger } from "@non/policy";
 import { toAtomic, toMirrorTxId, USDC } from "@non/shared";
 import { HTTPFacilitatorClient } from "@x402/core/server";
+import type { Address, Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { z } from "zod";
 import { BalanceMonitor } from "./balance.js";
@@ -157,6 +159,22 @@ async function main() {
     models,
     balance,
     maxPriceMultiple: env.ELF_MAX_PRICE_MULTIPLE,
+    ...(env.SEPOLIA_RPC_URL &&
+      env.ELF_CHECKOUT_ADDRESS && {
+        checkout: (() => {
+          const src = new SepoliaCheckoutSource(
+            env.SEPOLIA_RPC_URL,
+            env.ELF_CHECKOUT_ADDRESS as Address,
+            env.SEPOLIA_USDC_ADDRESS as Address,
+          );
+          return {
+            contract: env.ELF_CHECKOUT_ADDRESS as Address,
+            usdc: env.SEPOLIA_USDC_ADDRESS as Address,
+            elfAddress: evmAccount.address,
+            payments: (tx: Hex) => src.payments(tx),
+          };
+        })(),
+      }),
     epoch,
     now: () => new Date(),
     log,

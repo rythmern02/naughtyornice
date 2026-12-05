@@ -45,6 +45,16 @@ export const ElfEnv = z.object({
   PUBLIC_URL: z.url(),
   /** Directory for this elf's HCS journals (ledger and decisions). */
   JOURNAL_DIR: z.string().default("var"),
+  /** Sepolia checkout (PRD § Uniswap spec): set both to accept ElfCheckout payments. */
+  SEPOLIA_RPC_URL: z.url().optional(),
+  ELF_CHECKOUT_ADDRESS: z
+    .string()
+    .regex(/^0x[0-9a-fA-F]{40}$/)
+    .optional(),
+  SEPOLIA_USDC_ADDRESS: z
+    .string()
+    .regex(/^0x[0-9a-fA-F]{40}$/)
+    .default("0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"),
 });
 export type ElfEnv = z.infer<typeof ElfEnv>;
 
