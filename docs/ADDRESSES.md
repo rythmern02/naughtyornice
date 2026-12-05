@@ -66,6 +66,17 @@ Sepolia `https://ethereum-sepolia-rpc.publicnode.com` (public RPC, chain ID 1115
 Fallback plan (PRD): self-hosted facilitator. Three independent listed facilitators exist; we will
 fail over Blocky402 → x402.org → Launa before self-hosting.
 
+### 3a. Registered x402 suppliers (Hedera testnet)
+
+Found through the Blocky402 discovery listing (`GET https://api.testnet.blocky402.com/discovery/resources`), then terms re-read from each seller's own `402` response (`PAYMENT-REQUIRED`, x402 v2) on 2026-12-05. Allowlist file: `fleet/suppliers.json`.
+
+| id | URL | payTo | asset | amount (atomic) | fee payer advertised |
+|---|---|---|---|---|---|
+| vouch-price | `GET https://usevouch.fly.dev/v1/price?pair=HBAR-USDC` | 0.0.11726403 | 0.0.429274 (USDC) | 3000 | 0.0.7162784 (Blocky402) |
+| rhizo-inference | `POST https://api.rhizo.reza.dev/v1/chat/completions` (OpenAI-compatible, `max_tokens` accepted) | 0.0.11716689 | 0.0.429274 (USDC) | 3000 (also offers HBAR, ~6983644 tinybar) | 0.0.7162784 (Blocky402) |
+
+Note: vouch's price was 3200 in the discovery listing and 3000 in its live 402 on 2026-12-05. The policy cap is the live figure; a price rise is refused until a human re-reviews.
+
 ## 4. ERC-8004 (agent identity / reputation)
 
 | Item | Value | Source | On-chain check |

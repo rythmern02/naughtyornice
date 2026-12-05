@@ -1,0 +1,28 @@
+[
+  {
+    "id": "vouch-price",
+    "name": "Vouch verified multi-source price feed",
+    "ens": null,
+    "provides": "price",
+    "url": "https://usevouch.fly.dev/v1/price",
+    "method": "GET",
+    "network": "hedera:testnet",
+    "payTo": "0.0.11726403",
+    "asset": "0.0.429274",
+    "maxAmount": "3000",
+    "source": "Blocky402 bazaar /discovery/resources, 402 terms re-read 2026-12-05"
+  },
+  {
+    "id": "rhizo-inference",
+    "name": "Rhizo OpenAI-compatible chat completions",
+    "ens": null,
+    "provides": "inference",
+    "url": "https://api.rhizo.reza.dev/v1/chat/completions",
+    "method": "POST",
+    "network": "hedera:testnet",
+    "payTo": "0.0.11716689",
+    "asset": "0.0.429274",
+    "maxAmount": "3000",
+    "source": "Blocky402 bazaar /discovery/resources, 402 terms re-read 2026-12-05"
+  }
+]
