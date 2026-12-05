@@ -13,10 +13,13 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "call": "node --env-file-if-exists=../../.env dist/cli/call.js"
+    "call": "node --env-file-if-exists=../../.env dist/cli/call.js",
+    "load-test": "node --env-file-if-exists=../../.env dist/cli/load-test.js"
   },
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
+    "@non/indexer": "workspace:*",
+    "@non/shared": "workspace:*",
     "@x402/core": "2.33.0",
     "@x402/fetch": "2.33.0",
     "@x402/hedera": "2.33.0",
