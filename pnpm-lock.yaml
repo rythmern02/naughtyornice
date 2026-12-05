@@ -279,6 +279,12 @@ importers:
 
   packages/judge:
     dependencies:
+      '@hiero-ledger/sdk':
+        specifier: 2.90.1
+        version: 2.90.1
+      '@non/indexer':
+        specifier: workspace:*
+        version: link:../indexer
       '@non/shared':
         specifier: workspace:*
         version: link:../shared

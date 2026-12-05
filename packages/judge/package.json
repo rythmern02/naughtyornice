@@ -12,9 +12,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "run-epoch": "node --env-file-if-exists=../../.env dist/cli/run.js"
   },
   "dependencies": {
+    "@hiero-ledger/sdk": "2.90.1",
+    "@non/indexer": "workspace:*",
     "@non/shared": "workspace:*",
     "viem": "2.58.10",
     "zod": "4.6.7"

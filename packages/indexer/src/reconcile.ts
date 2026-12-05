@@ -54,7 +54,10 @@ export interface FleetEntry {
 export type LineResult =
   | {
       seq: number;
+      /** Consensus timestamp of the HCS message. */
+      consensusTimestamp?: string;
       ok: true;
+      counterparty: string;
       type: LedgerMessage["type"];
       elf: string;
       hederaTxId: string;
@@ -62,7 +65,15 @@ export type LineResult =
       token: string;
       txConsensusTimestamp: string;
     }
-  | { seq: number; ok: false; reason: string; type?: string; elf?: string; hederaTxId?: string };
+  | {
+      seq: number;
+      consensusTimestamp?: string;
+      ok: false;
+      reason: string;
+      type?: string;
+      elf?: string;
+      hederaTxId?: string;
+    };
 
 export interface ReconcileReport {
   topicId: string;
@@ -101,7 +112,7 @@ export async function reconcile(opts: {
   const results: LineResult[] = [];
 
   for await (const msg of source.topicMessages(opts.topicId)) {
-    results.push(await checkLine(msg));
+    results.push({ ...(await checkLine(msg)), consensusTimestamp: msg.consensusTimestamp });
   }
 
   async function checkLine(msg: TopicMessage): Promise<LineResult> {
@@ -179,6 +190,7 @@ export async function reconcile(opts: {
     return {
       seq,
       ok: true,
+      counterparty: line.counterparty,
       type: line.type,
       elf: line.elf,
       hederaTxId,
