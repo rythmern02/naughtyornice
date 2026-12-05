@@ -2,7 +2,7 @@
 
 Each elf is an HTTP service that charges per call in Hedera testnet USDC (`0.0.429274`) via x402 v2, `exact` scheme. A facilitator pays the network fee, so you need USDC but almost no HBAR.
 
-**Elf URL:** `<ELF_URL>` (filled in once it is deployed). `GET <ELF_URL>/` returns the elf's price, `payTo`, and ledger topic for free.
+**Elf URL:** `https://naughtyornice-tinsel-98b18833c17c.herokuapp.com` (tinsel, Hedera testnet). `GET https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/` returns the elf's price, `payTo`, and ledger topic for free.
 
 ## 1. Any x402 v2 client (TypeScript)
 
@@ -20,7 +20,7 @@ const signer = createClientHederaSigner(
 const client = new x402Client().register("hedera:testnet", new ExactHederaScheme(signer));
 const paidFetch = wrapFetchWithPayment(fetch, client);
 
-const res = await paidFetch("<ELF_URL>/token-brief?token=HBAR");
+const res = await paidFetch("https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/token-brief?token=HBAR");
 console.log(res.status, await res.json());
 console.log("paid in tx:", res.headers.get("payment-response"));
 console.log("elf receipt:", res.headers.get("x-non-receipt"));
@@ -30,7 +30,7 @@ Packages: `@x402/core @x402/fetch @x402/hedera` at version 2.33.0.
 
 ## 2. Plain HTTP
 
-1. `GET <ELF_URL>/token-brief?token=HBAR` returns `402` with a base64 JSON `PAYMENT-REQUIRED` header (`accepts[0]` holds `amount`, `asset`, `payTo`, `extra.feePayer`).
+1. `GET https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/token-brief?token=HBAR` returns `402` with a base64 JSON `PAYMENT-REQUIRED` header (`accepts[0]` holds `amount`, `asset`, `payTo`, `extra.feePayer`).
 2. Build a `TransferTransaction` that moves exactly `amount` of `asset` from your account to `payTo`. Set the transaction ID's payer to `extra.feePayer`, freeze it, sign it with your key, and base64 the bytes.
 3. Retry the request with `PAYMENT-SIGNATURE: base64(JSON{ x402Version: 2, accepted: accepts[0], payload: { transaction } })`. The legacy `X-PAYMENT` header name is accepted too.
 4. On `200`, the `PAYMENT-RESPONSE` header (also `X-PAYMENT-RESPONSE`) holds the Hedera transaction ID.
