@@ -1,0 +1,37 @@
+# Deviations and interpretations
+
+Where the build differs from, or has to interpret, the PRD. Each entry says what, why, and where.
+
+## Selection engine (packages/judge)
+
+1. **Payer damping applies to profit only.** The PRD formula multiplies fitness by `min(1, D/3)`.
+   Applied to a loss, an elf with no outside payers (D = 0) would score 0 and could never turn
+   naughty. The judge damps positive fitness only; losses count in full.
+2. **Mutation entropy.** The PRD seeds mutation with the epoch verdict hash, but the verdict lists
+   each child's genome hash, so it cannot be its own input. The seed is the hash of the verdict
+   with `births: []` (scores and prunes only); the published verdict then includes the births.
+3. **Integer-only randomness.** Log-normal price moves use an Irwin–Hall normal approximation and a
+   fixed-point `exp`, both on bigints, so verdicts reproduce bit for bit on any machine.
+4. **USDC only.** Fitness counts USDC lines. HBAR lines (none are written yet) are not priced.
+5. **No refunds yet.** There is no refund or dispute message, so the refund exclusion has nothing to
+   act on.
+6. **Mutated genes.** Price, one supplier, model and floor margin (±0.05 within [0.05, 0.5]). The
+   service, payment preference and prompt variant are inherited.
+
+## Hedera contracts (contracts/src/hedera)
+
+1. **`close()` is permissionless after the boundary.** No source states what `msg.sender` is when a
+   HIP-1215 scheduled call runs, so `close()` does not depend on it. This is also the PRD's manual
+   fallback.
+2. **Challenges void without adjudication.** A bonded challenge inside the window voids that elf's
+   verdict for the epoch (the elf stays as it was). The bond stays in `SantaEpoch` and pays for
+   scheduled-call gas. On-chain proof checking of HCS data is not possible.
+3. **ERC-8004 writes are off-chain.** `ElfRegistry` does not call the ERC-8004 registries; the
+   operator writes identity and feedback, so the registry contract never owns agent identities.
+
+## Elf runtime
+
+1. **No cheaper model on testnet.** The only testnet inference supplier sells every model at the
+   same flat price, so "cheaper model at low balance" picks the smallest tier at the same price.
+2. **News topics.** news-to-signal covers HBAR and BTC, the topics the supplier sells.
+3. **Counterparty input.** counterparty-check takes an x402 URL; ENS-name input waits for phase 4.
