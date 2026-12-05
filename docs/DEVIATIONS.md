@@ -28,6 +28,13 @@ Where the build differs from, or has to interpret, the PRD. Each entry says what
    scheduled-call gas. On-chain proof checking of HCS data is not possible.
 3. **ERC-8004 writes are off-chain.** `ElfRegistry` does not call the ERC-8004 registries; the
    operator writes identity and feedback, so the registry contract never owns agent identities.
+4. **Scheduled closes fire 5 s after the boundary (`CLOSE_DELAY`).** On Hedera `block.timestamp`
+   is the start of the ~2 s block. The first testnet clock scheduled `close()` at exactly the
+   boundary second; it executed on time but read an earlier timestamp and reverted `TooEarly`
+   (2026-12-05, schedule `0.0.11748649`). Epoch numbering is unchanged; only the close call is late.
+   The scheduled call's `from` was `0x…6f9bbc`, not the contract, which confirms note 1.
+5. **`withdrawGas` (admin).** The retired v1 clock had no way to return unused gas HBAR (~9.95 HBAR
+   is stranded in it). The contract holds only gas money and challenge bonds, never elf funds.
 
 ## Elf runtime
 
