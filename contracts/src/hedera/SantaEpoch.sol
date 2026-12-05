@@ -22,6 +22,11 @@ contract SantaEpoch {
         bool executed;
     }
 
+    /// Scheduled closes fire this long after the boundary. On Hedera, block.timestamp is the start
+    /// of the ~2 s block, so a call executing exactly at the boundary second can still read a
+    /// timestamp just before it (observed on testnet 2026-12-05: close() reverted TooEarly).
+    uint256 public constant CLOSE_DELAY = 5;
+
     uint256 public immutable genesis;
     uint256 public immutable epochSeconds;
     uint256 public immutable challengeWindow;
@@ -49,6 +54,7 @@ contract SantaEpoch {
     );
     event VerdictExecuted(uint256 indexed epoch, bytes32 hash);
     event OperatorChanged(address operator);
+    event GasWithdrawn(address to, uint256 amount);
 
     error NotAdmin();
     error NotOperator();
@@ -112,6 +118,14 @@ contract SantaEpoch {
         closeGasLimit = gasLimit;
     }
 
+    /// Recover unused gas HBAR (e.g. when retiring a clock). Never touches elf funds: this contract
+    /// holds only gas money and challenge bonds.
+    function withdrawGas(address payable to, uint256 amount) external onlyAdmin {
+        (bool ok,) = to.call{value: amount}("");
+        require(ok, "withdraw failed");
+        emit GasWithdrawn(to, amount);
+    }
+
     /// One-time start: opens the current epoch and schedules its close.
     function open() external onlyAdmin {
         if (started) revert AlreadyStarted();
@@ -134,7 +148,7 @@ contract SantaEpoch {
     }
 
     function _scheduleClose() internal {
-        uint256 closeAt = boundary(currentEpoch + 1);
+        uint256 closeAt = boundary(currentEpoch + 1) + CLOSE_DELAY;
         uint256 second = _findSecond(closeAt);
         (int64 rc, address schedule) = IHRC1215(HederaCodes.SCHEDULE_SERVICE)
             .scheduleCall(address(this), second, closeGasLimit, 0, abi.encodeCall(this.close, ()));

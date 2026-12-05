@@ -125,10 +125,10 @@ contract FakeHtsToken is IHtsErc20 {
             assertEq(epochs.currentEpoch(), 3);
             FakeScheduleService.Call memory c = hss.last();
             assertEq(c.to, address(epochs));
-            assertEq(c.expiry, GENESIS + 4 * LEN);
+            assertEq(c.expiry, GENESIS + 4 * LEN + 5);
             assertEq(c.gasLimit, 2_000_000);
             assertEq(c.data, abi.encodeCall(SantaEpoch.close, ()));
-            assertEq(epochs.nextCloseAt(), GENESIS + 4 * LEN);
+            assertEq(epochs.nextCloseAt(), GENESIS + 4 * LEN + 5);
         }
 
         function test_twoEpochsCloseThroughTheSchedule() public {
@@ -141,7 +141,7 @@ contract FakeHtsToken is IHtsErc20 {
             }
             assertEq(epochs.currentEpoch(), 5);
             assertEq(hss.count(), 3);
-            assertEq(hss.last().expiry, GENESIS + 6 * LEN);
+            assertEq(hss.last().expiry, GENESIS + 6 * LEN + 5);
         }
 
         function test_closeBeforeBoundaryReverts() public {
@@ -153,23 +153,23 @@ contract FakeHtsToken is IHtsErc20 {
             vm.warp(GENESIS + 7 * LEN + 5);
             epochs.close();
             assertEq(epochs.currentEpoch(), 7);
-            assertEq(hss.last().expiry, GENESIS + 8 * LEN);
+            assertEq(hss.last().expiry, GENESIS + 8 * LEN + 5);
         }
 
         function test_busySecondProbesLater() public {
-            hss.setBusy(GENESIS + 5 * LEN, true);
+            hss.setBusy(GENESIS + 5 * LEN + 5, true);
             vm.warp(GENESIS + 4 * LEN);
             epochs.close();
             uint256 at = hss.last().expiry;
-            assertGt(at, GENESIS + 5 * LEN);
-            assertLe(at, GENESIS + 5 * LEN + 2);
+            assertGt(at, GENESIS + 5 * LEN + 5);
+            assertLe(at, GENESIS + 5 * LEN + 7);
         }
 
         function test_scheduleFailureStillCloses() public {
             hss.setRc(370); // SCHEDULE_EXPIRY_IS_BUSY
             vm.warp(GENESIS + 4 * LEN);
             vm.expectEmit(address(epochs));
-            emit SantaEpoch.ScheduleFailed(4, GENESIS + 5 * LEN, 370);
+            emit SantaEpoch.ScheduleFailed(4, GENESIS + 5 * LEN + 5, 370);
             epochs.close();
             assertEq(epochs.currentEpoch(), 4);
             assertEq(epochs.nextSchedule(), address(0));
@@ -178,6 +178,15 @@ contract FakeHtsToken is IHtsErc20 {
             vm.warp(GENESIS + 5 * LEN);
             epochs.close();
             assertEq(epochs.currentEpoch(), 5);
+        }
+
+        function test_withdrawGasOnlyAdmin() public {
+            vm.deal(address(epochs), 3 ether);
+            vm.expectRevert(SantaEpoch.NotAdmin.selector);
+            epochs.withdrawGas(payable(operator), 1 ether);
+            vm.prank(admin);
+            epochs.withdrawGas(payable(admin), 1 ether);
+            assertEq(admin.balance, 1 ether);
         }
 
         function test_openOnlyOnceAndOnlyAdmin() public {
