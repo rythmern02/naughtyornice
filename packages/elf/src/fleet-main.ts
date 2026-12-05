@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
 import { ElfName, HederaEntityId } from "@non/shared";
+import type { Address } from "viem";
 import { z } from "zod";
+import { quoteCheckout } from "./uniswap-quote.js";
 
 /**
  * Fleet supervisor: one isolated worker process per elf (PRD § Elf agent spec → runtime rules).
@@ -80,8 +82,55 @@ function main() {
       GENOME_DIR: z.string().default("fleet/genomes"),
       FLEET_PUBLIC_URL: z.url(),
       WORKER_BASE_PORT: z.coerce.number().int().positive().default(9400),
+      SEPOLIA_RPC_URL: z.url().optional(),
+      ELF_CHECKOUT_ADDRESS: z.string().optional(),
+      ELF_GATE_HOOK_ADDRESS: z.string().optional(),
+      SEPOLIA_USDC_ADDRESS: z.string().default("0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"),
+      V4_QUOTER_ADDRESS: z.string().default("0x68aFa8b853cAa7a2D40B0F6AEE5C4DbC147C8244"),
+      UNISWAP_API_KEY: z.string().optional(),
     })
     .parse(process.env);
+  /** GET /checkout/quote?tokenIn=0x…&usdcOut=<atomic>&swapper=0x… (backend-only Trading API). */
+  const serveQuote = async (url: string, res: http.ServerResponse) => {
+    const json = (code: number, body: unknown) => {
+      res.writeHead(code, { "content-type": "application/json" });
+      res.end(JSON.stringify(body));
+    };
+    if (!env.SEPOLIA_RPC_URL || !env.ELF_CHECKOUT_ADDRESS || !env.ELF_GATE_HOOK_ADDRESS) {
+      json(404, { error: "Sepolia checkout is not configured" });
+      return;
+    }
+    const q = new URL(url, "http://fleet.local").searchParams;
+    const addr = /^0x[0-9a-fA-F]{40}$/;
+    const tokenIn = q.get("tokenIn") ?? "";
+    const swapper = q.get("swapper") ?? "0x000000000000000000000000000000000000dEaD";
+    const out = q.get("usdcOut") ?? "";
+    if (!addr.test(tokenIn) || !addr.test(swapper) || !/^[1-9]\d{0,15}$/.test(out)) {
+      json(400, { error: "need tokenIn=0x…, usdcOut=<USDC atomic>, optional swapper=0x…" });
+      return;
+    }
+    try {
+      json(
+        200,
+        await quoteCheckout(
+          {
+            rpcUrl: env.SEPOLIA_RPC_URL,
+            checkout: env.ELF_CHECKOUT_ADDRESS as Address,
+            usdc: env.SEPOLIA_USDC_ADDRESS as Address,
+            hook: env.ELF_GATE_HOOK_ADDRESS as Address,
+            quoter: env.V4_QUOTER_ADDRESS as Address,
+            apiKey: env.UNISWAP_API_KEY,
+          },
+          tokenIn as Address,
+          BigInt(out),
+          swapper as Address,
+        ),
+      );
+    } catch (err) {
+      log("quote.failed", { error: String(err) });
+      json(502, { error: "could not quote" });
+    }
+  };
   const fleet = z.array(FleetEntry).parse(JSON.parse(readFileSync(env.FLEET_PATH, "utf8")));
   const log = (event: string, data: Record<string, unknown>) =>
     console.log(JSON.stringify({ t: new Date().toISOString(), elf: "fleet", event, ...data }));
@@ -124,6 +173,10 @@ function main() {
       }));
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify({ fleet: "naughtyornice", elves }));
+      return;
+    }
+    if (url.startsWith("/checkout/quote")) {
+      void serveQuote(url, res);
       return;
     }
     const m = /^\/elves\/([a-z0-9-]+)(?:\/|\?|$)/.exec(url);
