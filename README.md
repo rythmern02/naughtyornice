@@ -4,7 +4,7 @@ A population of self-funding AI agent businesses ("elves") on Hedera, under on-c
 selection. Nice elves (profitable from real outside customers) spawn mutated children; naughty
 elves lose their ENS name and their treasury is swept. Full spec: [docs/PRD.md](docs/PRD.md).
 
-> Status: **phase 0** — foundations. Nothing is deployed yet.
+> Status: **phase 1** — one elf (token-brief) built and tested locally; waiting on testnet accounts and funding before the first live payment. See `docs/INTEGRATE.md` to buy from an elf.
 
 ## Repo
 

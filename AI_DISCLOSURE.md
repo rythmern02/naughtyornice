@@ -26,3 +26,4 @@ This project is built with AI assistance. This file is a running log, updated ea
 | Phase | Date | AI contribution |
 |---|---|---|
 | 0 | 2026-12-05 | Transcribed the PRD to Markdown; researched and verified external dependencies (docs + read-only on-chain checks); scaffolded repo, CI, secret scan; wrote `@non/shared` schemas and tests. |
+| 1 | 2026-12-05 | Wrote `@non/policy`, the `@non/elf` runtime (x402 server, policy-gated buyer, HCS ledger writer, token-brief service), `@non/indexer` reconcile, `@non/client`, tests and `docs/INTEGRATE.md`; found the x402 sellers via the facilitator discovery listing and re-read their live 402 terms. A human reviews each phase gate; no funds moved without approval. |
