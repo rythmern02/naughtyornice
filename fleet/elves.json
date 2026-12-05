@@ -3,5 +3,30 @@
     "name": "tinsel.elves.naughtyornice.eth",
     "hederaAccountId": "0.0.11746790",
     "decisionsTopicId": "0.0.11747471"
+  },
+  {
+    "name": "holly.elves.naughtyornice.eth",
+    "hederaAccountId": "0.0.11747586",
+    "decisionsTopicId": "0.0.11747588"
+  },
+  {
+    "name": "jingle.elves.naughtyornice.eth",
+    "hederaAccountId": "0.0.11747589",
+    "decisionsTopicId": "0.0.11747591"
+  },
+  {
+    "name": "mistle.elves.naughtyornice.eth",
+    "hederaAccountId": "0.0.11747595",
+    "decisionsTopicId": "0.0.11747601"
+  },
+  {
+    "name": "pepper.elves.naughtyornice.eth",
+    "hederaAccountId": "0.0.11747602",
+    "decisionsTopicId": "0.0.11747604"
+  },
+  {
+    "name": "snowdrop.elves.naughtyornice.eth",
+    "hederaAccountId": "0.0.11747606",
+    "decisionsTopicId": "0.0.11747610"
   }
 ]

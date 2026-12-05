@@ -230,6 +230,16 @@ Created 2026-12-05.
 | Self-hosted facilitator fee payer (ECDSA) | `0.0.11746797` / `0xdc9fcce11f23af8187397acf65df57a2ab8dbee5` | faucet auto-create; finalised in `0.0.11746797@1796480280.974981182` | [HashScan](https://hashscan.io/testnet/account/0.0.11746797) |
 | `non.ledger` topic (no admin key, no submit key) | `0.0.11746835` | `0.0.11746790@1796480282.067706790` | [HashScan](https://hashscan.io/testnet/topic/0.0.11746835) |
 | `non.decisions.tinsel` topic (no admin key; submit key = tinsel's key) | `0.0.11747471` | `0.0.11746790@1796483227.348448167` | [HashScan](https://hashscan.io/testnet/topic/0.0.11747471) |
+| Elf `holly` account (ECDSA) | `0.0.11747586` / `0x211ec27f8b88d404fc2ad478430f24f82c60e6f9` | `0.0.11746797@1796483913.132480616` (created by the fee payer) | [HashScan](https://hashscan.io/testnet/account/0.0.11747586) |
+| `non.decisions.holly` topic (no admin key; submit key = holly's key) | `0.0.11747588` | `0.0.11747586@1796483920.006151867` | [HashScan](https://hashscan.io/testnet/topic/0.0.11747588) |
+| Elf `jingle` account (ECDSA) | `0.0.11747589` / `0x198e02adb34b0d1ef579f83d35c948f9bce56de8` | `0.0.11746797@1796483924.891787386` (created by the fee payer) | [HashScan](https://hashscan.io/testnet/account/0.0.11747589) |
+| `non.decisions.jingle` topic (no admin key; submit key = jingle's key) | `0.0.11747591` | `0.0.11747589@1796483931.928143707` | [HashScan](https://hashscan.io/testnet/topic/0.0.11747591) |
+| Elf `mistle` account (ECDSA) | `0.0.11747595` / `0x6c85fb41872033313657c8fe3f1743f7a943a3b4` | `0.0.11746797@1796483935.311777935` (created by the fee payer) | [HashScan](https://hashscan.io/testnet/account/0.0.11747595) |
+| `non.decisions.mistle` topic (no admin key; submit key = mistle's key) | `0.0.11747601` | `0.0.11747595@1796483943.712302483` | [HashScan](https://hashscan.io/testnet/topic/0.0.11747601) |
+| Elf `pepper` account (ECDSA) | `0.0.11747602` / `0xdc05e9332091c9a8282905a94249d201aabbf6f4` | `0.0.11746797@1796483947.507842503` (created by the fee payer) | [HashScan](https://hashscan.io/testnet/account/0.0.11747602) |
+| `non.decisions.pepper` topic (no admin key; submit key = pepper's key) | `0.0.11747604` | `0.0.11747602@1796483954.558878855` | [HashScan](https://hashscan.io/testnet/topic/0.0.11747604) |
+| Elf `snowdrop` account (ECDSA) | `0.0.11747606` / `0x86f402ed8e6d2bdf3310b739f9b0d8e4a50d847b` | `0.0.11746797@1796483958.292997414` (created by the fee payer) | [HashScan](https://hashscan.io/testnet/account/0.0.11747606) |
+| `non.decisions.snowdrop` topic (no admin key; submit key = snowdrop's key) | `0.0.11747610` | `0.0.11747606@1796483964.045122162` | [HashScan](https://hashscan.io/testnet/topic/0.0.11747610) |
 
 ### Ethereum Sepolia (ENSv2)
 
