@@ -1,25 +1,31 @@
+import { join } from "node:path";
 import { type PolicyConfig, SpendLedger } from "@non/policy";
 import { toAtomic, USDC } from "@non/shared";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { privateKeyToAccount } from "viem/accounts";
+import { BalanceMonitor } from "./balance.js";
 import { Buyer } from "./buyer.js";
 import { ElfEnv, epochClock, loadGenome } from "./config.js";
 import { clientFor, parseEcdsaKey } from "./hedera.js";
-import { parseModelGene, X402ChatInference } from "./inference.js";
-import { LedgerWriter } from "./ledger.js";
+import { DecisionWriter, LedgerWriter } from "./ledger.js";
 import { Mirror } from "./mirror.js";
+import { ModelRegistry } from "./models.js";
 import { createPolicySigner } from "./policy-signer.js";
 import { createElfApp } from "./server.js";
+import { SERVICE_DEFS } from "./services/index.js";
+import { restoreSpend } from "./spend.js";
 import { loadSuppliers } from "./suppliers.js";
 
+const env = ElfEnv.parse(process.env);
+const label = env.ELF_NAME.split(".")[0] as string;
 const log = (event: string, data: Record<string, unknown>) =>
-  console.log(JSON.stringify({ t: new Date().toISOString(), event, ...data }));
+  console.log(JSON.stringify({ t: new Date().toISOString(), elf: label, event, ...data }));
 
 async function main() {
-  const env = ElfEnv.parse(process.env);
   const genome = loadGenome(env.ELF_GENOME_PATH);
-  if (genome.service !== "token-brief") throw new Error("phase 1 runtime serves token-brief only");
-  const suppliers = loadSuppliers(env.SUPPLIERS_PATH);
+  const service = SERVICE_DEFS[genome.service];
+  const allSuppliers = loadSuppliers(env.SUPPLIERS_PATH);
+  const models = ModelRegistry.load(env.MODELS_PATH);
   const usdc = USDC[env.HEDERA_NETWORK];
 
   const key = parseEcdsaKey(env.ELF_PRIVATE_KEY);
@@ -43,15 +49,20 @@ async function main() {
   }
   if (feePayers.size === 0) throw new Error("no facilitator reachable");
 
-  const model = parseModelGene(genome.model);
-  const inferenceSupplier = suppliers.get(model.supplierId);
-  if (!inferenceSupplier) throw new Error(`model supplier ${model.supplierId} not registered`);
   const genomeSuppliers = genome.suppliers.map((id) => {
-    const s = suppliers.get(id);
+    const s = allSuppliers.get(id);
     if (!s) throw new Error(`genome supplier ${id} not registered`);
     return s;
   });
-  const priceSupplier = genomeSuppliers.find((s) => s.provides === "price") ?? null;
+  // Inference suppliers: every supplier the genome's model (or its cheaper siblings) is sold by.
+  const baseModel = models.get(genome.model);
+  const inferenceSuppliers = new Map<string, NonNullable<ReturnType<typeof allSuppliers.get>>>();
+  for (const id of new Set([baseModel.supplier, models.cheapestLike(genome.model).supplier])) {
+    const s = allSuppliers.get(id);
+    if (!s || s.provides !== "inference")
+      throw new Error(`model supplier ${id} is not a registered inference supplier`);
+    inferenceSuppliers.set(id, s);
+  }
 
   const policy: PolicyConfig = {
     network: env.HEDERA_NETWORK,
@@ -62,15 +73,24 @@ async function main() {
         perEpoch: toAtomic(env.ELF_EPOCH_INPUT_CAP_USDC, usdc.decimals),
       },
     },
-    recipients: new Set([inferenceSupplier, ...genomeSuppliers].map((s) => s.payTo)),
+    recipients: new Set([...genomeSuppliers, ...inferenceSuppliers.values()].map((s) => s.payTo)),
     feePayers,
   };
+  const ledgerJournal = join(env.JOURNAL_DIR, `${label}-ledger.jsonl`);
   const ledger = new SpendLedger();
+  const restored = restoreSpend(ledger, ledgerJournal, epoch(), env.HEDERA_NETWORK, usdc.tokenId);
   const writer = new LedgerWriter({
     client,
     topicId: env.NON_LEDGER_TOPIC_ID,
     account: evmAccount,
-    journalPath: env.JOURNAL_PATH,
+    journalPath: ledgerJournal,
+    log,
+  });
+  const decisions = new DecisionWriter({
+    client,
+    topicId: env.ELF_DECISIONS_TOPIC_ID,
+    account: evmAccount,
+    journalPath: join(env.JOURNAL_DIR, `${label}-decisions.jsonl`),
     log,
   });
   const buyer = new Buyer({
@@ -92,23 +112,35 @@ async function main() {
     epoch,
     log,
   });
-  const inference = Object.assign(new X402ChatInference(model.model, inferenceSupplier, buyer), {
-    maxCostAtomic: BigInt(inferenceSupplier.maxAmount),
+  const balance = new BalanceMonitor({
+    mirror,
+    accountId: env.ELF_ACCOUNT_ID,
+    tokenId: usdc.tokenId,
+    lowAtomic: toAtomic(env.ELF_LOW_BALANCE_USDC, usdc.decimals),
+    log,
   });
+  balance.start();
 
   const app = createElfApp({
     name: env.ELF_NAME,
+    basePath: env.ELF_BASE_PATH,
     network: env.HEDERA_NETWORK,
     accountId: env.ELF_ACCOUNT_ID,
     genome,
+    service,
     publicUrl: env.PUBLIC_URL,
     ledgerTopicId: env.NON_LEDGER_TOPIC_ID,
+    decisionsTopicId: env.ELF_DECISIONS_TOPIC_ID,
     facilitatorUrls: env.X402_FACILITATOR_URLS,
     mirror,
     buyer,
     writer,
-    priceSupplier,
-    inference,
+    decisions,
+    suppliers: genomeSuppliers,
+    inferenceSuppliers,
+    models,
+    balance,
+    maxPriceMultiple: env.ELF_MAX_PRICE_MULTIPLE,
     epoch,
     now: () => new Date(),
     log,
@@ -116,15 +148,21 @@ async function main() {
   const server = app.listen(env.PORT, () =>
     log("elf.listening", {
       name: env.ELF_NAME,
+      service: genome.service,
       port: env.PORT,
+      basePath: env.ELF_BASE_PATH,
       account: env.ELF_ACCOUNT_ID,
       evm: evmAccount.address,
       feePayers: [...feePayers],
+      restoredCostLines: restored,
     }),
   );
   const shutdown = async () => {
     server.close();
-    await writer.flush().catch((err) => log("ledger.flush_failed", { error: String(err) }));
+    balance.stop();
+    await Promise.all([writer.flush(), decisions.flush()]).catch((err) =>
+      log("hcs.flush_failed", { error: String(err) }),
+    );
     client.close();
     process.exit(0);
   };

@@ -1,5 +1,6 @@
 import {
   canonicalHash,
+  type DecisionInput,
   fromAtomic,
   type Genome,
   genomeHash,
@@ -11,35 +12,57 @@ import { HTTPFacilitatorClient, x402ResourceServer } from "@x402/core/server";
 import { paymentMiddleware } from "@x402/express";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
-import { keccak256 } from "viem";
+import { type Hex, keccak256 } from "viem";
+import type { BalanceMonitor, Mode } from "./balance.js";
 import type { Buyer } from "./buyer.js";
 import { normaliseTxId } from "./hedera.js";
-import type { Inference } from "./inference.js";
-import type { LedgerWriter } from "./ledger.js";
-import type { Mirror } from "./mirror.js";
-import { TokenBriefInput, tokenBrief, UnknownToken } from "./services/token-brief.js";
+import type { DecisionWriter, LedgerWriter } from "./ledger.js";
+import { type Mirror, MirrorNotFound } from "./mirror.js";
+import type { ModelEntry, ModelRegistry } from "./models.js";
+import { UnknownContract } from "./services/contract-explainer.js";
+import { UnknownToken } from "./services/token-brief.js";
+import {
+  Job,
+  type PlannedInput,
+  RequiredInputUnavailable,
+  type ServiceDef,
+} from "./services/types.js";
 import type { Supplier } from "./suppliers.js";
+
+type Log = (event: string, data: Record<string, unknown>) => void;
 
 export interface ElfServerDeps {
   name: string;
+  /** Path prefix the elf serves under, e.g. "/elves/tinsel"; "" when it has the host to itself. */
+  basePath: string;
   network: "hedera:testnet" | "hedera:mainnet";
   accountId: string;
   genome: Genome;
+  service: ServiceDef<unknown>;
   publicUrl: string;
   ledgerTopicId: string;
+  decisionsTopicId: string;
   facilitatorUrls: string[];
   mirror: Mirror;
   buyer: Buyer;
   writer: LedgerWriter;
-  priceSupplier: Supplier | null;
-  inference: (Inference & { maxCostAtomic: bigint }) | null;
+  decisions: DecisionWriter;
+  /** The genome's suppliers (allowlisted, by id). */
+  suppliers: Supplier[];
+  /** Inference suppliers by id, for the model registry's entries. */
+  inferenceSuppliers: Map<string, Supplier>;
+  models: ModelRegistry;
+  balance: BalanceMonitor;
+  /** Highest price the elf may charge, as a multiple of its genome price, when inputs get dearer. */
+  maxPriceMultiple: number;
   epoch: () => number;
   now: () => Date;
-  log: (event: string, data: Record<string, unknown>) => void;
+  fetchImpl?: typeof fetch;
+  log: Log;
 }
 
 /** Hash of what the buyer asked for: method + path + sorted query. */
-export function requestHashOf(req: Request): `0x${string}` {
+export function requestHashOf(req: Request): Hex {
   const url = new URL(req.originalUrl, "http://elf.local");
   const query = Object.fromEntries(
     [...url.searchParams.entries()].sort(([a], [b]) => (a < b ? -1 : 1)),
@@ -63,34 +86,91 @@ export function legacyHeaderShim(req: Request, res: Response, next: NextFunction
   next();
 }
 
-/** Worst-case input spend for one call, in USDC atomic units (suppliers' registered caps). */
-export function expectedInputCost(
-  deps: Pick<ElfServerDeps, "priceSupplier" | "inference">,
-  token: string,
+/** Model for a mode: the genome's model normally, the supplier's cheapest one at low balance. */
+export function modelFor(
+  genome: Genome,
+  models: ModelRegistry,
+  mode: Exclude<Mode, "stopped">,
+): ModelEntry {
+  return mode === "low-balance" ? models.cheapestLike(genome.model) : models.get(genome.model);
+}
+
+/** Worst-case cost of a plan in USDC atomic units: each supplier's registered cap. */
+export function planCost(
+  plan: PlannedInput[],
+  mode: Exclude<Mode, "stopped">,
+  model: ModelEntry | null,
 ): bigint {
   let cost = 0n;
-  if (token === "HBAR" && deps.priceSupplier) cost += BigInt(deps.priceSupplier.maxAmount);
-  if (deps.inference) cost += deps.inference.maxCostAtomic;
+  for (const p of plan) {
+    if (p.optional && mode === "low-balance") continue;
+    cost +=
+      p.category === "inference" && model
+        ? BigInt(model.priceAtomic)
+        : BigInt(p.supplier.maxAmount);
+  }
   return cost;
 }
 
-/** PRD runtime rule: expected cost must be <= price x (1 - floor_margin). */
-export function marginAllows(genome: Genome, costAtomic: bigint): boolean {
-  const price = toAtomic(genome.price_usdc, 6);
-  const floorBp = toAtomic(genome.floor_margin, 4); // fraction * 10^4
-  return costAtomic * 10_000n <= price * (10_000n - floorBp);
+/**
+ * PRD runtime rule: expected cost <= price × (1 − floor_margin). If inputs got dearer the elf
+ * raises its price just enough to keep the margin, up to `maxMultiple` × its genome price; beyond
+ * that it refuses the job. Returns the price in USDC atomic units, or null to refuse.
+ */
+export function priceFor(genome: Genome, costAtomic: bigint, maxMultiple: number): bigint | null {
+  const base = toAtomic(genome.price_usdc, 6);
+  const floorBp = toAtomic(genome.floor_margin, 4);
+  if (costAtomic * 10_000n <= base * (10_000n - floorBp)) return base;
+  const needed = (costAtomic * 10_000n + (10_000n - floorBp) - 1n) / (10_000n - floorBp); // ceil
+  const cap = (base * BigInt(Math.round(maxMultiple * 100))) / 100n;
+  return needed <= cap ? needed : null;
+}
+
+interface Pending {
+  input: unknown;
+  mode: Exclude<Mode, "stopped">;
+  model: ModelEntry | null;
+  priceAtomic: bigint;
+  job?: Job;
 }
 
 export function createElfApp(deps: ElfServerDeps): Express {
   const usdc = USDC[deps.network];
-  const priceAtomic = toAtomic(deps.genome.price_usdc, usdc.decimals);
-  const route = "GET /token-brief";
+  const svc = deps.service;
+  const fullPath = `${deps.basePath}${svc.path}`;
+  const supplierFor = (provides: Supplier["provides"]) =>
+    deps.suppliers.find((s) => s.provides === provides) ?? null;
 
   const facilitators = deps.facilitatorUrls.map((url) => new HTTPFacilitatorClient({ url }));
   const resourceServer = new x402ResourceServer(facilitators).register(
     deps.network,
     new ExactHederaScheme(),
   );
+
+  const writeDecision = async (
+    pending: Pending | undefined,
+    req: Request,
+    responseHash: Hex | null,
+    revenueTxId: string | null,
+  ) => {
+    if (!pending?.job) return;
+    const inputs: DecisionInput[] = pending.job.decisions.slice(0, 4);
+    await deps.decisions
+      .write({
+        v: 1,
+        type: "DECISION",
+        elf: deps.name,
+        epoch: deps.epoch(),
+        service: svc.name,
+        requestHash: requestHashOf(req),
+        responseHash,
+        revenueTxId,
+        mode: pending.mode,
+        model: pending.job.modelUsed,
+        inputs,
+      })
+      .catch((err) => deps.log("decision.unlogged", { error: String(err) }));
+  };
 
   resourceServer.onAfterSettle(async (ctx) => {
     const transport = ctx.transportContext as
@@ -135,11 +215,23 @@ export function createElfApp(deps: ElfServerDeps): Express {
       amount: fromAtomic(BigInt(ctx.requirements.amount), usdc.decimals),
       token: "USDC",
       hederaTxId,
-      service: "token-brief",
+      service: svc.name,
       requestHash,
       responseHash,
     });
-    deps.log("revenue.settled", { payer, hederaTxId, amount: ctx.requirements.amount });
+    await writeDecision(
+      req.res?.locals.pending as Pending | undefined,
+      req,
+      responseHash,
+      hederaTxId,
+    );
+    void deps.balance.refresh().catch(() => {});
+    deps.log("revenue.settled", {
+      payer,
+      hederaTxId,
+      amount: ctx.requirements.amount,
+      service: svc.name,
+    });
   });
 
   const app = express();
@@ -147,42 +239,68 @@ export function createElfApp(deps: ElfServerDeps): Express {
   app.set("trust proxy", true);
 
   /** Free elf card: what it sells, price, where its books are. */
-  app.get("/", (_req, res) => {
+  app.get(deps.basePath || "/", (_req, res) => {
     res.json({
       name: deps.name,
-      service: deps.genome.service,
+      service: svc.name,
+      description: svc.description,
       priceUsdc: deps.genome.price_usdc,
-      endpoint: `${deps.publicUrl}/token-brief?token=<HBAR|0.0.N>`,
+      endpoint: `${deps.publicUrl}${svc.path}${svc.usage}`,
       network: deps.network,
       payTo: deps.accountId,
       asset: usdc.tokenId,
       genomeHash: genomeHash(deps.genome),
       ledgerTopic: deps.ledgerTopicId,
+      decisionsTopic: deps.decisionsTopicId,
+      mode: deps.balance.mode,
       x402: { version: 2, scheme: "exact", headers: ["PAYMENT-SIGNATURE", "X-PAYMENT"] },
     });
   });
-  app.get("/healthz", (_req, res) => {
-    res.json({ ok: true });
+  app.get(`${deps.basePath}/healthz`, (_req, res) => {
+    res.json({
+      ok: true,
+      mode: deps.balance.mode,
+      usdcAtomic: deps.balance.balance?.toString() ?? null,
+    });
   });
 
-  // Validate input and check the margin rule BEFORE asking for payment, so a buyer never pays
-  // for a job the elf would refuse.
-  app.get("/token-brief", (req, res, next) => {
-    const parsed = TokenBriefInput.safeParse({ token: req.query.token });
-    if (!parsed.success) {
-      res.status(400).json({ error: "token must be HBAR or a Hedera token id 0.0.N" });
+  // Before any payment: validate input, pick mode and model, price the job or refuse it.
+  // A buyer never pays for a job the elf would refuse.
+  app.get(fullPath, (req, res, next) => {
+    const parsed = svc.parseInput(req);
+    if (!parsed.ok) {
+      res.status(400).json({ error: parsed.error });
       return;
     }
-    if (!marginAllows(deps.genome, expectedInputCost(deps, parsed.data.token))) {
-      deps.log("job.refused", {
-        reason: "input cost breaks floor margin",
-        token: parsed.data.token,
-      });
+    const mode = deps.balance.mode;
+    if (mode === "stopped") {
+      res.status(503).json({ error: "elf has no working capital and is waiting for judgement" });
+      return;
+    }
+    const model = (() => {
+      try {
+        return modelFor(deps.genome, deps.models, mode);
+      } catch {
+        return null;
+      }
+    })();
+    const inference = model ? (deps.inferenceSuppliers.get(model.supplier) ?? null) : null;
+    const plan = svc.plan(parsed.input, { supplier: supplierFor, inference });
+    const cost = planCost(plan, mode, model);
+    const bal = deps.balance.balance;
+    if (bal !== null && bal < cost) {
+      res.status(503).json({ error: "not enough working capital to buy this job's inputs" });
+      return;
+    }
+    const price = priceFor(deps.genome, cost, deps.maxPriceMultiple);
+    if (price === null) {
+      deps.log("job.refused", { reason: "input cost breaks floor margin", cost: cost.toString() });
       res
         .status(503)
         .json({ error: "refusing job: input cost would break the price floor margin" });
       return;
     }
+    res.locals.pending = { input: parsed.input, mode, model, priceAtomic: price } satisfies Pending;
     next();
   });
 
@@ -190,15 +308,21 @@ export function createElfApp(deps: ElfServerDeps): Express {
   app.use(
     paymentMiddleware(
       {
-        [route]: {
+        [`GET ${fullPath}`]: {
           accepts: {
             scheme: "exact",
             network: deps.network,
             payTo: deps.accountId,
-            price: { amount: priceAtomic.toString(), asset: usdc.tokenId },
+            price: (ctx) => {
+              const req = (ctx.adapter as unknown as { req?: Request }).req;
+              const pending = req?.res?.locals.pending as Pending | undefined;
+              const amount =
+                pending?.priceAtomic ?? toAtomic(deps.genome.price_usdc, usdc.decimals);
+              return { amount: amount.toString(), asset: usdc.tokenId };
+            },
             maxTimeoutSeconds: 120,
           },
-          description: `Token brief by ${deps.name}: supply, holder concentration, key-based risk flags, HBAR price, model summary`,
+          description: `${svc.description} — by ${deps.name}`,
           mimeType: "application/json",
         },
       },
@@ -206,25 +330,51 @@ export function createElfApp(deps: ElfServerDeps): Express {
     ),
   );
 
-  app.get("/token-brief", async (req, res) => {
-    const input = TokenBriefInput.parse({ token: req.query.token });
+  app.get(fullPath, async (req, res) => {
+    const pending = res.locals.pending as Pending;
+    const inferenceSupplier = pending.model
+      ? (deps.inferenceSuppliers.get(pending.model.supplier) ?? null)
+      : null;
+    const job = new Job({
+      service: svc.name,
+      mode: pending.mode,
+      buyer: deps.buyer,
+      mirror: deps.mirror,
+      model: pending.model,
+      inferenceSupplier,
+      supplierFor,
+      now: deps.now,
+      fetchImpl: deps.fetchImpl ?? fetch,
+    });
+    pending.job = job;
     try {
-      const brief = await tokenBrief(input, {
-        mirror: deps.mirror,
-        buyer: deps.buyer,
-        priceSupplier: deps.priceSupplier,
-        inference: deps.inference,
-        now: deps.now,
+      const result = await svc.run(pending.input, job);
+      res.json({
+        elf: deps.name,
+        service: svc.name,
+        mode: pending.mode,
+        requestHash: requestHashOf(req),
+        ...result,
       });
-      res.json({ elf: deps.name, requestHash: requestHashOf(req), brief });
     } catch (err) {
       // A 4xx/5xx makes the middleware cancel settlement: the buyer is not charged.
-      if (err instanceof UnknownToken) {
-        res.status(404).json({ error: err.message });
+      // Inputs already bought were real costs, so the decision trail still records them.
+      await writeDecision(pending, req, null, null);
+      if (
+        err instanceof UnknownToken ||
+        err instanceof UnknownContract ||
+        err instanceof MirrorNotFound
+      ) {
+        res.status(404).json({ error: (err as Error).message });
+        return;
+      }
+      if (err instanceof RequiredInputUnavailable) {
+        res.status(502).json({ error: "a required input was unavailable; you were not charged" });
+        deps.log("job.failed", { reason: "required input", error: String(err) });
         return;
       }
       deps.log("job.failed", { error: String(err) });
-      res.status(502).json({ error: "brief failed; you were not charged" });
+      res.status(502).json({ error: "job failed; you were not charged" });
     }
   });
 

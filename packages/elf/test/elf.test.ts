@@ -12,9 +12,9 @@ import {
   parseTransfer,
   parseTransferBase64,
 } from "../src/hedera.js";
-import { parseModelGene } from "../src/inference.js";
+import { ModelRegistry } from "../src/models.js";
 import { createPolicySigner, PolicyDenied } from "../src/policy-signer.js";
-import { expectedInputCost, legacyHeaderShim, marginAllows } from "../src/server.js";
+import { legacyHeaderShim, priceFor } from "../src/server.js";
 import { riskFlags } from "../src/services/token-brief.js";
 import { SupplierRegistry } from "../src/suppliers.js";
 
@@ -185,29 +185,20 @@ describe("runtime rules", () => {
     );
     const ids = new Set(suppliers.map((s) => s.id));
     for (const s of genome.suppliers) expect(ids.has(s)).toBe(true);
-    expect(ids.has(parseModelGene(genome.model).supplierId)).toBe(true);
+    const models = ModelRegistry.load(
+      new URL("../../../fleet/models.json", import.meta.url).pathname,
+    );
+    expect(ids.has(models.get(genome.model).supplier)).toBe(true);
   });
 
-  it("margin rule: cost <= price x (1 - floor)", () => {
-    // price 0.05 USDC = 50000 atomic, floor 0.2 -> max cost 40000
-    expect(marginAllows(genome, 40_000n)).toBe(true);
-    expect(marginAllows(genome, 40_001n)).toBe(false);
-  });
-
-  it("expected cost counts the price input only for HBAR", () => {
-    const price = { maxAmount: "3000" } as never;
-    const inference = { maxCostAtomic: 3000n } as never;
-    expect(expectedInputCost({ priceSupplier: price, inference }, "HBAR")).toBe(6000n);
-    expect(expectedInputCost({ priceSupplier: price, inference }, "0.0.5")).toBe(3000n);
-    expect(expectedInputCost({ priceSupplier: null, inference: null }, "HBAR")).toBe(0n);
-  });
-
-  it("model gene parsing", () => {
-    expect(parseModelGene("rhizo-inference:nvidia/nemotron-3-super-120b")).toEqual({
-      supplierId: "rhizo-inference",
-      model: "nvidia/nemotron-3-super-120b",
-    });
-    expect(() => parseModelGene("no-colon")).toThrow();
+  it("margin rule: cost <= price x (1 - floor), else raise up to the cap, else refuse", () => {
+    // price 0.05 USDC = 50000 atomic, floor 0.2 -> cost up to 40000 keeps the base price
+    expect(priceFor(genome, 40_000n, 2)).toBe(50_000n);
+    // 50000 cost needs 62500 to keep a 20% margin; within 2x
+    expect(priceFor(genome, 50_000n, 2)).toBe(62_500n);
+    // 80001 would need > 100000 = 2x base: refuse
+    expect(priceFor(genome, 80_000n, 2)).toBe(100_000n);
+    expect(priceFor(genome, 80_001n, 2)).toBeNull();
   });
 
   it("epoch clock", () => {

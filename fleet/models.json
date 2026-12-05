@@ -1,0 +1,30 @@
+[
+  {
+    "id": "rhizo-inference:nvidia/nemotron-3-super-120b",
+    "supplier": "rhizo-inference",
+    "model": "nvidia/nemotron-3-super-120b",
+    "tier": "medium",
+    "priceAtomic": "3000"
+  },
+  {
+    "id": "rhizo-inference:nvidia/nemotron-3.5-bolt",
+    "supplier": "rhizo-inference",
+    "model": "nvidia/nemotron-3.5-bolt",
+    "tier": "small",
+    "priceAtomic": "3000"
+  },
+  {
+    "id": "rhizo-inference:nvidia/minimax-m3.1-flash",
+    "supplier": "rhizo-inference",
+    "model": "nvidia/minimax-m3.1-flash",
+    "tier": "small",
+    "priceAtomic": "3000"
+  },
+  {
+    "id": "rhizo-inference:poolside/laguna-xs-2.1",
+    "supplier": "rhizo-inference",
+    "model": "poolside/laguna-xs-2.1",
+    "tier": "small",
+    "priceAtomic": "3000"
+  }
+]

@@ -24,5 +24,31 @@
     "asset": "0.0.429274",
     "maxAmount": "3000",
     "source": "Blocky402 bazaar /discovery/resources, 402 terms re-read 2026-12-05"
+  },
+  {
+    "id": "vouch-signal",
+    "name": "Vouch verified news sentiment signal (HBAR, BTC)",
+    "ens": null,
+    "provides": "news",
+    "url": "https://usevouch.fly.dev/v1/signal",
+    "method": "GET",
+    "network": "hedera:testnet",
+    "payTo": "0.0.11726403",
+    "asset": "0.0.429274",
+    "maxAmount": "3000",
+    "source": "Blocky402 bazaar /discovery/resources; terms read from the live 402 and one paid probe on 2026-12-05"
+  },
+  {
+    "id": "paidcheck-check",
+    "name": "paidcheck: is this x402 payTo bound to the agent's identity (ERC-8478, ENS, Hedera)",
+    "ens": null,
+    "provides": "identity",
+    "url": "https://api.paidcheck.dev/check",
+    "method": "POST",
+    "network": "hedera:testnet",
+    "payTo": "0.0.10398276",
+    "asset": "0.0.429274",
+    "maxAmount": "5000",
+    "source": "Blocky402 bazaar /discovery/resources; terms read from the live 402 and one paid probe on 2026-12-05"
   }
 ]

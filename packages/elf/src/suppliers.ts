@@ -13,7 +13,7 @@ export const Supplier = z
     id: z.string().regex(/^[a-z0-9][a-z0-9.-]{0,127}$/),
     name: z.string(),
     ens: z.string().nullable(),
-    provides: z.enum(["price", "inference", "fact-check", "news", "quote"]),
+    provides: z.enum(["price", "inference", "identity", "news", "quote"]),
     url: z.url(),
     method: z.enum(["GET", "POST"]),
     network: z.string(),

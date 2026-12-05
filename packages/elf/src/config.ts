@@ -21,14 +21,30 @@ export const ElfEnv = z.object({
   ELF_PRIVATE_KEY: z.string().regex(/^(0x)?[0-9a-fA-F]{64}$/, "raw 32-byte ECDSA key hex"),
   ELF_GENOME_PATH: z.string().min(1),
   ELF_EPOCH_INPUT_CAP_USDC: z.string().regex(/^\d+(\.\d{1,6})?$/),
+  /** Below this USDC balance the elf uses its cheapest model and buys no optional inputs. */
+  ELF_LOW_BALANCE_USDC: z
+    .string()
+    .regex(/^\d+(\.\d{1,6})?$/)
+    .default("0.25"),
+  /** Most the elf may raise its price above the genome price to keep its margin. */
+  ELF_MAX_PRICE_MULTIPLE: z.coerce.number().min(1).max(5).default(2),
+  /** Topic for this elf's decision trail (non.decisions.<label>). */
+  ELF_DECISIONS_TOPIC_ID: HederaEntityId,
+  /** Path prefix when several elves share one host, e.g. /elves/tinsel. */
+  ELF_BASE_PATH: z
+    .string()
+    .regex(/^(\/[a-z0-9-]+)*$/)
+    .default(""),
   SUPPLIERS_PATH: z.string().min(1),
+  MODELS_PATH: z.string().min(1),
   NON_LEDGER_TOPIC_ID: HederaEntityId,
   X402_FACILITATOR_URLS: csv,
   EPOCH_GENESIS_UNIX: z.coerce.number().int().positive(),
   EPOCH_SECONDS: z.coerce.number().int().positive().default(21_600),
   PORT: z.coerce.number().int().positive().default(8402),
   PUBLIC_URL: z.url(),
-  JOURNAL_PATH: z.string().default("var/ledger-journal.jsonl"),
+  /** Directory for this elf's HCS journals (ledger and decisions). */
+  JOURNAL_DIR: z.string().default("var"),
 });
 export type ElfEnv = z.infer<typeof ElfEnv>;
 

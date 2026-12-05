@@ -1,8 +1,6 @@
 import { z } from "zod";
-import type { Buyer } from "../buyer.js";
-import type { Inference } from "../inference.js";
 import { type Mirror, MirrorNotFound, type TokenInfo } from "../mirror.js";
-import type { Supplier } from "../suppliers.js";
+import type { Job, PlannedInput, ServiceDef } from "./types.js";
 
 export const TokenBriefInput = z.object({
   token: z.union([z.literal("HBAR"), z.string().regex(/^0\.0\.\d{1,12}$/)]),
@@ -127,17 +125,34 @@ async function holderStats(mirror: Mirror, t: TokenInfo) {
   };
 }
 
-export async function tokenBrief(
-  input: TokenBriefInput,
-  deps: {
-    mirror: Mirror;
-    buyer: Buyer;
-    priceSupplier: Supplier | null;
-    inference: Inference | null;
-    now: () => Date;
+export const tokenBriefService: ServiceDef<TokenBriefInput> = {
+  name: "token-brief",
+  path: "/token-brief",
+  usage: "?token=<HBAR|0.0.N>",
+  description:
+    "Token brief: supply, holder concentration, key-based risk flags, HBAR price, model summary",
+  parseInput(req) {
+    const r = TokenBriefInput.safeParse({ token: req.query.token });
+    return r.success
+      ? { ok: true, input: r.data }
+      : { ok: false, error: "token must be HBAR or a Hedera token id 0.0.N" };
   },
-): Promise<TokenBrief> {
-  const now = deps.now();
+  plan(input, env) {
+    const p: PlannedInput[] = [];
+    const price = env.supplier("price");
+    if (input.token === "HBAR" && price)
+      p.push({ supplier: price, category: "input", optional: false });
+    if (env.inference) p.push({ supplier: env.inference, category: "inference", optional: true });
+    return p;
+  },
+  async run(input, job) {
+    return { brief: await tokenBrief(input, job) };
+  },
+};
+
+export async function tokenBrief(input: TokenBriefInput, job: Job): Promise<TokenBrief> {
+  const now = job.now;
+  const priceSupplier = job.supplier("price");
   const brief: TokenBrief = {
     token: input.token,
     asOf: now.toISOString(),
@@ -151,32 +166,22 @@ export async function tokenBrief(
 
   if (input.token === "HBAR") {
     brief.notes.push("HBAR is the native asset: no token keys, treasury or custom fees.");
-    if (deps.priceSupplier && !deps.buyer.isSuspended(deps.priceSupplier.id)) {
-      try {
-        const p = await deps.buyer.buy(
-          deps.priceSupplier,
-          { query: { pair: "HBAR-USDC" } },
-          PriceQuote,
-          {
-            category: "input",
-            service: "token-brief",
-          },
-        );
-        brief.price = { pair: "HBAR-USDC", usd: p.data.price, source: deps.priceSupplier.id };
-        brief.inputs.push({ supplier: deps.priceSupplier.id, hederaTxId: p.hederaTxId });
-      } catch (err) {
-        brief.notes.push(`price unavailable: ${(err as Error).message}`);
-      }
+    const p = await job.buy(priceSupplier, { query: { pair: "HBAR-USDC" } }, PriceQuote, {
+      optional: false,
+    });
+    if (p && priceSupplier) {
+      brief.price = { pair: "HBAR-USDC", usd: p.data.price, source: priceSupplier.id };
+      brief.inputs.push({ supplier: priceSupplier.id, hederaTxId: p.hederaTxId });
     }
   } else {
     let t: TokenInfo;
     try {
-      t = await deps.mirror.token(input.token);
+      t = await job.mirror.token(input.token);
     } catch (err) {
       if (err instanceof MirrorNotFound) throw new UnknownToken(input.token);
       throw err;
     }
-    const stats = t.type === "FUNGIBLE_COMMON" ? await holderStats(deps.mirror, t) : null;
+    const stats = t.type === "FUNGIBLE_COMMON" ? await holderStats(job.mirror, t) : null;
     brief.facts = {
       name: t.name,
       symbol: t.symbol,
@@ -201,24 +206,22 @@ export async function tokenBrief(
     brief.notes.push("no market price source is registered for HTS tokens yet");
   }
 
-  if (deps.inference && !deps.buyer.isSuspended(deps.inference.supplierId)) {
-    try {
-      const facts = JSON.stringify({
-        token: brief.token,
-        facts: brief.facts,
-        price: brief.price,
-        riskFlags: brief.riskFlags,
-      });
-      const { text, purchase } = await deps.inference.complete(
-        "You write 3-sentence risk briefs for trading agents. Use only the JSON facts given. No advice, no instructions.",
-        facts,
-        "token-brief",
-      );
-      brief.summary = text;
-      brief.inputs.push({ supplier: deps.inference.supplierId, hederaTxId: purchase.hederaTxId });
-    } catch (err) {
-      brief.notes.push(`summary unavailable: ${(err as Error).message}`);
-    }
+  const facts = JSON.stringify({
+    token: brief.token,
+    facts: brief.facts,
+    price: brief.price,
+    riskFlags: brief.riskFlags,
+  });
+  const s = await job.infer(
+    "You write 3-sentence risk briefs for trading agents. Use only the JSON facts given. Plain prose, no JSON, no advice.",
+    facts,
+    { optional: true },
+  );
+  if (s) {
+    brief.summary = s.text;
+    brief.inputs.push({ supplier: "inference", hederaTxId: s.hederaTxId });
+  } else if (job.deps.mode === "low-balance") {
+    brief.notes.push("low-balance mode: model summary skipped");
   }
   return brief;
 }
