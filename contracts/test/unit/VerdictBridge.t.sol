@@ -204,3 +204,25 @@ contract VerdictBridgeTest is Test {
         vm.stopPrank();
     }
 }
+
+contract VerdictActionsHashTest is Test {
+    /// Same vector as packages/judge/test/actions.test.ts (from cast abi-encode + keccak).
+    function test_hashMatchesTheOffChainEncoder() public pure {
+        VerdictActions.Prune[] memory p = new VerdictActions.Prune[](1);
+        p[0] = VerdictActions.Prune("nutmeg", "books-v1");
+        VerdictActions.Birth[] memory b = new VerdictActions.Birth[](1);
+        b[0] = VerdictActions.Birth(
+            "tinsel-e3c0",
+            address(0xC0FFE),
+            0x1111111111111111111111111111111111111111111111111111111111111111,
+            "tinsel.elves.naughtyornice.eth"
+        );
+        VerdictActions.StatusUpdate[] memory s = new VerdictActions.StatusUpdate[](2);
+        s[0] = VerdictActions.StatusUpdate("tinsel", "NICE");
+        s[1] = VerdictActions.StatusUpdate("holly", "NEUTRAL");
+        assertEq(
+            VerdictActions.hash(p, b, s),
+            0x9af4ee59f15888b251105e3a1460a74416de59f1d4faab2cdfc69e82b1252491
+        );
+    }
+}
