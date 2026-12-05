@@ -46,7 +46,17 @@ Deployed addresses and transactions are in `docs/ADDRESSES.md` section 12.
 
 ## Trading API
 
-Our backend is meant to quote through the Trading API and fall back to the v4 Quoter for our
-hooked pool (`protocols: ["V4"]`, `hooksOptions: "V4_HOOKS_INCLUSIVE"`). The live checkout
-quotes with the V4Quoter today (`packages/client/src/cli/checkout-call.ts`); whether the Trading
-API routes our hooked Sepolia pool is recorded here once tried.
+Tried 2026-12-06 from our backend (`packages/elf/src/uniswap-quote.ts`, `GET /checkout/quote`),
+`POST /v1/quote`, EXACT_OUTPUT 0.05 USDC from ETH on Sepolia, `protocols: ["V4"]`:
+
+- `hooksOptions: "V4_HOOKS_INCLUSIVE"`: a CLASSIC quote through an unhooked public v4 pool
+  (0.3%, tick spacing 60, pool `0x0c5089eb…61e8`) asking 1,067,987,104,473 wei, about
+  46,800 USDC/ETH. Our hooked fleet pool was not used.
+- `hooksOptions: "V4_HOOKS_ONLY"`: `NoRouteFoundError` ("No route with sufficient liquidity").
+  The API does not see our hooked pool (initialized and seeded on-chain, pool id
+  `0x5d27143d…33fa`). We could not find how a new hooked pool gets indexed for routing, or a
+  minimum liquidity for it; a note in the docs would help hook builders.
+
+Because ElfCheckout always swaps through the fleet pool, our backend accepts a Trading API quote
+only when its route runs through ElfGateHook; today it falls back to the V4Quoter on the fleet
+pool, and the endpoint says why in `apiNote`.

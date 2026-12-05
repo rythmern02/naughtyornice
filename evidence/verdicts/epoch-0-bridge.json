@@ -1,0 +1,42 @@
+{
+  "epoch": 0,
+  "verdictHash": "0x7418697ce2c0472af67eeb9b5c42384f9ccc1c5ea773f22804e76f98e7594aee",
+  "actionsHash": "0x8f2e9e160a10af4115fc55a700babf93b16704ff69bfcb3e9c954bf96890980e",
+  "actions": {
+    "prunes": [],
+    "births": [],
+    "statuses": [
+      {
+        "label": "holly",
+        "verdict": "NEWBORN"
+      },
+      {
+        "label": "jingle",
+        "verdict": "NEWBORN"
+      },
+      {
+        "label": "mistle",
+        "verdict": "NEWBORN"
+      },
+      {
+        "label": "pepper",
+        "verdict": "NEWBORN"
+      },
+      {
+        "label": "snowdrop",
+        "verdict": "NEWBORN"
+      },
+      {
+        "label": "tinsel",
+        "verdict": "NEWBORN"
+      }
+    ]
+  },
+  "hederaSendTx": "0x349167bc03b8a56fb985467efbf06b9a3ed676c7e3dcc432a468ba6927cedf10",
+  "ccipMessageId": "0xcf79db229d58bde23f93ed464203c393935a48228171cda8afa5c183eeaf6cc9",
+  "feeLinkAtomic": "63635814117213842",
+  "sentAt": "2026-12-05T20:23:51.006Z",
+  "deliveredSeenAt": "2026-12-05T20:24:54.068Z",
+  "sepoliaExecuteTx": "0x60bced2e4398f7fd5b7bad5fd5f7a911f9971da69e18d2a9dc1bfd821ddfa83d",
+  "sepoliaExecuteGas": "502089"
+}
