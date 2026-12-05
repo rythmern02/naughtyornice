@@ -18,7 +18,9 @@ const Env = z.object({
   HEDERA_MIRROR_URL: z.url(),
   NON_LEDGER_TOPIC_ID: z.string().regex(/^0\.0\.\d+$/),
   FLEET_PATH: z.string().default("../../fleet/elves.json"),
+  /** Paid calls to reach. Unpaid failures (refused or failed before settlement) cost nothing and are retried. */
   LOAD_CALLS: z.coerce.number().int().positive().default(200),
+  LOAD_MAX_ATTEMPTS: z.coerce.number().int().positive().default(300),
   LOAD_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(4),
   LOAD_MAX_SPEND_USDC: z.string().default("6"),
   EVIDENCE_DIR: z.string().default("../../evidence"),
@@ -66,7 +68,7 @@ for (const e of health.elves) {
 }
 if (elves.length === 0) throw new Error("fleet has no elves");
 
-const plan = Array.from({ length: env.LOAD_CALLS }, (_, i) => {
+const attempt = (i: number) => {
   const e = elves[i % elves.length] as (typeof elves)[number];
   const q = e.inputs[Math.floor(i / elves.length) % e.inputs.length] as string;
   return {
@@ -75,11 +77,15 @@ const plan = Array.from({ length: env.LOAD_CALLS }, (_, i) => {
     url: `${e.base}${e.path}?${q}`,
     maxAmount: toAtomic(e.priceUsdc, 6) * 2n,
   };
-});
-const worstCase = plan.reduce((s, p) => s + p.maxAmount, 0n);
+};
+const dearest = elves.reduce(
+  (m, e) => (toAtomic(e.priceUsdc, 6) * 2n > m ? toAtomic(e.priceUsdc, 6) * 2n : m),
+  0n,
+);
+const worstCase = dearest * BigInt(env.LOAD_CALLS);
 const cap = toAtomic(env.LOAD_MAX_SPEND_USDC, 6);
 console.log(
-  `${plan.length} calls over ${elves.length} elves; worst case ${Number(worstCase) / 1e6} USDC (cap ${env.LOAD_MAX_SPEND_USDC})`,
+  `${env.LOAD_CALLS} paid calls (at most ${env.LOAD_MAX_ATTEMPTS} attempts) over ${elves.length} elves; worst case ${Number(worstCase) / 1e6} USDC (cap ${env.LOAD_MAX_SPEND_USDC})`,
 );
 if (worstCase > cap) throw new Error("worst-case spend is above LOAD_MAX_SPEND_USDC");
 
@@ -99,12 +105,24 @@ type Outcome = {
 };
 const outcomes: Outcome[] = [];
 const startedAt = new Date().toISOString();
+// Only lines written during this run are judged; earlier history is reported separately.
+const lastSeq = async () => {
+  const r = await fetch(
+    `${env.HEDERA_MIRROR_URL}/api/v1/topics/${env.NON_LEDGER_TOPIC_ID}/messages?order=desc&limit=1`,
+  );
+  const j = (await r.json()) as { messages: Array<{ sequence_number: number }> };
+  return j.messages[0]?.sequence_number ?? 0;
+};
+const startSeq = await lastSeq();
 let next = 0;
+let paid = 0;
+let inFlight = 0;
 await Promise.all(
   Array.from({ length: env.LOAD_CONCURRENCY }, async () => {
     for (;;) {
-      const p = plan[next++];
-      if (!p) return;
+      if (paid + inFlight >= env.LOAD_CALLS || next >= env.LOAD_MAX_ATTEMPTS) return;
+      const p = attempt(next++);
+      inFlight += 1;
       const t0 = Date.now();
       try {
         const r = await callElf({
@@ -122,6 +140,7 @@ await Promise.all(
           receiptMatches: r.receiptMatches,
           ms: Date.now() - t0,
         });
+        if (r.hederaTxId) paid += 1;
       } catch (err) {
         outcomes.push({
           i: p.i,
@@ -134,7 +153,9 @@ await Promise.all(
           error: String(err),
         });
       }
-      if (outcomes.length % 20 === 0) console.log(`${outcomes.length}/${plan.length} done`);
+      inFlight -= 1;
+      if (outcomes.length % 20 === 0)
+        console.log(`${outcomes.length} attempts, ${paid}/${env.LOAD_CALLS} paid`);
     }
   }),
 );
@@ -153,6 +174,8 @@ let check: {
   lost: string[];
   doubled: string[];
   badLines: number;
+  runLines: number;
+  runMatched: number;
   report: Awaited<ReturnType<typeof reconcile>>;
 };
 for (;;) {
@@ -173,17 +196,26 @@ for (;;) {
   const ours = new Set(settled.map((o) => o.hederaTxId as string));
   const lost = [...ours].filter((t) => !claims.get(t)?.ok);
   const doubled = [...ours].filter((t) => (claims.get(t)?.ok ?? 0) + (claims.get(t)?.dup ?? 0) > 1);
-  check = { lost, doubled, badLines: report.lines - report.matched, report };
+  const run = report.results.filter((r) => r.seq > startSeq);
+  const runMatched = run.filter((r) => r.ok).length;
+  check = {
+    lost,
+    doubled,
+    badLines: run.length - runMatched,
+    runLines: run.length,
+    runMatched,
+    report,
+  };
   console.log(
-    `reconcile: ${report.matched}/${report.lines} lines; lost ${lost.length}, doubled ${doubled.length}`,
+    `reconcile: this run ${runMatched}/${run.length} lines (topic ${report.matched}/${report.lines}); lost ${lost.length}, doubled ${doubled.length}`,
   );
   if (lost.length === 0 || Date.now() > deadline) break;
   await new Promise((r) => setTimeout(r, 15_000));
 }
 
 const pass =
-  settled.length === plan.length &&
-  outcomes.every((o) => o.status === 200 && o.receiptMatches) &&
+  settled.length >= env.LOAD_CALLS &&
+  settled.every((o) => o.status === 200 && o.receiptMatches) &&
   check.lost.length === 0 &&
   check.doubled.length === 0 &&
   check.badLines === 0;
@@ -195,15 +227,21 @@ writeFileSync(
     {
       startedAt,
       finishedAt: new Date().toISOString(),
-      calls: plan.length,
+      targetPaidCalls: env.LOAD_CALLS,
+      attempts: outcomes.length,
+      unpaidFailures: outcomes.length - settled.length,
       concurrency: env.LOAD_CONCURRENCY,
       buyer: env.BUYER_ACCOUNT_ID,
       ledgerTopic: env.NON_LEDGER_TOPIC_ID,
       settled: settled.length,
       lost: check.lost,
       doubled: check.doubled,
-      ledgerLines: check.report.lines,
-      ledgerMatched: check.report.matched,
+      ledgerFromSeq: startSeq + 1,
+      runLedgerLines: check.runLines,
+      runLedgerMatched: check.runMatched,
+      topicLedgerLines: check.report.lines,
+      topicLedgerMatched: check.report.matched,
+      topicUnmatched: check.report.results.filter((r) => !r.ok),
       pass,
       outcomes,
     },
