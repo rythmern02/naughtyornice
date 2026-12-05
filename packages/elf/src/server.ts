@@ -263,6 +263,7 @@ export function createElfApp(deps: ElfServerDeps): Express {
       ok: true,
       mode: deps.balance.mode,
       usdcAtomic: deps.balance.balance?.toString() ?? null,
+      hbarTinybar: deps.balance.hbar?.toString() ?? null,
     });
   });
 
@@ -277,6 +278,11 @@ export function createElfApp(deps: ElfServerDeps): Express {
     const mode = deps.balance.mode;
     if (mode === "stopped") {
       res.status(503).json({ error: "elf has no working capital and is waiting for judgement" });
+      return;
+    }
+    if (deps.balance.hbarShort) {
+      // every sale writes HCS lines the elf pays for; selling without HBAR would leave them unlogged
+      res.status(503).json({ error: "elf cannot pay to log this sale (HBAR low); retry later" });
       return;
     }
     const model = (() => {

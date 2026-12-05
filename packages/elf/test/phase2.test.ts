@@ -184,6 +184,32 @@ describe("adaptive runtime", () => {
     expect(b.modeFor(250_000n)).toBe("normal");
   });
 
+  it("tracks HBAR: below the minimum the elf is short; unknown is not short", async () => {
+    const mirror = (tinybar: number) => ({
+      get: async (path: string) =>
+        path.includes("/tokens")
+          ? { tokens: [{ token_id: "0.0.2", balance: 1 }] }
+          : { balance: { balance: tinybar } },
+    });
+    const mk = (tinybar: number) =>
+      new BalanceMonitor({
+        mirror: mirror(tinybar) as never,
+        accountId: "0.0.1",
+        tokenId: "0.0.2",
+        lowAtomic: 250_000n,
+        minHbarTinybar: 10_000_000n,
+        log: () => {},
+      });
+    const low = mk(9_999_999);
+    expect(low.hbarShort).toBe(false);
+    await low.refresh();
+    expect(low.hbarShort).toBe(true);
+    const ok = mk(10_000_000);
+    await ok.refresh();
+    expect(ok.hbarShort).toBe(false);
+    expect(ok.hbar).toBe(10_000_000n);
+  });
+
   it("a job skips optional inputs at low balance and fails on a missing required one", async () => {
     const buyer = {
       isSuspended: () => false,
@@ -364,6 +390,7 @@ describe("elf HTTP: pricing and refusals happen before payment", () => {
     balance: bigint | null;
     priceCap?: string;
     suspended?: string;
+    hbarShort?: boolean;
   }) => {
     const app = createElfApp({
       name: "tinsel.elves.naughtyornice.eth",
@@ -383,7 +410,13 @@ describe("elf HTTP: pricing and refusals happen before payment", () => {
       suppliers: [sup("vouch-price", "price", opts.priceCap ?? "3000")],
       inferenceSuppliers: new Map([["rhizo-inference", sup("rhizo-inference", "inference")]]),
       models,
-      balance: { mode: opts.mode, balance: opts.balance, refresh: async () => 0n } as never,
+      balance: {
+        mode: opts.mode,
+        balance: opts.balance,
+        hbar: null,
+        hbarShort: opts.hbarShort ?? false,
+        refresh: async () => 0n,
+      } as never,
       maxPriceMultiple: 2,
       epoch: () => 0,
       now: () => new Date(),
@@ -444,6 +477,14 @@ describe("elf HTTP: pricing and refusals happen before payment", () => {
     const short = await serve({ mode: "normal", balance: 5_000n });
     expect((await fetch(`${short.base}/token-brief?token=HBAR`)).status).toBe(503);
     short.close();
+  });
+
+  it("refuses before payment when the elf cannot pay HCS fees to log the sale", async () => {
+    const e = await serve({ mode: "normal", balance: 1_000_000n, hbarShort: true });
+    const r = await fetch(`${e.base}/token-brief?token=HBAR`);
+    expect(r.status).toBe(503);
+    expect(r.headers.get("payment-required")).toBeNull();
+    e.close();
   });
 });
 
