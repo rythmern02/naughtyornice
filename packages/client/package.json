@@ -1,0 +1,26 @@
+{
+  "name": "@non/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "call": "node --env-file-if-exists=../../.env dist/cli/call.js"
+  },
+  "dependencies": {
+    "@hiero-ledger/sdk": "2.90.1",
+    "@x402/core": "2.33.0",
+    "@x402/fetch": "2.33.0",
+    "@x402/hedera": "2.33.0",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
+  }
+}
