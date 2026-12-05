@@ -25,3 +25,18 @@ from tinsel. Its revenue is self-funded traffic: it proves throughput and ledger
 |---|---|---|---|
 | fee payer `0.0.11746797` → holly, pepper, snowdrop (3 each), jingle, mistle (2 each) | 13 HBAR | `0.0.11746797@1796491501.052459847` | Three elves ran out of HBAR for HCS fees; their ledger lines queued until funded (none lost). |
 | tinsel `0.0.11746790` → load-test buyer `0.0.11746976` | 3 USDC | `0.0.11746790@1796498932.206373866` | Buyer would run out before 200 paid calls. Epoch 0 verdicts are NEWBORN for all elves, so tinsel's lower balance does not change a verdict. Not a sale: no ledger line. |
+
+## 2026-12-06: gate rerun result (one call at a time)
+
+Evidence: `phase2-load-test-2026-12-05T18-57-19-974Z.json` (the file name carries the Heroku
+clock's start time). 396 attempts, 178 paid and settled, 218 refused before payment (503: elf
+out of HBAR earlier in the run, or a required third-party supplier such as `vouch-signal`
+suspended; 502: a supplier failed mid-job and the buyer was not charged).
+
+- **Ledger vs Mirror Node (the PRD exit test): 390/390 run lines matched; none lost, none
+  double-counted.** Topic-wide 965/966; the one unmatched line is the old duplicate (seq 265).
+- **Our own 200-paid-call bar: not met.** The run stopped at the 10 USDC spend cap after 178
+  paid calls. The buyer has 2.157 USDC left.
+- These payments are ours (test buyer, funded by tinsel), so the judge lists the buyer, fee
+  payer, Santa operator and the Sepolia deployer in `JUDGE_EXCLUDED_PAYERS`: builder traffic
+  is never outside revenue.
