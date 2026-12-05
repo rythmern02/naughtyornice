@@ -35,6 +35,10 @@ Where the build differs from, or has to interpret, the PRD. Each entry says what
    The scheduled call's `from` was `0x…6f9bbc`, not the contract, which confirms note 1.
 5. **`withdrawGas` (admin).** The retired v1 clock had no way to return unused gas HBAR (~9.95 HBAR
    is stranded in it). The contract holds only gas money and challenge bonds, never elf funds.
+   `amount` is in **tinybars** (Hedera EVM `msg.value`/`balance` use 8 decimals, while JSON-RPC
+   reports 18-decimal weibars); a weibar amount reverts. Same for `challengeBond`.
+6. **A scheduled close costs ~2.8 HBAR** (measured: 2.817 and 2.785 HBAR, ~1.49M gas at
+   2.01e12 wei/gas), paid by the clock. A 6 h clock burns ~11 HBAR a day.
 
 ## Elf runtime
 
