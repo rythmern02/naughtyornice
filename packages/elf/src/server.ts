@@ -406,7 +406,11 @@ export function createElfApp(deps: ElfServerDeps): Express {
         });
         return;
       }
-      const body = await runJob(req, res);
+      const body = await runJob(
+        req,
+        res,
+        "your payment is unused: retry with the same X-CHECKOUT-TX",
+      );
       if (!body) {
         usedCheckouts.delete(txHash);
         return;
@@ -469,7 +473,12 @@ export function createElfApp(deps: ElfServerDeps): Express {
   );
 
   /** Run the paid job. Returns the response body, or null after sending an error (not charged). */
-  const runJob = async (req: Request, res: Response): Promise<Record<string, unknown> | null> => {
+  const runJob = async (
+    req: Request,
+    res: Response,
+    /** What the buyer is told about their money when the job fails. */
+    unpaid = "you were not charged",
+  ): Promise<Record<string, unknown> | null> => {
     const pending = res.locals.pending as Pending;
     const inferenceSupplier = pending.model
       ? (deps.inferenceSuppliers.get(pending.model.supplier) ?? null)
@@ -509,12 +518,12 @@ export function createElfApp(deps: ElfServerDeps): Express {
         return null;
       }
       if (err instanceof RequiredInputUnavailable) {
-        res.status(502).json({ error: "a required input was unavailable; you were not charged" });
+        res.status(502).json({ error: `a required input was unavailable; ${unpaid}` });
         deps.log("job.failed", { reason: "required input", error: String(err) });
         return null;
       }
       deps.log("job.failed", { error: String(err) });
-      res.status(502).json({ error: "job failed; you were not charged" });
+      res.status(502).json({ error: `job failed; ${unpaid}` });
       return null;
     }
   };

@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "call": "node --env-file-if-exists=../../.env dist/cli/call.js",
-    "load-test": "node --env-file-if-exists=../../.env dist/cli/load-test.js"
+    "load-test": "node --env-file-if-exists=../../.env dist/cli/load-test.js",
+    "checkout-call": "node --env-file-if-exists=../../.env dist/cli/checkout-call.js"
   },
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
