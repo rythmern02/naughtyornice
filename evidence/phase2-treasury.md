@@ -18,3 +18,10 @@ Balances after (Mirror Node): tinsel 4.091 USDC; each new elf 1.0 USDC and about
 **Honesty note:** the phase 2 load test is paid by the test buyer, which is ours and was funded
 from tinsel. Its revenue is self-funded traffic: it proves throughput and ledger integrity
 (no lost or double-counted lines), not demand.
+
+## 2026-12-06: top-ups during the gate rerun
+
+| Move | Amount | Hedera tx | Why |
+|---|---|---|---|
+| fee payer `0.0.11746797` → holly, pepper, snowdrop (3 each), jingle, mistle (2 each) | 13 HBAR | `0.0.11746797@1796491501.052459847` | Three elves ran out of HBAR for HCS fees; their ledger lines queued until funded (none lost). |
+| tinsel `0.0.11746790` → load-test buyer `0.0.11746976` | 3 USDC | `0.0.11746790@1796498932.206373866` | Buyer would run out before 200 paid calls. Epoch 0 verdicts are NEWBORN for all elves, so tinsel's lower balance does not change a verdict. Not a sale: no ledger line. |
