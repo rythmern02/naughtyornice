@@ -1,0 +1,35 @@
+{
+  "clock": "0xAC7CDc545c5622e07FcBbe743CeDB81279286Fc3",
+  "contractId": "0.0.11749051",
+  "currentEpoch": 1,
+  "balanceHbar": "17.271225950000000000",
+  "keeperlessCloses": 1,
+  "epochs": [
+    {
+      "epoch": 0,
+      "openedAt": "1796490967.975922104",
+      "closeAt": 1796501327,
+      "schedule": "0.0.11749055",
+      "scheduleCreator": "0.0.11748637",
+      "payer": "0.0.11749051",
+      "executed": "1796501327.099957303",
+      "closeTx": {
+        "transaction_id": "0.0.7314364-1796490961-185327838",
+        "name": "CONTRACTCALL",
+        "result": "SUCCESS",
+        "scheduled": true,
+        "charged_tx_fee": 272877405
+      }
+    },
+    {
+      "epoch": 1,
+      "openedAt": "1796501327.099957303",
+      "closeAt": 1796522927,
+      "schedule": "0.0.11751160",
+      "scheduleCreator": "0.0.7314364",
+      "payer": "0.0.11749051",
+      "executed": null,
+      "closeTx": null
+    }
+  ]
+}

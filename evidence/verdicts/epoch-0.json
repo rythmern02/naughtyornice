@@ -1,0 +1,101 @@
+{
+  "hash": "0x7418697ce2c0472af67eeb9b5c42384f9ccc1c5ea773f22804e76f98e7594aee",
+  "scoresHash": "0x7418697ce2c0472af67eeb9b5c42384f9ccc1c5ea773f22804e76f98e7594aee",
+  "verdict": {
+    "v": 1,
+    "type": "EPOCH_VERDICT",
+    "epoch": 0,
+    "judgeVersion": "e18fe8792e0d6a004f5fa3698236858ed45e11f7",
+    "window": {
+      "from": "1796479722.000000000",
+      "to": "1796501322.000000000"
+    },
+    "ledgerTopic": "0.0.11746835",
+    "elves": [
+      {
+        "elf": "holly.elves.naughtyornice.eth",
+        "age": 1,
+        "revenueExt": "0.000000",
+        "cost": "0.740000",
+        "capital": "1.694083",
+        "payers": 0,
+        "fitness": "-0.436814",
+        "verdict": "NEWBORN",
+        "flags": [
+          "DUPLICATE_LINE:265",
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "jingle.elves.naughtyornice.eth",
+        "age": 1,
+        "revenueExt": "0.000000",
+        "cost": "0.084000",
+        "capital": "0.815166",
+        "payers": 0,
+        "fitness": "-0.103046",
+        "verdict": "NEWBORN",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "age": 1,
+        "revenueExt": "0.000000",
+        "cost": "0.093000",
+        "capital": "0.875750",
+        "payers": 0,
+        "fitness": "-0.106194",
+        "verdict": "NEWBORN",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "pepper.elves.naughtyornice.eth",
+        "age": 1,
+        "revenueExt": "0.000000",
+        "cost": "0.220500",
+        "capital": "1.302750",
+        "payers": 0,
+        "fitness": "-0.169257",
+        "verdict": "NEWBORN",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "snowdrop.elves.naughtyornice.eth",
+        "age": 1,
+        "revenueExt": "0.000000",
+        "cost": "0.381000",
+        "capital": "1.426416",
+        "payers": 0,
+        "fitness": "-0.267103",
+        "verdict": "NEWBORN",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976",
+          "EXCLUDED_PAYER:0x0cdb68d74136da89953b7feb7ddd5856fdfb0b8e"
+        ]
+      },
+      {
+        "elf": "tinsel.elves.naughtyornice.eth",
+        "age": 1,
+        "revenueExt": "0.000000",
+        "cost": "0.312000",
+        "capital": "7.598625",
+        "payers": 0,
+        "fitness": "-0.041060",
+        "verdict": "NEWBORN",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      }
+    ],
+    "prunes": [],
+    "births": []
+  },
+  "children": [],
+  "linesJudged": 968
+}
