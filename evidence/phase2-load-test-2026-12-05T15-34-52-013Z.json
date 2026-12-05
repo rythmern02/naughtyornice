@@ -1,0 +1,1825 @@
+{
+  "startedAt": "2026-12-05T15:34:52.013Z",
+  "finishedAt": "2026-12-05T15:59:58.909Z",
+  "calls": 200,
+  "concurrency": 3,
+  "buyer": "0.0.11746976",
+  "ledgerTopic": "0.0.11746835",
+  "settled": 124,
+  "lost": [],
+  "doubled": [],
+  "ledgerLines": 375,
+  "ledgerMatched": 374,
+  "pass": false,
+  "outcomes": [
+    {
+      "i": 0,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484885.631918115",
+      "receiptMatches": true,
+      "ms": 15559
+    },
+    {
+      "i": 1,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484884.930355338",
+      "receiptMatches": true,
+      "ms": 18383
+    },
+    {
+      "i": 2,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484885.339410141",
+      "receiptMatches": true,
+      "ms": 20679
+    },
+    {
+      "i": 3,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484901.552139618",
+      "receiptMatches": true,
+      "ms": 14699
+    },
+    {
+      "i": 4,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484903.252046624",
+      "receiptMatches": true,
+      "ms": 9465
+    },
+    {
+      "i": 5,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484905.309117730",
+      "receiptMatches": true,
+      "ms": 13309
+    },
+    {
+      "i": 6,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484913.213201523",
+      "receiptMatches": true,
+      "ms": 11993
+    },
+    {
+      "i": 7,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484916.887930475",
+      "receiptMatches": true,
+      "ms": 18410
+    },
+    {
+      "i": 8,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484919.227419241",
+      "receiptMatches": true,
+      "ms": 20923
+    },
+    {
+      "i": 9,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484928.898686337",
+      "receiptMatches": true,
+      "ms": 29547
+    },
+    {
+      "i": 10,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484938.372987818",
+      "receiptMatches": true,
+      "ms": 15773
+    },
+    {
+      "i": 11,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484942.331924935",
+      "receiptMatches": true,
+      "ms": 23493
+    },
+    {
+      "i": 12,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484953.213531476",
+      "receiptMatches": true,
+      "ms": 15674
+    },
+    {
+      "i": 13,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484957.190750160",
+      "receiptMatches": true,
+      "ms": 17467
+    },
+    {
+      "i": 14,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484966.613981745",
+      "receiptMatches": true,
+      "ms": 23314
+    },
+    {
+      "i": 15,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484965.504466660",
+      "receiptMatches": true,
+      "ms": 16530
+    },
+    {
+      "i": 16,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484976.017880678",
+      "receiptMatches": true,
+      "ms": 10455
+    },
+    {
+      "i": 17,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484985.410445975",
+      "receiptMatches": true,
+      "ms": 11343
+    },
+    {
+      "i": 18,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484985.158415374",
+      "receiptMatches": true,
+      "ms": 13022
+    },
+    {
+      "i": 19,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484990.057996409",
+      "receiptMatches": true,
+      "ms": 12729
+    },
+    {
+      "i": 20,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484993.781421945",
+      "receiptMatches": true,
+      "ms": 21749
+    },
+    {
+      "i": 21,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796484995.060677624",
+      "receiptMatches": true,
+      "ms": 14867
+    },
+    {
+      "i": 22,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485002.104911935",
+      "receiptMatches": true,
+      "ms": 8178
+    },
+    {
+      "i": 23,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485012.950076597",
+      "receiptMatches": true,
+      "ms": 13123
+    },
+    {
+      "i": 24,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485012.542432788",
+      "receiptMatches": true,
+      "ms": 24771
+    },
+    {
+      "i": 25,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485018.413877442",
+      "receiptMatches": true,
+      "ms": 19895
+    },
+    {
+      "i": 26,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 9822
+    },
+    {
+      "i": 27,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 21824
+    },
+    {
+      "i": 28,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485035.172626350",
+      "receiptMatches": true,
+      "ms": 12676
+    },
+    {
+      "i": 29,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485037.521071188",
+      "receiptMatches": true,
+      "ms": 6896
+    },
+    {
+      "i": 30,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485045.270309903",
+      "receiptMatches": true,
+      "ms": 17632
+    },
+    {
+      "i": 31,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485048.633074357",
+      "receiptMatches": true,
+      "ms": 16786
+    },
+    {
+      "i": 32,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31513
+    },
+    {
+      "i": 33,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 21770
+    },
+    {
+      "i": 34,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485066.985967278",
+      "receiptMatches": true,
+      "ms": 14744
+    },
+    {
+      "i": 35,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485080.201124834",
+      "receiptMatches": true,
+      "ms": 15262
+    },
+    {
+      "i": 36,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485085.195537343",
+      "receiptMatches": true,
+      "ms": 30349
+    },
+    {
+      "i": 37,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 0,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 52635,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "i": 38,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 0,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 68825,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "i": 39,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 51423
+    },
+    {
+      "i": 40,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485139.316226142",
+      "receiptMatches": true,
+      "ms": 20208
+    },
+    {
+      "i": 41,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485158.454961382",
+      "receiptMatches": true,
+      "ms": 12031
+    },
+    {
+      "i": 42,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485162.892747376",
+      "receiptMatches": true,
+      "ms": 14589
+    },
+    {
+      "i": 43,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485164.040720788",
+      "receiptMatches": true,
+      "ms": 18655
+    },
+    {
+      "i": 44,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 0,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 121138,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "i": 45,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1630
+    },
+    {
+      "i": 46,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485182.328105163",
+      "receiptMatches": true,
+      "ms": 16060
+    },
+    {
+      "i": 47,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485185.166089560",
+      "receiptMatches": true,
+      "ms": 11724
+    },
+    {
+      "i": 48,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485198.040936332",
+      "receiptMatches": true,
+      "ms": 16206
+    },
+    {
+      "i": 49,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485197.313762037",
+      "receiptMatches": true,
+      "ms": 23188
+    },
+    {
+      "i": 50,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485213.184114282",
+      "receiptMatches": true,
+      "ms": 23121
+    },
+    {
+      "i": 51,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 3144
+    },
+    {
+      "i": 52,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485224.990295876",
+      "receiptMatches": true,
+      "ms": 12062
+    },
+    {
+      "i": 53,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 22563
+    },
+    {
+      "i": 54,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485237.483753159",
+      "receiptMatches": true,
+      "ms": 14493
+    },
+    {
+      "i": 55,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485251.009832475",
+      "receiptMatches": true,
+      "ms": 16286
+    },
+    {
+      "i": 56,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31099
+    },
+    {
+      "i": 57,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1579
+    },
+    {
+      "i": 58,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30563
+    },
+    {
+      "i": 59,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485287.606437456",
+      "receiptMatches": true,
+      "ms": 9593
+    },
+    {
+      "i": 60,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31055
+    },
+    {
+      "i": 61,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485297.203506579",
+      "receiptMatches": true,
+      "ms": 22154
+    },
+    {
+      "i": 62,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 21635
+    },
+    {
+      "i": 63,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1582
+    },
+    {
+      "i": 64,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485319.085798612",
+      "receiptMatches": true,
+      "ms": 17378
+    },
+    {
+      "i": 65,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485321.271538594",
+      "receiptMatches": true,
+      "ms": 6553
+    },
+    {
+      "i": 66,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30465
+    },
+    {
+      "i": 67,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485328.926037478",
+      "receiptMatches": true,
+      "ms": 11842
+    },
+    {
+      "i": 68,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31894
+    },
+    {
+      "i": 69,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1059
+    },
+    {
+      "i": 70,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30673
+    },
+    {
+      "i": 71,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485354.631693157",
+      "receiptMatches": true,
+      "ms": 13405
+    },
+    {
+      "i": 72,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485366.211002227",
+      "receiptMatches": true,
+      "ms": 21994
+    },
+    {
+      "i": 73,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485370.355444130",
+      "receiptMatches": true,
+      "ms": 15139
+    },
+    {
+      "i": 74,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485371.466420211",
+      "receiptMatches": true,
+      "ms": 23529
+    },
+    {
+      "i": 75,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1639
+    },
+    {
+      "i": 76,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485387.864478275",
+      "receiptMatches": true,
+      "ms": 16233
+    },
+    {
+      "i": 77,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485389.183766033",
+      "receiptMatches": true,
+      "ms": 6521
+    },
+    {
+      "i": 78,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485397.458615967",
+      "receiptMatches": true,
+      "ms": 12482
+    },
+    {
+      "i": 79,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485394.290354856",
+      "receiptMatches": true,
+      "ms": 19737
+    },
+    {
+      "i": 80,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485401.258666161",
+      "receiptMatches": true,
+      "ms": 25306
+    },
+    {
+      "i": 81,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1765
+    },
+    {
+      "i": 82,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485407.446820451",
+      "receiptMatches": true,
+      "ms": 6657
+    },
+    {
+      "i": 83,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485417.456719641",
+      "receiptMatches": true,
+      "ms": 10082
+    },
+    {
+      "i": 84,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485416.625653074",
+      "receiptMatches": true,
+      "ms": 18044
+    },
+    {
+      "i": 85,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485425.258301506",
+      "receiptMatches": true,
+      "ms": 17922
+    },
+    {
+      "i": 86,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485429.436941137",
+      "receiptMatches": true,
+      "ms": 25330
+    },
+    {
+      "i": 87,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1855
+    },
+    {
+      "i": 88,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485433.478585555",
+      "receiptMatches": true,
+      "ms": 19839
+    },
+    {
+      "i": 89,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485444.460160702",
+      "receiptMatches": true,
+      "ms": 13706
+    },
+    {
+      "i": 90,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485455.968251748",
+      "receiptMatches": true,
+      "ms": 12491
+    },
+    {
+      "i": 91,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485453.657641857",
+      "receiptMatches": true,
+      "ms": 18299
+    },
+    {
+      "i": 92,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 9426
+    },
+    {
+      "i": 93,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1544
+    },
+    {
+      "i": 94,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485468.441138031",
+      "receiptMatches": true,
+      "ms": 11197
+    },
+    {
+      "i": 95,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485468.696335441",
+      "receiptMatches": true,
+      "ms": 7191
+    },
+    {
+      "i": 96,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31805
+    },
+    {
+      "i": 97,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485472.847055380",
+      "receiptMatches": true,
+      "ms": 20473
+    },
+    {
+      "i": 98,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30476
+    },
+    {
+      "i": 99,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1824
+    },
+    {
+      "i": 100,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485498.263630355",
+      "receiptMatches": true,
+      "ms": 30048
+    },
+    {
+      "i": 101,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 0,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 85508,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "i": 102,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 0,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 68036,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "i": 103,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485526.453639752",
+      "receiptMatches": true,
+      "ms": 64997
+    },
+    {
+      "i": 104,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 8272
+    },
+    {
+      "i": 105,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1511
+    },
+    {
+      "i": 106,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485584.482501524",
+      "receiptMatches": true,
+      "ms": 12330
+    },
+    {
+      "i": 107,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485595.275054019",
+      "receiptMatches": true,
+      "ms": 18252
+    },
+    {
+      "i": 108,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485594.637478781",
+      "receiptMatches": true,
+      "ms": 24055
+    },
+    {
+      "i": 109,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485597.429904470",
+      "receiptMatches": true,
+      "ms": 20611
+    },
+    {
+      "i": 110,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485608.402041604",
+      "receiptMatches": true,
+      "ms": 28409
+    },
+    {
+      "i": 111,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1962
+    },
+    {
+      "i": 112,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485616.314438953",
+      "receiptMatches": true,
+      "ms": 24313
+    },
+    {
+      "i": 113,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485617.055128018",
+      "receiptMatches": true,
+      "ms": 17212
+    },
+    {
+      "i": 114,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485637.538332386",
+      "receiptMatches": true,
+      "ms": 13093
+    },
+    {
+      "i": 115,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485636.162273678",
+      "receiptMatches": true,
+      "ms": 16226
+    },
+    {
+      "i": 116,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485641.560975766",
+      "receiptMatches": true,
+      "ms": 23962
+    },
+    {
+      "i": 117,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1846
+    },
+    {
+      "i": 118,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485650.133627959",
+      "receiptMatches": true,
+      "ms": 12069
+    },
+    {
+      "i": 119,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485656.169033122",
+      "receiptMatches": true,
+      "ms": 12843
+    },
+    {
+      "i": 120,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31819
+    },
+    {
+      "i": 121,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485664.352233499",
+      "receiptMatches": true,
+      "ms": 17178
+    },
+    {
+      "i": 122,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30604
+    },
+    {
+      "i": 123,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485682.864825371",
+      "receiptMatches": true,
+      "ms": 30104
+    },
+    {
+      "i": 124,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31067
+    },
+    {
+      "i": 125,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485698.734414257",
+      "receiptMatches": true,
+      "ms": 10916
+    },
+    {
+      "i": 126,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485707.051289135",
+      "receiptMatches": true,
+      "ms": 13812
+    },
+    {
+      "i": 127,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 16991
+    },
+    {
+      "i": 128,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 17462
+    },
+    {
+      "i": 129,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 14207
+    },
+    {
+      "i": 130,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485729.187604221",
+      "receiptMatches": true,
+      "ms": 14554
+    },
+    {
+      "i": 131,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485742.556075604",
+      "receiptMatches": true,
+      "ms": 12394
+    },
+    {
+      "i": 132,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485738.454651221",
+      "receiptMatches": true,
+      "ms": 23231
+    },
+    {
+      "i": 133,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485744.490781500",
+      "receiptMatches": true,
+      "ms": 23035
+    },
+    {
+      "i": 134,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 8056
+    },
+    {
+      "i": 135,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31197
+    },
+    {
+      "i": 136,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30470
+    },
+    {
+      "i": 137,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485767.380671331",
+      "receiptMatches": true,
+      "ms": 11253
+    },
+    {
+      "i": 138,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485780.410492848",
+      "receiptMatches": true,
+      "ms": 12607
+    },
+    {
+      "i": 139,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485791.363876844",
+      "receiptMatches": true,
+      "ms": 20226
+    },
+    {
+      "i": 140,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1816
+    },
+    {
+      "i": 141,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31009
+    },
+    {
+      "i": 142,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485791.975117916",
+      "receiptMatches": true,
+      "ms": 16275
+    },
+    {
+      "i": 143,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485810.097209507",
+      "receiptMatches": true,
+      "ms": 15961
+    },
+    {
+      "i": 144,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30849
+    },
+    {
+      "i": 145,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 17013
+    },
+    {
+      "i": 146,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1617
+    },
+    {
+      "i": 147,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 13594
+    },
+    {
+      "i": 148,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 23741
+    },
+    {
+      "i": 149,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485839.460085438",
+      "receiptMatches": true,
+      "ms": 17768
+    },
+    {
+      "i": 150,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485844.655817691",
+      "receiptMatches": true,
+      "ms": 8480
+    },
+    {
+      "i": 151,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 32599
+    },
+    {
+      "i": 152,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 3943
+    },
+    {
+      "i": 153,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485863.485478610",
+      "receiptMatches": true,
+      "ms": 23038
+    },
+    {
+      "i": 154,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485867.721033524",
+      "receiptMatches": true,
+      "ms": 12359
+    },
+    {
+      "i": 155,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 12806
+    },
+    {
+      "i": 156,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485883.615616215",
+      "receiptMatches": true,
+      "ms": 13554
+    },
+    {
+      "i": 157,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485885.790099684",
+      "receiptMatches": true,
+      "ms": 13783
+    },
+    {
+      "i": 158,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1146
+    },
+    {
+      "i": 159,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30599
+    },
+    {
+      "i": 160,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 34009
+    },
+    {
+      "i": 161,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485901.572424257",
+      "receiptMatches": true,
+      "ms": 10061
+    },
+    {
+      "i": 162,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485908.095541054",
+      "receiptMatches": true,
+      "ms": 7777
+    },
+    {
+      "i": 163,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485916.310026036",
+      "receiptMatches": true,
+      "ms": 30667
+    },
+    {
+      "i": 164,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1097
+    },
+    {
+      "i": 165,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30474
+    },
+    {
+      "i": 166,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485931.939940643",
+      "receiptMatches": true,
+      "ms": 19060
+    },
+    {
+      "i": 167,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485951.488287861",
+      "receiptMatches": true,
+      "ms": 11728
+    },
+    {
+      "i": 168,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30496
+    },
+    {
+      "i": 169,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796485955.515834075",
+      "receiptMatches": true,
+      "ms": 23258
+    },
+    {
+      "i": 170,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1703
+    },
+    {
+      "i": 171,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30468
+    },
+    {
+      "i": 172,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 21689
+    },
+    {
+      "i": 173,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 0,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 54983,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "i": 174,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 0,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 72704,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "i": 175,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 0,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 59815,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "i": 176,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 2413
+    },
+    {
+      "i": 177,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30475
+    },
+    {
+      "i": 178,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486057.090190852",
+      "receiptMatches": true,
+      "ms": 14109
+    },
+    {
+      "i": 179,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486065.339386454",
+      "receiptMatches": true,
+      "ms": 15960
+    },
+    {
+      "i": 180,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 0,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 125234,
+      "error": "TypeError: fetch failed"
+    },
+    {
+      "i": 181,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486070.199843989",
+      "receiptMatches": true,
+      "ms": 17530
+    },
+    {
+      "i": 182,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1618
+    },
+    {
+      "i": 183,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30890
+    },
+    {
+      "i": 184,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 31289
+    },
+    {
+      "i": 185,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486113.510631631",
+      "receiptMatches": true,
+      "ms": 13839
+    },
+    {
+      "i": 186,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486122.150836979",
+      "receiptMatches": true,
+      "ms": 8025
+    },
+    {
+      "i": 187,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486126.921601112",
+      "receiptMatches": true,
+      "ms": 23215
+    },
+    {
+      "i": 188,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 1179
+    },
+    {
+      "i": 189,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=BTC",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 15895
+    },
+    {
+      "i": 190,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486147.365970255",
+      "receiptMatches": true,
+      "ms": 9254
+    },
+    {
+      "i": 191,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486151.086963497",
+      "receiptMatches": true,
+      "ms": 7351
+    },
+    {
+      "i": 192,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486155.644021278",
+      "receiptMatches": true,
+      "ms": 25739
+    },
+    {
+      "i": 193,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/price",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486156.464864343",
+      "receiptMatches": true,
+      "ms": 29679
+    },
+    {
+      "i": 194,
+      "elf": "jingle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal?topic=HBAR",
+      "status": 502,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 4448
+    },
+    {
+      "i": 195,
+      "elf": "mistle.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+      "status": 503,
+      "hederaTxId": null,
+      "receiptMatches": false,
+      "ms": 30841
+    },
+    {
+      "i": 196,
+      "elf": "pepper.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486189.248658007",
+      "receiptMatches": true,
+      "ms": 25763
+    },
+    {
+      "i": 197,
+      "elf": "snowdrop.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer?address=0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486194.414296801",
+      "receiptMatches": true,
+      "ms": 7903
+    },
+    {
+      "i": 198,
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief?token=0.0.429274",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486200.658810115",
+      "receiptMatches": true,
+      "ms": 9706
+    },
+    {
+      "i": 199,
+      "elf": "holly.elves.naughtyornice.eth",
+      "url": "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check?target=https://usevouch.fly.dev/v1/signal",
+      "status": 200,
+      "hederaTxId": "0.0.7162784@1796486213.854743523",
+      "receiptMatches": true,
+      "ms": 26653
+    }
+  ]
+}
