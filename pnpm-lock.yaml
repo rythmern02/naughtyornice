@@ -225,6 +225,21 @@ importers:
         specifier: ^5.0.6
         version: 5.0.6
 
+  packages/indexer:
+    dependencies:
+      '@hiero-ledger/sdk':
+        specifier: 2.90.1
+        version: 2.90.1
+      '@non/shared':
+        specifier: workspace:*
+        version: link:../shared
+      viem:
+        specifier: 2.58.10
+        version: 2.58.10(typescript@5.9.3)(zod@4.6.7)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/policy:
     dependencies:
       '@non/shared':
