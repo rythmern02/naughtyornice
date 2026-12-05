@@ -109,6 +109,10 @@ contract SantaRegistrarForkTest is Test {
         root.register("elves", OWNER, IRegistry(address(reg.elves())), address(0), 0, exp);
         root.register("graveyard", OWNER, IRegistry(address(reg.graveyard())), address(0), 0, exp);
         vm.stopPrank();
+        reg.setParents(IRegistry(address(root)), "elves", "graveyard");
+        (IRegistry parent, string memory label) = reg.elves().getParent();
+        assertEq(address(parent), address(root));
+        assertEq(label, "elves");
     }
 
     function _suffix(string memory first) internal pure returns (bytes memory) {
