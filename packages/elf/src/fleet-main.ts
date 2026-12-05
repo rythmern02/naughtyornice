@@ -1,0 +1,160 @@
+import { type ChildProcess, fork } from "node:child_process";
+import { readFileSync } from "node:fs";
+import http from "node:http";
+import { fileURLToPath } from "node:url";
+import { ElfName, HederaEntityId } from "@non/shared";
+import { z } from "zod";
+
+/**
+ * Fleet supervisor: one isolated worker process per elf (PRD § Elf agent spec → runtime rules).
+ * Each worker gets only its own key in its environment; no worker can read another elf's key.
+ * The supervisor routes /elves/<label>/* to that elf's worker so the fleet can share one host.
+ */
+export const FleetEntry = z
+  .object({
+    name: ElfName,
+    hederaAccountId: HederaEntityId,
+    genome: z.string().min(1).optional(),
+    decisionsTopicId: HederaEntityId.optional(),
+  })
+  .strict();
+export type FleetEntry = z.infer<typeof FleetEntry>;
+
+/** Settings every worker shares. Anything else in the supervisor's env (other keys!) is withheld. */
+const SHARED_ENV = [
+  "HEDERA_NETWORK",
+  "HEDERA_MIRROR_URL",
+  "EPOCH_GENESIS_UNIX",
+  "EPOCH_SECONDS",
+  "SUPPLIERS_PATH",
+  "MODELS_PATH",
+  "NON_LEDGER_TOPIC_ID",
+  "X402_FACILITATOR_URLS",
+  "ELF_EPOCH_INPUT_CAP_USDC",
+  "ELF_LOW_BALANCE_USDC",
+  "ELF_MAX_PRICE_MULTIPLE",
+  "JOURNAL_DIR",
+  "PATH",
+  "NODE_ENV",
+] as const;
+
+export const labelOf = (name: string) => name.split(".")[0] as string;
+export const keyVarOf = (label: string) =>
+  `ELF_${label.toUpperCase().replace(/-/g, "_")}_PRIVATE_KEY`;
+
+/** Environment for one worker: shared settings plus this elf's identity and key, nothing more. */
+export function workerEnv(
+  entry: FleetEntry,
+  i: number,
+  parent: NodeJS.ProcessEnv,
+  opts: { basePort: number; publicUrl: string; genomeDir: string },
+): Record<string, string> {
+  const label = labelOf(entry.name);
+  const key = parent[keyVarOf(label)];
+  if (!key) throw new Error(`missing ${keyVarOf(label)}`);
+  if (!entry.decisionsTopicId)
+    throw new Error(`${entry.name} has no decisionsTopicId in the fleet registry`);
+  const env: Record<string, string> = {};
+  for (const k of SHARED_ENV) if (parent[k] !== undefined) env[k] = parent[k] as string;
+  return {
+    ...env,
+    ELF_NAME: entry.name,
+    ELF_ACCOUNT_ID: entry.hederaAccountId,
+    ELF_PRIVATE_KEY: key,
+    ELF_GENOME_PATH: entry.genome ?? `${opts.genomeDir}/${label}.json`,
+    ELF_DECISIONS_TOPIC_ID: entry.decisionsTopicId,
+    ELF_BASE_PATH: `/elves/${label}`,
+    PORT: String(opts.basePort + i),
+    PUBLIC_URL: `${opts.publicUrl}/elves/${label}`,
+  };
+}
+
+function main() {
+  const env = z
+    .object({
+      PORT: z.coerce.number().int().positive().default(8402),
+      FLEET_PATH: z.string().default("fleet/elves.json"),
+      GENOME_DIR: z.string().default("fleet/genomes"),
+      FLEET_PUBLIC_URL: z.url(),
+      WORKER_BASE_PORT: z.coerce.number().int().positive().default(9400),
+    })
+    .parse(process.env);
+  const fleet = z.array(FleetEntry).parse(JSON.parse(readFileSync(env.FLEET_PATH, "utf8")));
+  const log = (event: string, data: Record<string, unknown>) =>
+    console.log(JSON.stringify({ t: new Date().toISOString(), elf: "fleet", event, ...data }));
+  const workerScript = fileURLToPath(new URL("./main.js", import.meta.url));
+
+  const workers = new Map<string, { port: number; child: ChildProcess | null; restarts: number }>();
+  fleet.forEach((entry, i) => {
+    const label = labelOf(entry.name);
+    const wenv = workerEnv(entry, i, process.env, {
+      basePort: env.WORKER_BASE_PORT,
+      publicUrl: env.FLEET_PUBLIC_URL,
+      genomeDir: env.GENOME_DIR,
+    });
+    const w = { port: Number(wenv.PORT), child: null as ChildProcess | null, restarts: 0 };
+    workers.set(label, w);
+    const start = () => {
+      const child = fork(workerScript, [], { env: wenv, stdio: "inherit" });
+      w.child = child;
+      child.on("exit", (code, signal) => {
+        w.child = null;
+        if (stopping) return;
+        w.restarts += 1;
+        const delay = Math.min(60_000, 1_000 * 2 ** Math.min(w.restarts, 6));
+        log("worker.exited", { label, code, signal, restartInMs: delay });
+        setTimeout(start, delay);
+      });
+    };
+    start();
+  });
+
+  let stopping = false;
+  const server = http.createServer((req, res) => {
+    const url = req.url ?? "/";
+    if (url === "/" || url === "/healthz") {
+      const elves = [...workers.entries()].map(([label, w]) => ({
+        label,
+        up: w.child !== null,
+        restarts: w.restarts,
+        url: `${env.FLEET_PUBLIC_URL}/elves/${label}`,
+      }));
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ fleet: "naughtyornice", elves }));
+      return;
+    }
+    const m = /^\/elves\/([a-z0-9-]+)(?:\/|\?|$)/.exec(url);
+    const w = m ? workers.get(m[1] as string) : undefined;
+    if (!w) {
+      res.writeHead(404, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: "no such elf" }));
+      return;
+    }
+    const upstream = http.request(
+      { host: "127.0.0.1", port: w.port, method: req.method, path: url, headers: req.headers },
+      (up) => {
+        res.writeHead(up.statusCode ?? 502, up.headers);
+        up.pipe(res);
+      },
+    );
+    upstream.on("error", () => {
+      if (!res.headersSent) res.writeHead(503, { "content-type": "application/json" });
+      res.end(JSON.stringify({ error: "elf worker unavailable" }));
+    });
+    req.pipe(upstream);
+  });
+  server.listen(env.PORT, () =>
+    log("fleet.listening", { port: env.PORT, elves: [...workers.keys()] }),
+  );
+
+  const shutdown = () => {
+    stopping = true;
+    server.close();
+    for (const w of workers.values()) w.child?.kill("SIGTERM");
+    setTimeout(() => process.exit(0), 10_000).unref();
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

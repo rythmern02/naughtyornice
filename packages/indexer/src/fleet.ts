@@ -12,5 +12,8 @@ export const FleetRegistry = z.array(
 );
 
 export function loadFleet(path: string): FleetEntry[] {
-  return FleetRegistry.parse(JSON.parse(readFileSync(path, "utf8")));
+  return FleetRegistry.parse(JSON.parse(readFileSync(path, "utf8"))).map((e) => ({
+    name: e.name,
+    hederaAccountId: e.hederaAccountId,
+  }));
 }
