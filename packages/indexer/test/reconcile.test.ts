@@ -2,6 +2,8 @@ import { type LedgerMessage, signLedgerMessage } from "@non/shared";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { describe, expect, it } from "vitest";
 import {
+  type CheckoutPayment,
+  type CheckoutSource,
   type LedgerSource,
   type MirrorTransaction,
   reconcile,
@@ -187,5 +189,112 @@ describe("reconcile", () => {
       fleet: [],
     });
     expect(r.results[0]).toMatchObject({ ok: false, reason: "elf not in fleet registry" });
+  });
+});
+
+describe("reconcile: Sepolia checkout revenue", () => {
+  const SUSDC = "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238" as const;
+  const PAYER = "0x00000000000000000000000000000000000000b1" as const;
+  const TX = H("e");
+  const line = (over: Record<string, unknown> = {}) =>
+    ({
+      v: 1,
+      type: "REVENUE",
+      elf: NAME,
+      epoch: 0,
+      chain: "eip155:11155111",
+      counterparty: PAYER,
+      amount: "0.297740",
+      token: "USDC",
+      txHash: TX,
+      service: "token-brief",
+      requestHash: H("a"),
+      responseHash: H("b"),
+      ...over,
+    }) as const;
+  const checkouts = (
+    paid: Partial<CheckoutPayment>[],
+    status = "success" as const,
+  ): CheckoutSource => ({
+    usdc: SUSDC,
+    async payments(hash) {
+      if (hash !== TX) return { status: "missing", timestamp: 0, paid: [] };
+      return {
+        status,
+        timestamp: 1796500000,
+        paid: paid.map((p) => ({
+          elf: elfKey.address,
+          payer: PAYER,
+          tokenOut: SUSDC,
+          amountOut: 297_740n,
+          ref: H("a"),
+          ...p,
+        })),
+      };
+    },
+  });
+  const run = async (lines: string[], c?: CheckoutSource) =>
+    reconcile({
+      source: source(lines, {}),
+      topicId: "0.0.5",
+      network: "hedera:testnet",
+      fleet,
+      checkouts: c,
+    });
+
+  it("matches a line to an ElfCheckout Paid event", async () => {
+    const r = await run([await sign(line())], checkouts([{}]));
+    expect(r.results[0]).toMatchObject({
+      ok: true,
+      chain: "eip155:11155111",
+      hederaTxId: TX,
+      txConsensusTimestamp: "1796500000.000000000",
+    });
+  });
+
+  it.each([
+    ["another elf was paid", { elf: otherKey.address }],
+    ["another payer", { payer: "0x00000000000000000000000000000000000000b2" }],
+    ["another amount", { amountOut: 297_739n }],
+    ["another request", { ref: H("f") }],
+    ["paid in another token", { tokenOut: "0x00000000000000000000000000000000000000c1" }],
+  ])("rejects a line when %s", async (_n, over) => {
+    const r = await run([await sign(line())], checkouts([over as Partial<CheckoutPayment>]));
+    expect(r.results[0]).toMatchObject({
+      ok: false,
+      reason: expect.stringMatching(/no ElfCheckout payment/),
+    });
+  });
+
+  it("rejects reverted and unknown transactions, double claims and a missing source", async () => {
+    expect(
+      (await run([await sign(line())], checkouts([{}], "reverted" as never))).results[0],
+    ).toMatchObject({
+      ok: false,
+      reason: "transaction reverted",
+    });
+    expect(
+      (await run([await sign(line({ txHash: H("9") }))], checkouts([{}]))).results[0],
+    ).toMatchObject({
+      ok: false,
+      reason: "transaction missing",
+    });
+    const twice = await run([await sign(line()), await sign(line())], checkouts([{}]));
+    expect(twice.results[1]).toMatchObject({
+      ok: false,
+      reason: expect.stringMatching(/already claimed/),
+    });
+    expect((await run([await sign(line())])).results[0]).toMatchObject({
+      ok: false,
+      reason: "no Sepolia source configured",
+    });
+  });
+
+  it("rejects a line signed by another key", async () => {
+    const r = await run([await sign(line(), otherKey)], checkouts([{}]));
+    expect(r.results[0]).toMatchObject({
+      ok: false,
+      reason: expect.stringMatching(/not the elf's/),
+    });
   });
 });

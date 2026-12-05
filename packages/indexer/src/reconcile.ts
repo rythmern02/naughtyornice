@@ -9,7 +9,7 @@ import {
   toMirrorTxId,
   USDC,
 } from "@non/shared";
-import type { Address } from "viem";
+import type { Address, Hex } from "viem";
 
 export interface TopicMessage {
   sequenceNumber: number;
@@ -46,6 +46,27 @@ export interface LedgerSource {
   ecdsaSigner(accountId: string): Promise<Address | null>;
 }
 
+/** One ElfCheckout `Paid` event (contracts/src/sepolia/ElfCheckout.sol). */
+export interface CheckoutPayment {
+  elf: Address;
+  payer: Address;
+  tokenOut: Address;
+  amountOut: bigint;
+  ref: Hex;
+}
+
+/** Read-only view of Sepolia checkout payments. */
+export interface CheckoutSource {
+  /** Sepolia USDC: the asset a REVENUE line in USDC must have been paid in. */
+  usdc: Address;
+  /** The transaction's status, block time (unix s) and the `Paid` events ElfCheckout emitted in it. */
+  payments(txHash: Hex): Promise<{
+    status: "success" | "reverted" | "missing";
+    timestamp: number;
+    paid: CheckoutPayment[];
+  }>;
+}
+
 export interface FleetEntry {
   name: string;
   hederaAccountId: string;
@@ -60,6 +81,9 @@ export type LineResult =
       counterparty: string;
       type: LedgerMessage["type"];
       elf: string;
+      /** Chain the payment settled on (CAIP-2). */
+      chain: string;
+      /** The payment's id on its chain: a Hedera transaction ID, or an EVM tx hash on Sepolia. */
       hederaTxId: string;
       amount: string;
       token: string;
@@ -97,12 +121,16 @@ function netFor(transfers: MirrorTransfer[], account: string): bigint {
  * - in that transfer, the elf's net change and the counterparty's net change in the line's token
  *   are exactly +amount/-amount (REVENUE) or -amount/+amount (COST);
  * - no other line from the same elf with the same type claims the same transaction.
+ * Sepolia lines (checkout revenue) are matched instead against an ElfCheckout `Paid` event: same
+ * elf address (the elf's ECDSA key), payer, USDC amount and request hash (the payment's `ref`).
  */
 export async function reconcile(opts: {
   source: LedgerSource;
   topicId: string;
   network: typeof HEDERA_TESTNET | "hedera:mainnet";
   fleet: FleetEntry[];
+  /** Needed to match Sepolia checkout lines; without it they are reported unmatched. */
+  checkouts?: CheckoutSource | undefined;
   now?: () => Date;
 }): Promise<ReconcileReport> {
   const { source, network } = opts;
@@ -131,9 +159,8 @@ export async function reconcile(opts: {
     const base = { seq, type: line.type, elf: line.elf };
 
     const chain = line.chain ?? HEDERA_TESTNET;
-    if (chain === SEPOLIA)
-      return { ...base, ok: false, reason: "Sepolia lines are reconciled from phase 5" };
-    if (chain !== network) return { ...base, ok: false, reason: `line is for ${chain}` };
+    if (chain !== network && chain !== SEPOLIA)
+      return { ...base, ok: false, reason: `line is for ${chain}` };
 
     const account = fleet.get(line.elf);
     if (!account) return { ...base, ok: false, reason: "elf not in fleet registry" };
@@ -149,6 +176,8 @@ export async function reconcile(opts: {
     if (signer.toLowerCase() !== expected.toLowerCase()) {
       return { ...base, ok: false, reason: "signed by a key that is not the elf's" };
     }
+
+    if (chain === SEPOLIA) return checkSepolia(line, seq, expected);
 
     const hederaTxId = line.hederaTxId as string;
     const claimKey = `${line.elf}|${line.type}|${hederaTxId}`;
@@ -193,10 +222,54 @@ export async function reconcile(opts: {
       counterparty: line.counterparty,
       type: line.type,
       elf: line.elf,
+      chain,
       hederaTxId,
       amount: line.amount,
       token: line.token,
       txConsensusTimestamp: tx.consensusTimestamp,
+    };
+  }
+
+  async function checkSepolia(line: LedgerMessage, seq: number, elf: Address): Promise<LineResult> {
+    const txHash = line.txHash as Hex;
+    const base = { seq, type: line.type, elf: line.elf, hederaTxId: txHash };
+    if (!opts.checkouts) return { ...base, ok: false, reason: "no Sepolia source configured" };
+    if (line.type !== "REVENUE" || line.token !== "USDC")
+      return { ...base, ok: false, reason: "only USDC checkout revenue is recorded on Sepolia" };
+    const claimKey = `${line.elf}|${line.type}|${txHash.toLowerCase()}`;
+    const prior = claimed.get(claimKey);
+    if (prior !== undefined)
+      return { ...base, ok: false, reason: `transaction already claimed by line ${prior}` };
+    const { status, timestamp, paid } = await opts.checkouts.payments(txHash);
+    if (status !== "success") return { ...base, ok: false, reason: `transaction ${status}` };
+    const atomic = toAtomic(line.amount, TOKEN_DECIMALS.USDC);
+    const eq = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+    const hit = paid.find(
+      (p) =>
+        eq(p.elf, elf) &&
+        eq(p.payer, line.counterparty) &&
+        eq(p.tokenOut, opts.checkouts?.usdc ?? "") &&
+        p.amountOut === atomic &&
+        eq(p.ref, line.requestHash),
+    );
+    if (!hit)
+      return {
+        ...base,
+        ok: false,
+        reason: `no ElfCheckout payment of ${atomic} USDC from ${line.counterparty} to ${elf} for this request`,
+      };
+    claimed.set(claimKey, seq);
+    return {
+      seq,
+      ok: true,
+      counterparty: line.counterparty,
+      type: line.type,
+      elf: line.elf,
+      chain: SEPOLIA,
+      hederaTxId: txHash,
+      amount: line.amount,
+      token: line.token,
+      txConsensusTimestamp: `${timestamp}.000000000`,
     };
   }
 

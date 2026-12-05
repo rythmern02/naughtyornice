@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { AccountId, Client, PrivateKey, TopicMessageSubmitTransaction } from "@hiero-ledger/sdk";
-import { loadFleet, MirrorLedgerSource, reconcile } from "@non/indexer";
+import { loadFleet, MirrorLedgerSource, reconcile, SepoliaCheckoutSource } from "@non/indexer";
 import { canonicalJson, Genome, HEDERA_TESTNET, toAtomic, USDC } from "@non/shared";
 import { createPublicClient, createWalletClient, defineChain, http, parseAbi } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -34,6 +34,10 @@ const Env = z.object({
   SANTA_OPERATOR_PRIVATE_KEY: z.string().optional(),
   SANTA_EPOCH_ADDRESS: z.string().optional(),
   HEDERA_TESTNET_RPC_URL: z.string().default("https://testnet.hashio.io/api"),
+  /** Sepolia checkout revenue (PRD § Uniswap spec); without these, Sepolia lines stay unmatched. */
+  SEPOLIA_RPC_URL: z.string().optional(),
+  ELF_CHECKOUT_ADDRESS: z.string().optional(),
+  SEPOLIA_USDC_ADDRESS: z.string().default("0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"),
 });
 const env = Env.parse(process.env);
 const args = process.argv.slice(2);
@@ -96,7 +100,25 @@ const report = await reconcile({
   topicId: env.NON_LEDGER_TOPIC_ID,
   network: HEDERA_TESTNET,
   fleet: loadFleet(env.FLEET_PATH),
+  checkouts:
+    env.SEPOLIA_RPC_URL && env.ELF_CHECKOUT_ADDRESS
+      ? new SepoliaCheckoutSource(
+          env.SEPOLIA_RPC_URL,
+          env.ELF_CHECKOUT_ADDRESS as `0x${string}`,
+          env.SEPOLIA_USDC_ADDRESS as `0x${string}`,
+        )
+      : undefined,
 });
+/** A Sepolia payer is an EVM address; an elf's own EVM alias is that elf (fleet, not outside). */
+const accountOfAlias = new Map<string, string>();
+for (const row of fleetRows) {
+  const a = (await (await fetch(`${mirror}/api/v1/accounts/${row.hederaAccountId}`)).json()) as {
+    evm_address?: string;
+  };
+  if (a.evm_address) accountOfAlias.set(a.evm_address.toLowerCase(), row.hederaAccountId);
+}
+const payerId = (cp: string) =>
+  cp.startsWith("0x") ? (accountOfAlias.get(cp.toLowerCase()) ?? cp.toLowerCase()) : cp;
 const lines: JudgedLine[] = [];
 const flags: Record<string, string[]> = {};
 for (const r of report.results) {
@@ -105,7 +127,7 @@ for (const r of report.results) {
     lines.push({
       type: r.type,
       elf: r.elf,
-      counterparty: r.counterparty,
+      counterparty: payerId(r.counterparty),
       amountAtomic: toAtomic(r.amount, 6),
       hederaTxId: r.hederaTxId,
     });
@@ -139,7 +161,7 @@ const out = judge({
   lines,
   flags,
   excludedPayers: env.JUDGE_EXCLUDED_PAYERS.split(",")
-    .map((s) => s.trim())
+    .map((s) => payerId(s.trim()))
     .filter(Boolean),
   minCapitalAtomic: toAtomic(env.JUDGE_MIN_CAPITAL_USDC, 6),
   registry: {
