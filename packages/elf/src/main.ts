@@ -59,7 +59,7 @@ async function main() {
   const inferenceSuppliers = new Map<string, NonNullable<ReturnType<typeof allSuppliers.get>>>();
   for (const id of new Set([baseModel.supplier, models.cheapestLike(genome.model).supplier])) {
     const s = allSuppliers.get(id);
-    if (!s || s.provides !== "inference")
+    if (s?.provides !== "inference")
       throw new Error(`model supplier ${id} is not a registered inference supplier`);
     inferenceSuppliers.set(id, s);
   }
