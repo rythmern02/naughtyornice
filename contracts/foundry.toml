@@ -1,0 +1,40 @@
+# Foundry config. Profiles:
+#   default / sepolia : Ethereum Sepolia. Sepolia runs Glamsterdam (Amsterdam EL) since 2026-10-06,
+#                       but forge 1.5.1 / solc have no "amsterdam" evm_version yet, so we compile for
+#                       "osaka" (latest supported; opcode set is a subset of Amsterdam). See docs/ADDRESSES.md.
+#   hedera            : Hedera testnet/mainnet. Hedera docs: Prague EVM, EIP-7702 disabled, no blobs.
+[profile.default]
+src = "."
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.30"
+evm_version = "osaka"
+optimizer = true
+optimizer_runs = 200
+bytecode_hash = "none"
+cbor_metadata = false
+fs_permissions = [{ access = "read", path = "./" }]
+skip = ["lib/**"]
+
+[profile.default.fuzz]
+runs = 1000
+
+[profile.default.invariant]
+runs = 256
+depth = 64
+fail_on_revert = false
+
+[profile.sepolia]
+evm_version = "osaka"
+
+[profile.hedera]
+evm_version = "prague"
+
+[rpc_endpoints]
+sepolia = "${SEPOLIA_RPC_URL}"
+hedera_testnet = "${HEDERA_TESTNET_RPC_URL}"
+
+[fmt]
+line_length = 100
