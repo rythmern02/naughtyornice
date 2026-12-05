@@ -8,12 +8,21 @@ import type { FleetEntry } from "./reconcile.js";
  * Public data only (names and account IDs); keys never go here.
  */
 export const FleetRegistry = z.array(
-  z.object({ name: ElfName, hederaAccountId: HederaEntityId }).strict(),
+  z
+    .object({
+      name: ElfName,
+      hederaAccountId: HederaEntityId,
+      genome: z.string().min(1).optional(),
+      decisionsTopicId: HederaEntityId.optional(),
+    })
+    .strict(),
 );
+export type FleetRow = z.infer<typeof FleetRegistry>[number];
+
+export function loadFleetRows(path: string): FleetRow[] {
+  return FleetRegistry.parse(JSON.parse(readFileSync(path, "utf8")));
+}
 
 export function loadFleet(path: string): FleetEntry[] {
-  return FleetRegistry.parse(JSON.parse(readFileSync(path, "utf8"))).map((e) => ({
-    name: e.name,
-    hederaAccountId: e.hederaAccountId,
-  }));
+  return loadFleetRows(path).map((e) => ({ name: e.name, hederaAccountId: e.hederaAccountId }));
 }

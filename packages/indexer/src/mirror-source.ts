@@ -56,8 +56,10 @@ export class MirrorLedgerSource implements LedgerSource {
     return res.json();
   }
 
-  async *topicMessages(topicId: string): AsyncIterable<TopicMessage> {
-    let path: string | null = `/api/v1/topics/${topicId}/messages?limit=100&order=asc`;
+  async *topicMessages(topicId: string, afterSeq = 0): AsyncIterable<TopicMessage> {
+    let path: string | null =
+      `/api/v1/topics/${topicId}/messages?limit=100&order=asc` +
+      (afterSeq > 0 ? `&sequencenumber=gt:${afterSeq}` : "");
     while (path) {
       const raw = await this.get(path);
       if (raw === null) throw new Error(`topic ${topicId} not found`);

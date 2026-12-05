@@ -38,7 +38,8 @@ export interface MirrorTransaction {
 
 /** Read-only view of the chain the reconciler needs. Implemented over Mirror Node REST. */
 export interface LedgerSource {
-  topicMessages(topicId: string): AsyncIterable<TopicMessage>;
+  /** Messages in sequence order, optionally only those after `afterSeq`. */
+  topicMessages(topicId: string, afterSeq?: number): AsyncIterable<TopicMessage>;
   /** All records sharing this transaction ID (Mirror form 0.0.x-s-n); [] if unknown. */
   transactions(mirrorTxId: string): Promise<MirrorTransaction[]>;
   /** EVM address derived from the account's ECDSA key; null if the account has no ECDSA key. */
