@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/dist", "!contracts/lib", "!contracts/out", "!**/*.json.gz", "!**/*.md"]
+    "includes": ["**", "!**/dist", "!contracts/lib", "!contracts/out", "!**/*.json.gz", "!**/*.md", "!evidence"]
   },
   "formatter": {
     "enabled": true,
