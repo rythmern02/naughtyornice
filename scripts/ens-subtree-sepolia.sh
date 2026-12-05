@@ -26,7 +26,19 @@ dns() { # dns a b c -> DNS wire format hex
   for l in "$@"; do out+=$(printf '%02x' ${#l})$(printf '%s' "$l" | xxd -p | tr -d '\n'); done
   echo "0x${out}00"
 }
-send() { cast send "$@" --rpc-url "$RPC" --private-key "$PK" | awk '/^status/ {s=$2} /^transactionHash/ {h=$2} END {print s, h; exit (s==1?0:1)}'; }
+# Public RPCs are load-balanced: a node may lag one block and report a stale nonce. Retry those.
+send() {
+  local out i
+  for i in 1 2 3 4 5 6; do
+    if out=$(cast send "$@" --rpc-url "$RPC" --private-key "$PK" 2>&1); then
+      awk '/^status/ {s=$2} /^transactionHash/ {h=$2} END {print s, h; exit (s==1?0:1)}' <<<"$out"
+      return
+    fi
+    grep -qiE "nonce too low|replacement transaction underpriced|already known" <<<"$out" || { echo "$out" | tail -1; return 1; }
+    sleep 4
+  done
+  return 1
+}
 step() { # step <what> <cast send args...>: print the tx, stop the script on any failure
   local what=$1 r; shift
   r=$(send "$@") || { echo "$what FAILED ($r)"; exit 1; }
@@ -35,7 +47,8 @@ step() { # step <what> <cast send args...>: print the tx, stop the script on any
 
 echo "deployer $ME"
 cd contracts
-REG=$(FOUNDRY_PROFILE=sepolia forge create src/sepolia/SantaRegistrar.sol:SantaRegistrar --rpc-url "$RPC" \
+# REG=<address> resumes with an already-deployed SantaRegistrar
+[ -n "${REG:-}" ] || REG=$(FOUNDRY_PROFILE=sepolia forge create src/sepolia/SantaRegistrar.sol:SantaRegistrar --rpc-url "$RPC" \
   --private-key "$PK" --broadcast --constructor-args $FACTORY $USER_REGISTRY_IMPL $RESOLVER_IMPL \
   "$(dns elves $ROOT eth)" "$(dns graveyard $ROOT eth)" "$ME" "$ME" | awk '/Deployed to:/ {print $3}')
 cd ..

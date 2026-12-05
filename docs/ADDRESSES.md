@@ -251,6 +251,7 @@ Created 2026-12-05.
 | Production first schedule (close of epoch 0 at 1796501327) | `0.0.11749055` / `0x0000000000000000000000000000000000b346bF` | created by production `open()` | [HashScan](https://hashscan.io/testnet/schedule/0.0.11749055) |
 | **`ElfRegistry`** (epochs = production clock, admin = Santa operator; not sealed) | `0.0.11749066` / `0xE7A010589EDF7fb1E69afA6C2822B821475c725f` | deploy `0xd9815a701c21c24d55b9f08360dbfd2433b21eec5dbbee399a479b3def947d9e` (gas paid by fee payer `0.0.11746797`); `setVault` `0x619b932e6d05c18de02774b69e4fa31931f0b562b68e23fb01255fb878658b92` | [HashScan](https://hashscan.io/testnet/contract/0xE7A010589EDF7fb1E69afA6C2822B821475c725f) |
 | **`SantaVault`** (token USDC `0.0.429274`, admin = Santa operator) | `0.0.11749070` / `0x6959b5BF4bFCd5Bf58775e326825D2e05B136522` | deploy `0xd1cefc6a7e0c39623c880f577cf3319f732d4f67f35401f1b21f32a4f3ba9695` (gas paid by fee payer); HIP-719 `associate()` `0x82fa873435b8fdab3d5b4b0551d4bf147ed0af20b896d475c68462167a9edc17` (Mirror shows USDC associated, balance 0) | [HashScan](https://hashscan.io/testnet/contract/0x6959b5BF4bFCd5Bf58775e326825D2e05B136522) |
+| **`VerdictBridge`** (CCIP sender; epochs = production clock, dest = Sepolia `VerdictReceiver`, fee token LINK `0x90a386d59b9A6a4795a011e8f032Fc21ED6FEFb6`, dest gas 300k; admin = Santa operator) | `0.0.11750621` / `0x700458797F2232034F3A3Bd906F5bE4fcc8cCbca` | deploy `0x77411f26bd4a6e1a8734bf2fcd8a2610d243778315e289967dfc890e06bfe57c`; `configure` `0x33e3f1dba736b3dedb3db19e0feeae1d8f998c0a5cb96483d770273330cf4d40`; quoted fee 0.081 LINK per verdict (2026-12-06) | [HashScan](https://hashscan.io/testnet/contract/0x700458797F2232034F3A3Bd906F5bE4fcc8cCbca) |
 
 Genesis registrations on `ElfRegistry` (`registerGenesis(namehash, evm, genomeHash, seedCap=0)`, 2026-12-05):
 
@@ -268,4 +269,22 @@ Genesis registrations on `ElfRegistry` (`registerGenesis(namehash, evm, genomeHa
 | What | Value | Tx |
 |---|---|---|
 | Deployer / name owner | `0x0CDb68D74136Da89953B7fEb7dDd5856FdFB0B8E` | — |
-| `naughtyornice.eth` registered, 1 year, resolver PublicResolverV2, no subregistry yet | — | commit [`0x2b780494…`](https://sepolia.etherscan.io/tx/0x2b78049410fca280e144f89363c77f399aaabca91e519bf595b04a17bddc7dd7), register [`0x214832d8…`](https://sepolia.etherscan.io/tx/0x214832d80f3bcce59becbc23eadb2dcf43197303a04bba59772cf7acb570e5d2) |
+| `naughtyornice.eth` registered, 1 year, resolver PublicResolverV2 (subregistry set 2026-12-06, below) | — | commit [`0x2b780494…`](https://sepolia.etherscan.io/tx/0x2b78049410fca280e144f89363c77f399aaabca91e519bf595b04a17bddc7dd7), register [`0x214832d8…`](https://sepolia.etherscan.io/tx/0x214832d80f3bcce59becbc23eadb2dcf43197303a04bba59772cf7acb570e5d2) |
+| `naughtyornice.eth` root registry (UserRegistry proxy; owner = deployer) | `0x925dC7ee0e6Bb069eA91D8C995b74765b3190cDD` | deployProxy [`0x6bf0599a…`](https://sepolia.etherscan.io/tx/0x6bf0599a420bf9724a98610ba3d73857bde31ae77a20afe17d772e001fb049db); ETHRegistry `setSubregistry` [`0x36671f28…`](https://sepolia.etherscan.io/tx/0x36671f285c6b0e343ab0f384da192981f6faf669b49d2da82dde6e7d91f504f5) |
+| **`SantaRegistrar`** (admin + operator = deployer; not sealed) | `0x7555D9545A9B203Feef2FdDA8Ff835c080396C5D` | [Etherscan](https://sepolia.etherscan.io/address/0x7555D9545A9B203Feef2FdDA8Ff835c080396C5D) (created by `forge create`, 2026-12-06) |
+| `elves.naughtyornice.eth` registry (UserRegistry proxy, roles: SantaRegistrar only, no upgrade role) | `0x2c67588dBF5061578388e5593421d04617A91A7c` | registered in root [`0x028bd6eb…`](https://sepolia.etherscan.io/tx/0x028bd6eb4ff301fd447c6ebd87a0cf7702d54d7b38ed83a67ad5f5e7902e7faa); parents set [`0xcb0e9486…`](https://sepolia.etherscan.io/tx/0xcb0e94865412c3ce9ad8305792a7573ef0a503a29f4a5f18ae6de4bca27e8eb2) |
+| `graveyard.naughtyornice.eth` registry | `0x146528e2E97E5AeF01A0A6300116e34F90D79F46` | registered in root [`0xbe29a665…`](https://sepolia.etherscan.io/tx/0xbe29a665e58c1c37cd77b275aadadf528e928b3922c46b6870c436ac9804e127) |
+| **`VerdictReceiver`** (CCIP; source = Hedera testnet selector 222782988166878823, sender = `VerdictBridge`) | `0xcad65FEebC4C2a4E1aC31a2AF76eF3fC24FE8C50` | `setVerdictSource` [`0x2c40b8dc…`](https://sepolia.etherscan.io/tx/0x2c40b8dce77f9fc913f56dc9d3967628d1b2c65261839dc3a94e5b58c0d2e3be); `setSourceSender` [`0x6729c90e…`](https://sepolia.etherscan.io/tx/0x6729c90ebf7e53005a2d5c170abcf9688ea88eaf7364512dd58e1e3bf52c0e3b) |
+
+Genesis elves on Sepolia (`registerGenesis`, 2026-12-06). Each has its own PermissionedResolver; `addr` = the elf's Hedera EVM alias. Each elf was sent 0.003 Sepolia ETH and wrote its own ENSIP-26/28/31 records (`pnpm -F @non/elf ens-publish`).
+
+| Elf | Resolver | registerGenesis |
+|---|---|---|
+| tinsel | `0xE6e4d1A13bba0B2675E653193b0CdA36C499B519` | [`0x908e6ee7…`](https://sepolia.etherscan.io/tx/0x908e6ee7d0def0fb2bba0ba89f36c8907b6744cca811ab6b5dee4d73e723cf87) |
+| holly | `0x2d7208Ba68AdB7C8dDD0c8854376D7bC26B9b4e8` | [`0x61837108…`](https://sepolia.etherscan.io/tx/0x61837108781076efba24494d8c7b561b9ccced84427d7c874144288d20025671) |
+| jingle | `0x0EddE431Fe3bA193C64a4c03B3E57E809F3c9501` | [`0x6d07f993…`](https://sepolia.etherscan.io/tx/0x6d07f993f7839b8db4e691bb3fe6eae8713e64a88e866e315c9ed65b84745ad4) |
+| mistle | `0x860ea75A29E55a7b473b7462AC39824decC117B3` | [`0x032dd1f7…`](https://sepolia.etherscan.io/tx/0x032dd1f749ba4b99c9ee849bed48a42d088fa2e6f55df3d8536795fe3da2cbcc) |
+| pepper | `0x509B47ec6a92C89b07DCEFf2997A90b230F718B9` | [`0xa9650a52…`](https://sepolia.etherscan.io/tx/0xa9650a5204828d33cd08144a0c724fdd6d0dea6236557bf3c015f19da7d35f81) |
+| snowdrop | `0x54a872EA1F8b3DB3d049c0303a0d8673576956b7` | [`0xb3b06c47…`](https://sepolia.etherscan.io/tx/0xb3b06c47b022bc632329c2bd505404c513691c0477b8d453fad08a4b2cfd264f) |
+
+Exit-gate evidence on Sepolia: tinsel writing its own `non.status` reverts with `EACUnauthorizedAccountRoles(keccak256("non.status"), ROLE_SET_TEXT, tinsel)` (selector `0x4b27a133`), tx [`0x5cd38596…`](https://sepolia.etherscan.io/tx/0x5cd38596d9c5956cabe8cec4f199437c3269bc1533a943d6c9c6157922b0acc2) (status 0).
