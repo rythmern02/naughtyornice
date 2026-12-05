@@ -359,7 +359,12 @@ describe("elf HTTP: pricing and refusals happen before payment", () => {
     pay_in: "0x00010000020128140000000000000000000000000000000000068cda",
     floor_margin: "0.2",
   });
-  const serve = async (opts: { mode: Mode; balance: bigint | null; priceCap?: string }) => {
+  const serve = async (opts: {
+    mode: Mode;
+    balance: bigint | null;
+    priceCap?: string;
+    suspended?: string;
+  }) => {
     const app = createElfApp({
       name: "tinsel.elves.naughtyornice.eth",
       basePath: "/elves/tinsel",
@@ -372,7 +377,7 @@ describe("elf HTTP: pricing and refusals happen before payment", () => {
       decisionsTopicId: "0.0.6",
       facilitatorUrls: [facilitatorUrl],
       mirror: {} as never,
-      buyer: {} as never,
+      buyer: { isSuspended: (id: string) => id === opts.suspended } as never,
       writer: {} as never,
       decisions: {} as never,
       suppliers: [sup("vouch-price", "price", opts.priceCap ?? "3000")],
@@ -415,6 +420,17 @@ describe("elf HTTP: pricing and refusals happen before payment", () => {
     const tooDear = await serve({ mode: "normal", balance: 1_000_000n, priceCap: "14000" });
     expect((await fetch(`${tooDear.base}/token-brief?token=HBAR`)).status).toBe(503);
     tooDear.close();
+  });
+
+  it("refuses before payment when a required supplier is suspended", async () => {
+    const e = await serve({ mode: "normal", balance: 1_000_000n, suspended: "vouch-price" });
+    const r = await fetch(`${e.base}/token-brief?token=HBAR`);
+    expect(r.status).toBe(503);
+    expect(r.headers.get("payment-required")).toBeNull();
+    e.close();
+    const ok = await serve({ mode: "normal", balance: 1_000_000n, suspended: "rhizo-inference" });
+    expect((await fetch(`${ok.base}/token-brief?token=HBAR`)).status).toBe(402); // optional input only
+    ok.close();
   });
 
   it("low balance drops the optional model from the price; zero stops serving; short balance refuses", async () => {

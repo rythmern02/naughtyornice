@@ -288,6 +288,14 @@ export function createElfApp(deps: ElfServerDeps): Express {
     })();
     const inference = model ? (deps.inferenceSuppliers.get(model.supplier) ?? null) : null;
     const plan = svc.plan(parsed.input, { supplier: supplierFor, inference });
+    const down = plan.find((p) => !p.optional && deps.buyer.isSuspended(p.supplier.id));
+    if (down) {
+      // refuse before payment: the job could not be delivered
+      res
+        .status(503)
+        .json({ error: `required supplier ${down.supplier.id} is unavailable; retry later` });
+      return;
+    }
     const cost = planCost(plan, mode, model);
     const bal = deps.balance.balance;
     if (bal !== null && bal < cost) {
