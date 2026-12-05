@@ -1,0 +1,209 @@
+# External addresses, IDs, endpoints and formats
+
+Every external value the code uses lives here with its source and the date it was checked.
+**Rule:** nothing goes into code that is not in this file. "On-chain check" means a read-only
+call made on the date shown (bytecode size via `cast codesize`, or the stated call). No value was
+taken from memory.
+
+Checked: **2026-12-05** unless noted. RPCs used for read-only checks: Hedera testnet
+`https://testnet.hashio.io/api` (from Hedera docs, chain ID 296 confirmed via `eth_chainId`);
+Sepolia `https://ethereum-sepolia-rpc.publicnode.com` (public RPC, chain ID 11155111 confirmed).
+
+---
+
+## 1. Hedera — HIP-1215 Schedule Service (epoch clock)
+
+| Item | Value | Source | On-chain check |
+|---|---|---|---|
+| System contract | `0x16b` = `0x000000000000000000000000000000000000016b` | [schedule-service docs](https://docs.hedera.com/evm/hedera-services/system-contracts/schedule-service.md) | `hasScheduleCapacity` answers on testnet ✅ |
+| HIP status | **Final**, release **v0.68.0** | [HIP-1215 source](https://github.com/hiero-ledger/hiero-improvement-proposals/blob/main/HIP/hip-1215.md) | — |
+| `scheduleCall(address to, uint256 expirySecond, uint256 gasLimit, uint64 value, bytes callData) returns (int64, address)` | selector `0x6f5bfde8` | HIP-1215, docs | — |
+| `scheduleCallWithPayer(address to, address payer, uint256 expirySecond, uint256 gasLimit, uint64 value, bytes callData) returns (int64, address)` | `0xe6599c18` | HIP-1215 | — |
+| `executeCallOnPayerSignature(...)` (same params) | `0x105772b2` | HIP-1215 | — |
+| `hasScheduleCapacity(uint256 expirySecond, uint256 gasLimit) view returns (bool)` | `0xdfb4a999` | HIP-1215 | ✅ returns `true` for +1h at 2M and 15M gas |
+| `deleteSchedule(address) returns (int64)` / `deleteSchedule()` redirect | `0x72d42394` / `0xc61dea85` | HIP-1215, docs | — |
+| Solidity import | `@hiero-ledger/hiero-contracts/schedule-service/HederaScheduleService.sol`, `.../common/HederaResponseCodes.sol` — npm `@hiero-ledger/hiero-contracts@0.2.0` (latest on npm 2026-12-05) | [HSS tutorial part 1](https://docs.hedera.com/evm/tutorials/hedera/hss-evm/part1-schedule-calls.md) | — |
+
+**Constraints we must respect** (source for each in brackets):
+
+1. Calls never revert. Success = return code `22` (`SUCCESS`) and the schedule address; failure = zero address + a `ResponseCodeEnum` ordinal, e.g. `SCHEDULE_EXPIRY_IS_BUSY`. `SantaEpoch` must check the code itself. [HIP-1215]
+2. `expirySecond` must be strictly later than the current consensus second (no same-second self-loop). [HIP-1215 §Security]
+3. Max horizon: **measured** — `hasScheduleCapacity` is `true` at now+62 days (5,356,800 s) and `false` at now+63 days. Our 1–6 h epochs are far inside this. [on-chain probe; no doc states the number]
+4. Capacity is per second and can be saturated; use `hasScheduleCapacity` and a retry/jitter strategy before `scheduleCall`. [HIP-1215 example `findAvailableSecond`]
+5. `scheduleCall` makes the **calling contract the payer**; it must hold enough HBAR to pay gas when the scheduled call executes, or the execution fails. [tutorial part 1]
+6. Fees = HAPI `ScheduleSign`-equivalent plus a 20% system-contract markup. [schedule-service docs]
+7. `to = address(0)` (contract create) is invalid → `INVALID_CONTRACT_ID`. [HIP-1215 §Open Issues]
+8. The precompile does not exist on a local EVM (anvil/forge); the tutorial runs it only against a live network. This is why deployment/kick-off goes through viem or cast, not `forge script`. [tutorial part 1]
+9. **Not confirmed by any doc:** "one scheduled call per transaction" (stated in the PRD) and behaviour under `delegatecall`/proxies. We design as if both restrictions hold (one `scheduleCall` per tx; non-proxy contract) and will test on testnet in phase 3.
+
+## 2. Hedera — EVM version
+
+| Item | Value | Source |
+|---|---|---|
+| Hedera EVM | **Prague**, with EIP-7702 (type-4 tx) disabled and no blobs (EIP-4844/7691/7840) | [Deploying smart contracts](https://docs.hedera.com/evm/development/deploying.md) |
+| Foundry profile | `hedera` → `evm_version = "prague"` | `contracts/foundry.toml` |
+| `msg.value` / balances | in **tinybars**, not wei | [CCIP page](https://docs.hedera.com/evm/integrations/cross-chain/chainlink-ccip.md) |
+
+## 3. Hedera — USDC and x402
+
+| Item | Value | Source | On-chain check |
+|---|---|---|---|
+| USDC testnet | `0.0.429274`, 6 decimals, symbol USDC, treasury `0.0.5176` | [Circle USDC addresses](https://developers.circle.com/stablecoins/usdc-contract-addresses) | ✅ Mirror Node `/api/v1/tokens/0.0.429274`; EVM facade `0x0000000000000000000000000000000000068cda` returns `decimals()=6`, `symbol()="USDC"` |
+| USDC mainnet | `0.0.456858` | Circle (same page) | not checked (no mainnet calls in phase 0) |
+| x402 network IDs | `hedera:testnet`, `hedera:mainnet` (CAIP-2), `x402Version: 2`, scheme `exact` | [x402 exact scheme on Hedera](https://docs.hedera.com/solutions/ai/x402/exact-scheme.md) | ✅ in `/supported` below |
+| Scheme mechanics | Client sends a partially-signed `TransferTransaction` (base64); facilitator is fee payer and submits; HTS amounts in smallest unit; facilitator checks it is never a net sender and `payTo` gets exactly the amount | same | — |
+| Header names | v2 `PAYMENT-SIGNATURE` / `PAYMENT-REQUIRED` / `PAYMENT-RESPONSE`; v1 `X-PAYMENT` / 402 body / `X-PAYMENT-RESPONSE` (deprecated at Blocky402) | [Blocky402 v1→v2 migration](https://blocky402.com/docs/migration-v1-to-v2/) | — |
+| npm packages | `@x402/hedera`, `@x402/express`, `@x402/core`, `@x402/fetch` — all **2.33.0** on npm | `npm view` 2026-12-05; names from Blocky402 migration page | — |
+
+**Facilitators listed in Hedera docs** ([facilitators](https://docs.hedera.com/solutions/ai/x402/facilitators.md)) — all open, no API key on testnet; endpoints `GET /supported`, `POST /verify`, `POST /settle`:
+
+| Facilitator | Testnet URL | Testnet fee payer | Mainnet URL | Mainnet fee payer | `/supported` check |
+|---|---|---|---|---|---|
+| Blocky402 (PRD: first choice) | `https://api.testnet.blocky402.com` | `0.0.7162784` | `https://api.blocky402.com` | `0.0.10571514` | ✅ lists `hedera:testnet`, feePayer `0.0.7162784`, transfer methods `cryptoTransfer`, `transferExecutor` |
+| x402.org (testnet only) | `https://x402.org/facilitator` | `0.0.9185802` | — | — | ✅ lists `hedera:testnet`, feePayer `0.0.9185802` |
+| Launa | `https://testnet.facilitator.launa.dev` | `0.0.9839454` | per-account `https://<subdomain>.facilitator.launa.dev` (treat as credential) | `0.0.10789914` | ✅ lists `hedera:testnet`, feePayer `0.0.9839454` |
+
+Fallback plan (PRD): self-hosted facilitator. Three independent listed facilitators exist; we will
+fail over Blocky402 → x402.org → Launa before self-hosting.
+
+## 4. ERC-8004 (agent identity / reputation)
+
+| Item | Value | Source | On-chain check |
+|---|---|---|---|
+| IdentityRegistry — Hedera testnet | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | [erc-8004-contracts README](https://github.com/erc-8004/erc-8004-contracts) §Hedera Testnet | ✅ code present (130-byte ERC-1967 proxy; impl `0x7274e874ca62410a93bd8bf61c69d8045e399c02`; owner `0x547289319C3e6aedB179C0b8e8aF0B5ACd062603`) |
+| ReputationRegistry — Hedera testnet | `0x8004B663056A597Dffe9eCcC1965A193B7388713` | same | ✅ code present |
+| IdentityRegistry — Sepolia | `0x8004A818BFB912233c491871b3d84c89A494BD9e` | same, §Ethereum Sepolia | ✅ code present |
+| ReputationRegistry — Sepolia | `0x8004B663056A597Dffe9eCcC1965A193B7388713` | same | ✅ code present |
+| ValidationRegistry | **not deployed / not listed** on any chain | same | — |
+| Spec status | ERC-8004 **Draft** | [EIP-8004](https://eips.ethereum.org/EIPS/eip-8004) | — |
+
+Interfaces we use (from EIP-8004): `register(string agentURI, MetadataEntry[] metadata) returns (uint256 agentId)`
+(+ `register(string)`, `register()`), `setAgentURI(uint256,string)`, `setMetadata(uint256,string,bytes)`,
+`setAgentWallet(uint256,address,uint256 deadline,bytes signature)`,
+`giveFeedback(uint256 agentId, int128 value, uint8 valueDecimals, string tag1, string tag2, string endpoint, string feedbackURI, bytes32 feedbackHash)`
+— **the submitter must not be the agent's owner or approved operator**, so feedback must come from a
+Santa-side account that does not own the elf's identity NFT. Registration file `type` =
+`https://eips.ethereum.org/EIPS/eip-8004#registration-v1`; `registrations[].agentRegistry` =
+`{namespace}:{chainId}:{identityRegistry}`.
+
+Note: these registries are upgradeable proxies owned by a third party. Our "no proxies" rule
+covers our contracts; we record this dependency risk in DISCLOSURE.md.
+
+## 5. HCS-14 (Universal Agent ID)
+
+| Item | Value | Source |
+|---|---|---|
+| Status | Draft | [HCS-14](https://hol.org/docs/standards/hcs-14) |
+| UAID formats | `uaid:aid:{base58(sha384(canonical JSON))};uid=…;registry=…;nativeId=…` and `uaid:did:{id};uid=…;proto=…;nativeId=…` | same |
+| Required canonical fields | `registry, name, version, protocol, nativeId, skills` (keys sorted; skills sorted ascending; SHA-384; Base58) | same |
+| nativeId example | `hedera:testnet:0.0.123456` | same |
+| SDK | `@hashgraphonline/standards-sdk` **0.1.192** on npm — the HCS-14 page does **not** name it; to be checked against the SDK's own docs before use in phase 3 | `npm view` |
+
+## 6. ENSv2 (Sepolia) and Enhanced Access Control
+
+Source for all addresses: [ENS deployments, Sepolia (ENSv2)](https://docs.ens.domains/learn/deployments#sepolia-ensv2); contract source pinned at [contracts-v2@5026725](https://github.com/ensdomains/contracts-v2/tree/5026725d2a927f84de3a3a34b5bfe6cb92ae7cbb) (ABIs in `contracts/deployments/sepolia/`).
+
+| Contract | Sepolia address | On-chain check |
+|---|---|---|
+| RootRegistry | `0xb458d6a3a77919449d03e7a6903c26827c1ec43f` | ✅ code |
+| ETHRegistry (PermissionedRegistry) | `0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4` | ✅ code |
+| ETHRegistrar | `0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3` | ✅ code |
+| VerifiableFactory (also UserRegistryFactory on Sepolia) | `0xda70306c98e97ece36f997a21368e53298572991` | ✅ code |
+| UserRegistryImpl (subregistry implementation) | `0x0822d199699f0a9d378617817a1439663234a126` | ✅ code |
+| PermissionedResolverImpl | `0x115eb53f0c60696633855f90b138178fb40b2b2c` | ✅ code |
+| UniversalResolver (canonical proxy, same on mainnet) | `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe` | ✅ code |
+| UniversalResolverV2 | `0x24e1d8e068620b647ca097f961a61055f4f42d72` | not checked |
+| MockUSDC (registration payment on Sepolia; `mint` is open) | `0x240b0316df57887dbbe58b586508b19e633a14aa` | ✅ code |
+
+The full table (BatchRegistrar, PublicResolverV2, reverse registrars, DNS resolvers, etc.) is on
+the source page; we add rows here only when code uses them.
+
+**How we will use it** ([permissioned-registry](https://docs.ens.domains/ensv2/permissioned-registry), [permissioned-resolver](https://docs.ens.domains/ensv2/permissioned-resolver), [verifiable-factory](https://docs.ens.domains/ensv2/verifiable-factory), [EAC](https://docs.ens.domains/ensv2/enhanced-access-control), [eth-registrar](https://docs.ens.domains/ensv2/eth-registrar)):
+
+- `.eth` registration: commit–reveal on ETHRegistrar (`makeCommitment(label, owner, secret, subregistry, resolver, duration, referrer)` → `commit` → wait ≥ 60 s → `register(label, owner, secret, subregistry, resolver, duration, paymentToken, referrer)`), paid in ERC-20 (MockUSDC on Sepolia).
+- Subnames: deploy a `UserRegistryImpl` proxy via `VerifiableFactory.deployProxy(impl, salt, initialize(grants))`, point the parent at it with `setSubregistry`, then `register(label, owner, registry, resolver, roleBitmap, expiry)` on it; `unregister` needs `ROLE_UNREGISTER`.
+- EAC: `grantRoles/revokeRoles(resource, roleBitmap, account)`, `grantRootRoles/revokeRootRoles`, `hasRoles`, `roles`; bitmap = 32 regular roles (one nybble each, bits 0–127) + admin mirror at `role << 128`; ≤ 15 holders per role; event `EACRolesChanged`.
+- Registry roles: `ROLE_REGISTRAR 1<<0`, `ROLE_REGISTER_RESERVED 1<<4`, `ROLE_SET_PARENT 1<<8`, `ROLE_UNREGISTER 1<<12`, `ROLE_RENEW 1<<16`, `ROLE_SET_SUBREGISTRY 1<<20`, `ROLE_SET_RESOLVER 1<<24`, `ROLE_CAN_TRANSFER_ADMIN (1<<28)<<128`, `ROLE_SET_URI 1<<36`, `ROLE_UPGRADE 1<<124`.
+- Resolver roles: `ROLE_SET_ADDRESS 1<<0`, `ROLE_SET_TEXT 1<<4`, `ROLE_SET_CONTENTHASH 1<<8`, `ROLE_SET_ABI 1<<12`, `ROLE_SET_INTERFACE 1<<16`, `ROLE_SET_NAME 1<<20`, `ROLE_SET_DATA 1<<24`, `ROLE_LINK 1<<28`, `ROLE_CAN_NAME 1<<120`, `ROLE_UPGRADE 1<<124`. Argument-scoped grants via `grantSetterRoles(setter, account)`; resource = `keccak256(bytes(key))` for text/data keys. `grantRoles` on the resolver always reverts (`EACCannotGrantRoles`).
+- ⚠ **Design-critical finding:** PermissionedResolver roles are scoped **per resolver instance, not per name** ("There is no per-name scoping"). A text-key grant on a shared resolver would let elf A write elf B's records. ⇒ **Each elf gets its own PermissionedResolver proxy** (salt `keccak256(abi.encode(keccak256("OwnedResolver"), owner, version))`), with `SantaRegistrar` as admin and the elf granted only `ROLE_SET_TEXT`/`ROLE_SET_DATA` scoped to its own keys (`agent-context`, `agent-endpoint[...]`, `payment-preference`, `accounts[...]`). `setText(name, key, value)` takes a **DNS-encoded name**; reads go through `resolve(name, data)`.
+- Mainnet: the deployments page says ENSv2 is live and default on mainnet (RootRegistry `0x2553c09be6447beffdb86fa622ad41fb8f77a91e`, ETHRegistrar `0xd6d8369e55c94ae8afa714e6cf7ab5be54d5cc81`), but the [Aug 12 2026 beta blog](https://ens.domains/blog/post/ensv2-beta-public-testing) says mainnet timing would follow testing. Not checked on-chain (no mainnet calls in phase 0). **Question for you, see §11.**
+
+## 7. ENSIP record keys (all four are **Draft**; [index](https://docs.ens.domains/ensip/))
+
+| ENSIP | Key(s) | Value | Source |
+|---|---|---|---|
+| 25 — AI Agent Registry ENS Name Verification | `agent-registration[<registry>][<agentId>]` — `<registry>` = ERC-7930 address (hex, `0x`), `<agentId>` without `[` `]` | non-empty string, SHOULD be `"1"` | [ENSIP-25](https://docs.ens.domains/ensip/25) |
+| 26 — Agent Text Records | `agent-context` (text); `agent-endpoint[<protocol>]`, protocol ∈ `mcp`, `a2a`, `web` (others MAY) | context: any format (we use JSON); endpoint: a valid URL | [ENSIP-26](https://docs.ens.domains/ensip/26) |
+| 28 — ENS Name Owned Accounts | ENSIP-24 data records: `accounts[<chainId>]` = `abi.encode(address...)`; `accounts[<chainId>][<0x lowercase account>]` = `abi.encode(uint256 expiresAt, bytes signature)`; optional `accounts-chains` | EIP-712 `Consent(bytes32 node,uint256 accountChainId,address account,uint256 expiresAt)`, domain `{name:"ENS Name Owned Accounts", version:"1", chainId}` (no verifyingContract); ECDSA or ERC-1271; expiry ≤ 2 years; **owned accounts are not payment addresses** | [ENSIP-28](https://docs.ens.domains/ensip/28) |
+| 31 — Payment Preferences | ENSIP-24 data record `payment-preference` | concatenated ERC-7930 v1 addresses; zero-length address = chain native asset; malformed entry voids the record | [ENSIP-31](https://docs.ens.domains/ensip/31) |
+
+ERC-7930 layout (verified by our tests against the ENSIP-25 and ENSIP-31 worked examples, `packages/shared/test/erc7930.test.ts`):
+`0001` version · `0000` chain type eip155 · 1-byte chain-ref length · big-endian chain id · 1-byte address length (20 or 0) · address.
+Hedera USDC as ENSIP-31 entry = eip155 chain 296 + long-zero address `0x…068cda` (our encoding choice; ERC-7930 has no Hedera-native form we could confirm).
+
+ENSIP-28 domain separator on Sepolia (from the ENSIP): `0x0e8de794261382cbb6e04b05bebc36d7e32e3461ee7f992d81fb7236a1419cd6`; Consent typehash `0x8dff32c14409d396587044aa7663b77f60b1d374ec13710f3f0acdc3a810a94d`.
+
+**ENSIP-28 + Hedera:** the consent is EIP-712 over an EVM `address` with `accountChainId`. An elf's Hedera ECDSA account has an EVM alias, so we list it under chain `296`. Hedera account IDs (`0.0.N`) cannot be expressed directly.
+
+## 8. Uniswap v4 (Sepolia) and Trading API
+
+Source: [v4 deployments](https://developers.uniswap.org/docs/protocols/v4/deployments.md) §Sepolia: 11155111 (cross-checked against `deployments.json`, generated 2026-11-09).
+
+| Contract | Sepolia address | On-chain check |
+|---|---|---|
+| PoolManager | `0xE03A1074c86CFeDd5C142C4F04F1a1536e203543` | ✅ code |
+| PositionManager | `0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4` | ✅ code |
+| V4Quoter | `0x68aFa8b853cAa7a2D40B0F6AEE5C4DbC147C8244` | ✅ code |
+| StateView | `0xE1Dd9c3fA50EDB962E442f60DfBc432e24537E4C` | ✅ code |
+| UniversalRouter (Trading API uses 2.1.2) | `0x7E4f6c5e954Da5c61B3423D81E2277431Ac043f3` (also listed: `0x3A9D48AB9751398BbFa63ad67599Bb04e4BdF98b`, 2.1.1 `0x7dfd4f31be6814d2906bde155c3e1b146eac1468`) | ✅ code (2.1.2 and `0x3A9D…`) |
+| Permit2 | `0x000000000022D473030F116dDEE9F6B43aC78BA3` | ✅ code |
+| PositionDescriptor | **not listed for Sepolia** | — |
+| HookMiner | `test/shared/HookMiner.sol` (and `HookMinerCreate3.sol`) in `Uniswap/v4-periphery@main` — a **test** helper, not under `src/` | `gh api` repo tree, 2026-12-05 |
+
+| Trading API item | Value | Source |
+|---|---|---|
+| Base URL | `https://trade-api.gateway.uniswap.org/v1` (`POST /quote`, `POST /swap`; OpenAPI at `/v1/api.json`) | [quote reference](https://developers.uniswap.org/docs/api-reference/aggregator_quote.md), [integration guide](https://developers.uniswap.org/docs/trading/swapping-api/start-building/integration-guide.md) |
+| Auth | header `x-api-key`; also `Content-Type: application/json`, `Accept: application/json` (wrong values → 401) | integration guide, [FAQ](https://developers.uniswap.org/docs/trading/swapping-api/faqs) |
+| Rate limit | 6 req/s per key by default | FAQ |
+| Keys | free, from [developers.uniswap.org/dashboard](https://developers.uniswap.org/dashboard); backend only | integration guide |
+| Sepolia | listed as supported testnet (11155111, UR 2.1.2); "all listed testnets are accessible via the API" | [supported chains](https://developers.uniswap.org/docs/trading/swapping-api/supported-chains) |
+| Hooked pools | `protocols: ["V4"]` + `hooksOptions: "V4_HOOKS_INCLUSIVE" | "V4_HOOKS_ONLY" | "V4_NO_HOOKS"`; with `protocols` set, `routingPreference` must be `BEST_PRICE`. Whether it routes *our* hooked Sepolia pool is unknown until tried (PRD already plans V4Quoter fallback) | quote reference |
+| Attribution | `X-Agent-Info: {"decision_origin":"autonomous","integration_name":"…","version":"…"}` (≤ 1024 bytes; no PII) | [agent attribution](https://developers.uniswap.org/docs/trading/swapping-api/start-building/agent-attribution.md) |
+
+## 9. Chainlink CCIP — Hedera testnet ↔ Sepolia
+
+**The lane exists, both directions — verified on-chain**, not only in docs.
+
+| Item | Hedera testnet | Ethereum Sepolia | Source |
+|---|---|---|---|
+| Chain selector | `222782988166878823` | `16015286601757825753` | [Hedera CCIP page](https://docs.hedera.com/evm/integrations/cross-chain/chainlink-ccip.md) |
+| Router | `0x802C5F84eAD128Ff36fD6a3f8a418e339f467Ce4` ✅ code | `0x0BF3dE8c5D3e8A2B34D2BEeB17ABfCeBaf363A59` ✅ code | same |
+| Lane check | `router.isChainSupported(16015286601757825753)` → **true**; `getOnRamp(...)` → `0x023B31f937cFb8ce59A264C73D3D4CB345Fb3Aef` | `router.isChainSupported(222782988166878823)` → **true** | on-chain, 2026-12-05 |
+| LINK | `0x90a386d59b9A6a4795a011e8f032Fc21ED6FEFb6` | `0x779877A7B0D9E8603169DdbD7836e478b4624789` | Hedera CCIP page |
+| Fee token (wrapped native) | WHBAR `0xb1F616b8134F602c3Bb465fB5b5e6565cCAd37Ed` (8 decimals) | — | same |
+| RMN proxy / TokenAdminRegistry | `0x0Df355104424BABfb2404600A4258CfE140a78Cf` / `0xA6643e4f53ceABad16970e8592D4eF7fea49260a` | — | same |
+
+Caveats: fees on Hedera in LINK or WHBAR (not native HBAR); delivery "can take several minutes";
+the Chainlink CCIP Directory (the stated source of truth for rate limits and destination gas
+limits) returned 404 for both chain pages today, so per-lane rate limits and max destination gas
+are **unknown** — to be read from the router/OffRamp on-chain in phase 4. Hedera's CCIP demos are
+"not audited".
+
+## 10. Ethereum Sepolia — hard fork and Foundry
+
+| Item | Value | Source |
+|---|---|---|
+| Live fork | **Glamsterdam** (Amsterdam EL + Gloas CL), active on Sepolia since **2026-10-06 13:53:36 UTC** (epoch 353,024) | [EF blog 2026-12-01](https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule), [ethereum.org/roadmap/glamsterdam](https://ethereum.org/roadmap/glamsterdam/) |
+| Foundry | updated to **forge 1.5.1-stable** (foundryup, 2026-12-05). `--evm-version amsterdam` → *"Unknown evm version: amsterdam"* (also on 1.4.4). `osaka` works | local run |
+| solc | pinned `0.8.30` (forge default here; npm latest `solc` is 0.8.39) | `contracts/foundry.toml` |
+| Our setting | `sepolia` profile compiles for **`osaka`** — the newest fork our toolchain knows. Bytecode for an older fork runs on a newer one; what we lose is local gas accuracy for Amsterdam repricings in fork tests. **Logged as a deviation and a FEEDBACK.md item.** | — |
+
+## 11. Hackathon logistics — NOT CONFIRMED
+
+`ethglobal.com/events` returned 403 to our fetcher. Submission deadline, partner-prize selection
+limit, video length rule and exact prize names are **unconfirmed** — see questions in the phase 0 report.
+
+## 12. HCS topics and our own deployments
+
+None yet (phase 1+). Topic IDs, contract addresses and ENS names will be added here as they are
+created, each with its HashScan/Etherscan link.
