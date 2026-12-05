@@ -125,6 +125,10 @@ Source for all addresses: [ENS deployments, Sepolia (ENSv2)](https://docs.ens.do
 | UniversalResolver (canonical proxy, same on mainnet) | `0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe` | ✅ code |
 | UniversalResolverV2 | `0x24e1d8e068620b647ca097f961a61055f4f42d72` | not checked |
 | MockUSDC (registration payment on Sepolia; `mint` is open) | `0x240b0316df57887dbbe58b586508b19e633a14aa` | ✅ code |
+| PublicResolverV2 (resolver for the parent name) | `0xdc4a563d00f5c3012b699794eb9e13a561be386f` | ✅ code (2026-12-05) |
+| StandardRentPriceOracle (`ETHRegistrar.rentPriceOracle()`) | `0x8196665d4ca7488b6474a9ec8e7d2719fb42263a` | from deployments json |
+
+Read-only checks 2026-12-05: `isAvailable("naughtyornice")` = true; 1-year `getRegisterPrice` with MockUSDC = 8000021 (8.000021 MockUSDC), premium 0; `MIN_COMMITMENT_AGE` 60 s, `MAX_COMMITMENT_AGE` 86400 s, `MIN_REGISTER_DURATION` 2419200 s. Registration script: `scripts/ens-register-sepolia.sh`.
 
 The full table (BatchRegistrar, PublicResolverV2, reverse registrars, DNS resolvers, etc.) is on
 the source page; we add rows here only when code uses them.
