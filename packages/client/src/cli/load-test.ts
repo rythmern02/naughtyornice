@@ -85,9 +85,8 @@ const dearest = elves.reduce(
 const worstCase = dearest * BigInt(env.LOAD_CALLS);
 const cap = toAtomic(env.LOAD_MAX_SPEND_USDC, 6);
 console.log(
-  `${env.LOAD_CALLS} paid calls (at most ${env.LOAD_MAX_ATTEMPTS} attempts) over ${elves.length} elves; worst case ${Number(worstCase) / 1e6} USDC (cap ${env.LOAD_MAX_SPEND_USDC})`,
+  `${env.LOAD_CALLS} paid calls (at most ${env.LOAD_MAX_ATTEMPTS} attempts) over ${elves.length} elves; spend cap ${env.LOAD_MAX_SPEND_USDC} USDC enforced per call (all at the dearest price would be ${Number(worstCase) / 1e6})`,
 );
-if (worstCase > cap) throw new Error("worst-case spend is above LOAD_MAX_SPEND_USDC");
 
 const signer = hederaSigner(env.BUYER_ACCOUNT_ID, env.BUYER_PRIVATE_KEY, {
   keyType: env.BUYER_KEY_TYPE,
@@ -117,11 +116,20 @@ const startSeq = await lastSeq();
 let next = 0;
 let paid = 0;
 let inFlight = 0;
+/** Upper bound of what has been or may be paid: each attempt counts at its 2x price cap until it fails unpaid. */
+let committed = 0n;
+let capped = false;
 await Promise.all(
   Array.from({ length: env.LOAD_CONCURRENCY }, async () => {
     for (;;) {
       if (paid + inFlight >= env.LOAD_CALLS || next >= env.LOAD_MAX_ATTEMPTS) return;
-      const p = attempt(next++);
+      const p = attempt(next);
+      if (committed + p.maxAmount > cap) {
+        capped = true;
+        return;
+      }
+      next += 1;
+      committed += p.maxAmount;
       inFlight += 1;
       const t0 = Date.now();
       try {
@@ -141,6 +149,7 @@ await Promise.all(
           ms: Date.now() - t0,
         });
         if (r.hederaTxId) paid += 1;
+        else committed -= p.maxAmount;
       } catch (err) {
         outcomes.push({
           i: p.i,
@@ -152,6 +161,7 @@ await Promise.all(
           ms: Date.now() - t0,
           error: String(err),
         });
+        committed -= p.maxAmount; // no settlement header seen; reconcile still checks the chain
       }
       inFlight -= 1;
       if (outcomes.length % 20 === 0)
@@ -230,6 +240,7 @@ writeFileSync(
       targetPaidCalls: env.LOAD_CALLS,
       attempts: outcomes.length,
       unpaidFailures: outcomes.length - settled.length,
+      stoppedAtSpendCap: capped,
       concurrency: env.LOAD_CONCURRENCY,
       buyer: env.BUYER_ACCOUNT_ID,
       ledgerTopic: env.NON_LEDGER_TOPIC_ID,
