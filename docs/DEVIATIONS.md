@@ -73,3 +73,21 @@ Where the build differs from, or has to interpret, the PRD. Each entry says what
    same flat price, so "cheaper model at low balance" picks the smallest tier at the same price.
 2. **News topics.** news-to-signal covers HBAR and BTC, the topics the supplier sells.
 3. **Counterparty input.** counterparty-check takes an x402 URL; ENS-name input waits for phase 4.
+
+## Uniswap (contracts/src/sepolia/ElfGateHook.sol, ElfCheckout.sol)
+
+1. **Swap cap is fleet-wide, not a gene.** The PRD asks for "the elf's per-epoch swap cap from
+   its genome", but genome v1 has no such gene and the genesis genome hashes are already pinned on
+   Hedera and in ENS. The hook applies one cap (100 USDC of settlement currency per elf per
+   epoch), counted on the USDC side of each swap in `afterSwap`.
+2. **Who is "the elf".** v4 hooks see the router, not the person. The hook asks trusted routers
+   (ElfCheckout, PositionManager, UniversalRouter 2.1.2) for `msgSender()`, and also checks
+   `tx.origin`, so an elf (an EOA) cannot dodge the gate through a router we do not trust. A
+   contract wallet acting for an elf through an untrusted router would not be seen; elves are EOAs.
+3. **Liquidity manager is the deployer.** There is no SantaVault mirror on Sepolia yet; the
+   hook's liquidity manager is Santa's Sepolia treasury (the deployer), changeable by the admin.
+4. **Paid in Sepolia USDC.** Genesis genomes' ENSIP-31 preference lists only Hedera USDC
+   (eip155:296). ElfCheckout uses the first eip155:11155111 entry if it is USDC or the buyer's own
+   token, otherwise pays the elf in Sepolia USDC at the elf's ENS `addr` (its Hedera EVM alias).
+5. **Our own pool price.** The fleet pool was started at about 3000 USDC/ETH with about 18.5 USDC
+   of liquidity from the deployer; it is a testnet pool, so its price is ours, not a market's.
