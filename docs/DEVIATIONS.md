@@ -45,6 +45,28 @@ Where the build differs from, or has to interpret, the PRD. Each entry says what
 8. **The registry is not sealed yet.** Until `seal()`, the operator can still register genesis
    elves without a verdict. Seal before the first births.
 
+## ENSv2 and the verdict bridge (contracts/src/sepolia, contracts/src/hedera/VerdictBridge.sol)
+
+1. **One resolver per elf.** PermissionedResolver roles are per resolver, not per name, so a
+   shared resolver would let one elf write another's records. `SantaRegistrar` deploys a resolver
+   proxy per elf, keeps its root roles, and grants the elf setter roles only for
+   `agent-context`, `agent-endpoint[web]`, `payment-preference`, `accounts[296]` and
+   `accounts[296][<its address>]`. No upgrade role is granted to anyone.
+2. **A pruned name falls back to the root resolver.** After `unregister`, ENS resolution walks up
+   to `naughtyornice.eth`'s PublicResolverV2, which has no record for the elf; the name no longer
+   resolves to the elf. The tombstone lives at `<label>.graveyard.<root>` (`coal`, `non.books`).
+3. **The bridge carries a hash of the actions, not the actions.** Births cost ~1.15M gas each on
+   Sepolia, too much for one CCIP delivery. The CCIP message carries
+   `(epoch, verdictHash, actionsHash)`; anyone may then execute the actions on Sepolia, and they
+   apply only if their hash matches.
+4. **Actions are operator-listed, constraint-checked.** `SantaEpoch` stores the hash of the
+   judge's canonical JSON, which a contract cannot recompute. So the operator lists the prunes,
+   births and status changes, and `VerdictBridge` enforces what Hedera state can prove: the
+   verdict is executed (challenge window passed), each pruned or updated elf and each birth's
+   parent is unchallenged, once per epoch, in order. `verify.sh` (phase 7) recomputes the actions
+   from the public verdict and compares them.
+5. **CCIP fees are paid in LINK or WHBAR**, held by `VerdictBridge`, not in native HBAR.
+
 ## Elf runtime
 
 1. **No cheaper model on testnet.** The only testnet inference supplier sells every model at the

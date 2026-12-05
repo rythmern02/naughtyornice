@@ -11,6 +11,7 @@ import {
     RegistryRoles,
     ResolverRoles
 } from "./EnsV2Interfaces.sol";
+import {VerdictActions} from "../common/Ccip.sol";
 
 /// @title SantaRegistrar: the fleet's ENSv2 subtree on Sepolia.
 /// @notice Owns `elves.<root>` and `graveyard.<root>` (two UserRegistry proxies it creates and
@@ -35,23 +36,6 @@ contract SantaRegistrar {
         address resolver;
         Status status;
         string verdict; // last verdict word: NEWBORN, NICE, NEUTRAL, NAUGHTY
-    }
-
-    struct Birth {
-        string label;
-        address account;
-        bytes32 genomeHash;
-        string parent; // full parent name, empty for genesis
-    }
-
-    struct Prune {
-        string label;
-        string books; // final books (JSON) kept in the graveyard record
-    }
-
-    struct StatusUpdate {
-        string label;
-        string verdict;
     }
 
     /// Keys an elf may write about itself on its own resolver.
@@ -158,7 +142,7 @@ contract SantaRegistrar {
 
     // ---------------------------------------------------------------- genesis
 
-    function registerGenesis(Birth calldata b) external onlyOperator {
+    function registerGenesis(VerdictActions.Birth calldata b) external onlyOperator {
         if (sealed_) revert Sealed();
         _birth(b);
         _setStatus(b.label, "NEWBORN");
@@ -170,11 +154,13 @@ contract SantaRegistrar {
     function applyVerdict(
         uint256 epoch,
         bytes32 verdictHash,
-        Prune[] calldata prunes,
-        Birth[] calldata births,
-        StatusUpdate[] calldata statuses
+        VerdictActions.Prune[] calldata prunes,
+        VerdictActions.Birth[] calldata births,
+        VerdictActions.StatusUpdate[] calldata statuses
     ) external {
-        if (msg.sender != verdictSource) revert NotVerdictSource();
+        if (msg.sender != verdictSource) {
+            revert NotVerdictSource();
+        }
         if (anyEpoch && epoch <= lastEpoch) revert StaleEpoch(epoch);
         anyEpoch = true;
         lastEpoch = epoch;
@@ -233,7 +219,7 @@ contract SantaRegistrar {
 
     // ---------------------------------------------------------------- internals
 
-    function _birth(Birth calldata b) internal {
+    function _birth(VerdictActions.Birth calldata b) internal {
         bytes32 h = keccak256(bytes(b.label));
         if (elfOf[h].status != Status.None) revert Exists(b.label);
         require(b.account != address(0), "account");
@@ -261,7 +247,7 @@ contract SantaRegistrar {
         emit ElfBorn(b.label, b.account, address(r), b.genomeHash, b.parent);
     }
 
-    function _prune(Prune calldata p) internal {
+    function _prune(VerdictActions.Prune calldata p) internal {
         bytes32 h = keccak256(bytes(p.label));
         Elf storage e = elfOf[h];
         if (e.status != Status.Alive) revert NotAlive(p.label);

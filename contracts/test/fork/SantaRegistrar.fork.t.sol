@@ -12,6 +12,8 @@ import {
     RegistryRoles
 } from "../../src/sepolia/EnsV2Interfaces.sol";
 import {SantaRegistrar} from "../../src/sepolia/SantaRegistrar.sol";
+import {Client, VerdictActions} from "../../src/common/Ccip.sol";
+import {VerdictReceiver} from "../../src/sepolia/VerdictReceiver.sol";
 
 interface IUniversalResolver {
     function findResolver(bytes calldata name) external view returns (address, bytes32, uint256);
@@ -116,9 +118,9 @@ contract SantaRegistrarForkTest is Test {
     function _birth(string memory label, address account)
         internal
         pure
-        returns (SantaRegistrar.Birth memory)
+        returns (VerdictActions.Birth memory)
     {
-        return SantaRegistrar.Birth(label, account, keccak256("genome"), "");
+        return VerdictActions.Birth(label, account, keccak256("genome"), "");
     }
 
     function test_birthCreatesAResolvableName() public {
@@ -177,15 +179,15 @@ contract SantaRegistrarForkTest is Test {
     function test_pruneRemovesTheNameAndLeavesATombstone() public {
         vm.prank(operator);
         reg.registerGenesis(_birth("tinsel", elf));
-        SantaRegistrar.Prune[] memory prunes = new SantaRegistrar.Prune[](1);
-        prunes[0] = SantaRegistrar.Prune("tinsel", '{"revenue":"0","cost":"1.2"}');
+        VerdictActions.Prune[] memory prunes = new VerdictActions.Prune[](1);
+        prunes[0] = VerdictActions.Prune("tinsel", '{"revenue":"0","cost":"1.2"}');
         vm.prank(source);
         reg.applyVerdict(
             1,
             keccak256("verdict"),
             prunes,
-            new SantaRegistrar.Birth[](0),
-            new SantaRegistrar.StatusUpdate[](0)
+            new VerdictActions.Birth[](0),
+            new VerdictActions.StatusUpdate[](0)
         );
 
         bytes memory name = _dns("tinsel", "elves", "naughtyornice", "eth");
@@ -217,14 +219,14 @@ contract SantaRegistrarForkTest is Test {
         vm.expectRevert(SantaRegistrar.Sealed.selector);
         reg.registerGenesis(_birth("holly", address(0xB0B)));
 
-        SantaRegistrar.Birth[] memory births = new SantaRegistrar.Birth[](1);
-        births[0] = SantaRegistrar.Birth(
+        VerdictActions.Birth[] memory births = new VerdictActions.Birth[](1);
+        births[0] = VerdictActions.Birth(
             "tinsel-e1c0", address(0xC0FFEE), keccak256("child"), "tinsel.elves.naughtyornice.eth"
         );
-        SantaRegistrar.StatusUpdate[] memory st = new SantaRegistrar.StatusUpdate[](1);
-        st[0] = SantaRegistrar.StatusUpdate("tinsel", "NICE");
+        VerdictActions.StatusUpdate[] memory st = new VerdictActions.StatusUpdate[](1);
+        st[0] = VerdictActions.StatusUpdate("tinsel", "NICE");
         vm.prank(source);
-        reg.applyVerdict(1, keccak256("v1"), new SantaRegistrar.Prune[](0), births, st);
+        reg.applyVerdict(1, keccak256("v1"), new VerdictActions.Prune[](0), births, st);
 
         bytes memory child = _dns("tinsel-e1c0", "elves", "naughtyornice", "eth");
         (bytes memory out,) = UR.resolve(child, abi.encodeCall(IAddrResolver.addr, (_node(child))));
@@ -243,18 +245,73 @@ contract SantaRegistrarForkTest is Test {
         reg.applyVerdict(
             1,
             keccak256("v1"),
-            new SantaRegistrar.Prune[](0),
-            new SantaRegistrar.Birth[](0),
-            new SantaRegistrar.StatusUpdate[](0)
+            new VerdictActions.Prune[](0),
+            new VerdictActions.Birth[](0),
+            new VerdictActions.StatusUpdate[](0)
         );
         vm.prank(operator);
         vm.expectRevert(SantaRegistrar.NotVerdictSource.selector);
         reg.applyVerdict(
             2,
             keccak256("v2"),
-            new SantaRegistrar.Prune[](0),
-            new SantaRegistrar.Birth[](0),
-            new SantaRegistrar.StatusUpdate[](0)
+            new VerdictActions.Prune[](0),
+            new VerdictActions.Birth[](0),
+            new VerdictActions.StatusUpdate[](0)
         );
+    }
+
+    function test_ccipVerdictIsExecutedOnlyAsBridged() public {
+        address router = 0x0BF3dE8c5D3e8A2B34D2BEeB17ABfCeBaf363A59; // Sepolia CCIP router (ADDRESSES s9)
+        uint64 hedera = 222782988166878823;
+        address bridge = makeAddr("hederaBridge");
+        VerdictReceiver rcv = new VerdictReceiver(router, hedera, reg, address(this));
+        rcv.setSourceSender(bridge);
+        reg.setVerdictSource(address(rcv));
+        vm.prank(operator);
+        reg.registerGenesis(_birth("tinsel", elf));
+
+        VerdictActions.Prune[] memory p = new VerdictActions.Prune[](1);
+        p[0] = VerdictActions.Prune("tinsel", "{}");
+        VerdictActions.Birth[] memory b = new VerdictActions.Birth[](0);
+        VerdictActions.StatusUpdate[] memory st = new VerdictActions.StatusUpdate[](0);
+        Client.Any2EVMMessage memory m = Client.Any2EVMMessage({
+            messageId: keccak256("m1"),
+            sourceChainSelector: hedera,
+            sender: abi.encode(bridge),
+            data: abi.encode(uint256(7), keccak256("verdict7"), VerdictActions.hash(p, b, st)),
+            destTokenAmounts: new Client.EVMTokenAmount[](0)
+        });
+
+        vm.expectRevert(VerdictReceiver.NotRouter.selector);
+        rcv.ccipReceive(m);
+        // memory structs alias: build the forged copy field by field
+        Client.Any2EVMMessage memory forged = Client.Any2EVMMessage({
+            messageId: m.messageId,
+            sourceChainSelector: m.sourceChainSelector,
+            sender: abi.encode(address(0xBAD)),
+            data: m.data,
+            destTokenAmounts: m.destTokenAmounts
+        });
+        vm.prank(router);
+        vm.expectRevert(
+            abi.encodeWithSelector(VerdictReceiver.WrongSource.selector, hedera, address(0xBAD))
+        );
+        rcv.ccipReceive(forged);
+
+        vm.prank(router);
+        rcv.ccipReceive(m);
+
+        // different actions than bridged: refused
+        VerdictActions.StatusUpdate[] memory other = new VerdictActions.StatusUpdate[](1);
+        other[0] = VerdictActions.StatusUpdate("tinsel", "NICE");
+        vm.expectRevert();
+        rcv.execute(7, new VerdictActions.Prune[](0), b, other);
+
+        // anyone can execute the bridged actions, once
+        vm.prank(makeAddr("anyone"));
+        rcv.execute(7, p, b, st);
+        assertEq(uint8(reg.statusOfAccount(elf)), uint8(SantaRegistrar.Status.Pruned));
+        vm.expectRevert(abi.encodeWithSelector(VerdictReceiver.AlreadyExecuted.selector, 7));
+        rcv.execute(7, p, b, st);
     }
 }
