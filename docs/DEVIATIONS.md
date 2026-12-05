@@ -39,6 +39,11 @@ Where the build differs from, or has to interpret, the PRD. Each entry says what
    reports 18-decimal weibars); a weibar amount reverts. Same for `challengeBond`.
 6. **A scheduled close costs ~2.8 HBAR** (measured: 2.817 and 2.785 HBAR, ~1.49M gas at
    2.01e12 wei/gas), paid by the clock. A 6 h clock burns ~11 HBAR a day.
+7. **Genesis elves have seed cap 0.** The genome has no seed-cap field, and the six genesis elves
+   were funded directly before the vault existed, so the vault can never seed them. Children get a
+   cap when the operator registers their birth.
+8. **The registry is not sealed yet.** Until `seal()`, the operator can still register genesis
+   elves without a verdict. Seal before the first births.
 
 ## Elf runtime
 
