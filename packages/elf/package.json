@@ -6,7 +6,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "facilitator": "node --env-file-if-exists=../../.env dist/facilitator-main.js"
   },
   "devDependencies": {
     "@types/express": "^5.0.6"
