@@ -1,0 +1,40 @@
+{
+  "topicId": "0.0.11746835",
+  "network": "hedera:testnet",
+  "checkedAt": "2026-12-05T14:40:19.072Z",
+  "lines": 3,
+  "matched": 3,
+  "matchedBp": 10000,
+  "results": [
+    {
+      "seq": 1,
+      "ok": true,
+      "type": "COST",
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "hederaTxId": "0.0.7162784@1796481585.255094519",
+      "amount": "0.003000",
+      "token": "USDC",
+      "txConsensusTimestamp": "1796481598.781374379"
+    },
+    {
+      "seq": 2,
+      "ok": true,
+      "type": "COST",
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "hederaTxId": "0.0.7162784@1796481593.021197682",
+      "amount": "0.003000",
+      "token": "USDC",
+      "txConsensusTimestamp": "1796481603.341471104"
+    },
+    {
+      "seq": 3,
+      "ok": true,
+      "type": "REVENUE",
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "hederaTxId": "0.0.7162784@1796481583.165803745",
+      "amount": "0.050000",
+      "token": "USDC",
+      "txConsensusTimestamp": "1796481605.381351104"
+    }
+  ]
+}

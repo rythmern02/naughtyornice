@@ -1,0 +1,42 @@
+{
+  "status": 200,
+  "data": {
+    "elf": "tinsel.elves.naughtyornice.eth",
+    "requestHash": "0xfe2589978e9b8e88af4ed771259208d72f66fffce693ca982bd5ca4643914982",
+    "brief": {
+      "token": "HBAR",
+      "asOf": "2026-12-05T14:39:51.058Z",
+      "facts": null,
+      "price": {
+        "pair": "HBAR-USDC",
+        "usd": 0.04483,
+        "source": "vouch-price"
+      },
+      "riskFlags": [],
+      "summary": "{\"token\":\"HBAR\",\"riskBrief\":\"HBAR is priced at $0.04483 against USDC per voucher-price source. No risk flags are present for this token. Current market data indicates no immediate risk concerns for HBAR trading.\"}",
+      "inputs": [
+        {
+          "supplier": "vouch-price",
+          "hederaTxId": "0.0.7162784@1796481585.255094519"
+        },
+        {
+          "supplier": "rhizo-inference",
+          "hederaTxId": "0.0.7162784@1796481593.021197682"
+        }
+      ],
+      "notes": [
+        "HBAR is the native asset: no token keys, treasury or custom fees."
+      ]
+    }
+  },
+  "hederaTxId": "0.0.7162784@1796481583.165803745",
+  "receipt": {
+    "requestHash": "0xfe2589978e9b8e88af4ed771259208d72f66fffce693ca982bd5ca4643914982",
+    "responseHash": "0x20a63d1c85c309be6856fa013d224b77aa5dbcc4433b275f280cb9f885e8f955",
+    "payer": "0.0.11746976",
+    "hederaTxId": "0.0.7162784@1796481583.165803745",
+    "ledgerTopic": "0.0.11746835"
+  },
+  "responseHash": "0x20a63d1c85c309be6856fa013d224b77aa5dbcc4433b275f280cb9f885e8f955",
+  "receiptMatches": true
+}
