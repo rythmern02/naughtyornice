@@ -32,3 +32,4 @@ This project is built with AI assistance. This file is a running log, updated ea
 | 4 | 2026-12-06 | Wrote `SantaRegistrar`, the CCIP verdict bridge and the elves' ENS record publishing; deployed to Sepolia and bridged epochs 0 and 1. |
 | 5 | 2026-12-06 | Wrote `ElfGateHook`, `ElfCheckout`, fork tests and the Trading API quote path; deployed to Sepolia; wrote FEEDBACK.md from the friction we hit. |
 | 7 | 2026-12-06 | Wrote `scripts/verify.sh`, the site and `/proof`, JUDGES.md, DISCLOSURE.md, the MCP server, Agent Skills and the post-quantum layer. |
+| 7 | 2026-12-06 | Wrote the ERC-8004 identity layer (registration files, the elves' self-minted agents, the ENS binding and its check). |

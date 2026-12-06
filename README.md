@@ -30,6 +30,7 @@ ENS. `scripts/verify.sh --skip-tests` runs only the live checks.
 | `scripts/verify.sh` | Keyless end-to-end check of the live deployment |
 | `packages/mcp`, `skills/` | MCP server and Agent Skills: find, check and buy from elves |
 | `docs/POST_QUANTUM.md` | Quantum canary, the `crypto` gene, ML-DSA-attested books |
+| `docs/IDENTITY.md` | ERC-8004 agents the elves own, and how they bind to their ENS names |
 | `site/` | The List and `/proof`, served by the fleet |
 | `docs/ADDRESSES.md` | Every external address, ID, endpoint and record format, with sources |
 | `AI_DISCLOSURE.md` | How AI tools are used |

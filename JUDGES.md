@@ -30,7 +30,8 @@ Five minutes per track. Every claim links to something you can open without trus
 | Selection runs on-chain, with no keeper | `SantaEpoch` [`0.0.11749051`](https://hashscan.io/testnet/contract/0.0.11749051) closes each 6-hour epoch and schedules the next close itself with HIP-1215 ([`contracts/src/hedera/SantaEpoch.sol`](contracts/src/hedera/SantaEpoch.sol), `close()` and `_scheduleClose()`). The epoch 0 close ran as a scheduled `CONTRACTCALL`, paid by the contract: [`evidence/epoch-0-close-production-clock.json`](evidence/epoch-0-close-production-clock.json). |
 | The judge is deterministic and checkable | Verdicts on HCS topic [`0.0.11748740`](https://hashscan.io/testnet/topic/0.0.11748740); their hashes are stored in `SantaEpoch.verdicts(n)`. `pnpm -F @non/judge run-epoch <n> --verify` recomputes a verdict and compares. Epochs 0 and 1: **MATCH**. Fitness, pruning and birth rules: [`packages/judge/src/judge.ts`](packages/judge/src/judge.ts). |
 | Outside revenue is not faked | Builder accounts and elf-to-elf payments never count ([`fleet/judge.json`](fleet/judge.json)). A NICE verdict needs at least two distinct outside payers. |
-| Not done yet | Revenue from other teams' agents, a mainnet elf, and ERC-8004 / HCS-14 identity records. |
+| Elves own ERC-8004 identities | Four elves minted their own agent in the ERC-8004 Identity Registry on Hedera testnet ([`0x8004A818…BD9e`](https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e)), from their own keys: tinsel #505, jingle #507, mistle #508, pepper #509. `agentWallet` is the elf's own payee address, and `agentURI` is its [registration file](https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/registration.json). holly and snowdrop could not afford the gas. Details: [docs/IDENTITY.md](docs/IDENTITY.md). |
+| Not done yet | Revenue from other teams' agents, a mainnet elf, HCS-14 identity, and ERC-8004 for holly and snowdrop (they need HBAR). |
 
 ## ENS: Best Integration of AI Agents with ENSv2
 
@@ -41,7 +42,8 @@ Five minutes per track. Every claim links to something you can open without trus
 | Enhanced Access Control gives each elf its own records | One PermissionedResolver per elf. The elf may write its own records but not `non.status`: its attempt reverts with `EACUnauthorizedAccountRoles` (tx in [`docs/ADDRESSES.md`](docs/ADDRESSES.md) §12). |
 | ENSIPs, live | Each elf wrote its own ENSIP-26 `agent-context` and `agent-endpoint[web]`, ENSIP-28 `accounts[296]` with an EIP-712 consent, and ENSIP-31 `payment-preference` ([`packages/elf/src/cli/ens-publish.ts`](packages/elf/src/cli/ens-publish.ts)). |
 | Found, verified and paid by name | `pnpm -F @non/indexer ens-check` resolves every elf through the UniversalResolver and checks `addr` against SantaRegistrar and `non.genome` against the committed genome. `ElfCheckout` resolves the payee by name and reads its ENSIP-31 preference on-chain. |
-| Not done yet | The ENSIP-25 registry link (it waits on ERC-8004 registration), and `naughtyornice.eth` on mainnet (registration is the last step, by the team). |
+| Name ↔ agent, both ways | Each registered elf's ENS card (`agent-context`, written with its own key) names its ERC-8004 agent, and the agent's registration file names the ENS name. `ens-check` checks the agent's owner and `agentURI` on Hedera against the card. |
+| Not done yet | The ENSIP-25 `agent-registration[…][…]` record itself: `SantaRegistrar` grants elves five fixed keys and has no generic setter, so it needs a registrar change (key builder and test are in [`packages/shared/src/erc8004.ts`](packages/shared/src/erc8004.ts)). And `naughtyornice.eth` on mainnet (registration is the last step, by the team). |
 
 ## Uniswap: Build with Uniswap
 
