@@ -14,6 +14,8 @@ export const FleetRegistry = z.array(
       hederaAccountId: HederaEntityId,
       genome: z.string().min(1).optional(),
       decisionsTopicId: HederaEntityId.optional(),
+      /** ERC-8004 agentId the elf minted for itself (docs/IDENTITY.md); the judge ignores it. */
+      erc8004AgentId: z.number().int().nonnegative().optional(),
     })
     .strict(),
 );
