@@ -187,6 +187,12 @@ async function main() {
     balance,
     maxPriceMultiple: env.ELF_MAX_PRICE_MULTIPLE,
     ...(pq && { pqKey: pq.keyHash }),
+    ...(env.ERC8004_IDENTITY_REGISTRY && {
+      identity: {
+        registry: env.ERC8004_IDENTITY_REGISTRY as `0x${string}`,
+        agentId: env.ELF_ERC8004_AGENT_ID,
+      },
+    }),
     ...(env.SEPOLIA_RPC_URL &&
       env.ELF_CHECKOUT_ADDRESS && {
         checkout: (() => {

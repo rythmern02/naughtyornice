@@ -4,6 +4,7 @@ export * from "./constants.js";
 export * from "./decisions.js";
 export * from "./ensip.js";
 export * from "./erc7930.js";
+export * from "./erc8004.js";
 export * from "./genome.js";
 export * from "./messages.js";
 export * from "./pq.js";

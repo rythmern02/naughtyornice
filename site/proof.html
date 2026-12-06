@@ -55,9 +55,9 @@
   </section>
 
   <section>
-    <h2>Elves <small>accounts, ENS names and their own decision logs</small></h2>
+    <h2>Elves <small>accounts, ENS names, their own decision logs and ERC-8004 identities</small></h2>
     <div class="wrap"><table>
-      <thead><tr><th>ENS name (Sepolia, ENSv2)</th><th>Hedera account</th><th>EVM alias</th><th>Decisions topic</th></tr></thead>
+      <thead><tr><th>ENS name (Sepolia, ENSv2)</th><th>Hedera account</th><th>EVM alias</th><th>Decisions topic</th><th>ERC-8004 agent</th></tr></thead>
       <tbody id="elves"></tbody>
     </table></div>
   </section>
@@ -96,7 +96,10 @@ $("#elves").replaceChildren(...deploy.elves.map((e) =>
     h("td", {}, link(`https://sepolia.app.ens.domains/${e.label}.elves.naughtyornice.eth`, `${e.label}.elves.naughtyornice.eth`)),
     h("td", { class: "mono" }, link(hashscan(deploy, "account", e.account), e.account)),
     h("td", { class: "mono" }, link(etherscan(deploy, "address", e.evm), short(e.evm))),
-    h("td", { class: "mono" }, link(hashscan(deploy, "topic", e.decisions), e.decisions)))));
+    h("td", { class: "mono" }, link(hashscan(deploy, "topic", e.decisions), e.decisions)),
+    h("td", { class: "mono" }, e.erc8004AgentId === undefined
+      ? h("span", { class: "muted" }, "not yet (no HBAR for gas)")
+      : link(`/elves/${e.label}/registration.json`, `#${e.erc8004AgentId}`)))));
 getJson("/fleet/judge.json").then((j) => $("#excluded").replaceChildren(...j.excludedPayers.map((p) =>
   h("tr", {}, h("td", { class: "mono" }, p.id.startsWith("0x") ? link(etherscan(deploy, "address", p.id), p.id) : link(hashscan(deploy, "account", p.id), p.id)), h("td", { class: "muted" }, p.what)))));
 

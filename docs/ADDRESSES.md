@@ -255,6 +255,19 @@ Created 2026-12-05.
 
 **`QuantumCanary`** (docs/POST_QUANTUM.md; deployed 2026-12-06 by the fee payer `0.0.11746797`, no admin, no bounty yet): `0.0.11757971` / `0x9Bab641eBAE0D7c18910b289Ad28Af4a2Ba87E17`, deploy tx [`0xdee77852…`](https://hashscan.io/testnet/transaction/0xdee77852a1dd338aae3d3667e90ddffc33532163eb5b2256f779062c449763d6). Constructor `(counter 0, y 0x9b6e…dfd1)`: x = sha256("NaughtyOrNice quantum canary v1" ‖ uint32 0) = `0x05c0…ca02`, checked on secp256k1 on-chain; canary key address `0xD35a380C15Cf22FCf781668cC5CaE5eD022f2565`. `trippedAt()` = 0 at deploy (read through Mirror Node `contracts/call`).
 
+**ERC-8004 Identity Registry** (not ours; source: github.com/erc-8004/erc-8004-contracts README, "Hedera Testnet", and `abis/IdentityRegistry.json`, read 2026-12-06; bytecode present at the address, an ERC-1967 proxy): `0x8004A818BFB912233c491871b3d84c89A494BD9e` on Hedera testnet (chain 296; `eth_chainId` = `0x128`). The same address is listed for Ethereum Sepolia. Hedera mainnet's chain id is 295 (`eth_chainId` on mainnet.hashio.io = `0x127`, 2026-12-06).
+
+Elf identities: each elf called `register(agentURI)` from its own key, 2026-12-06. `agentWallet` = the elf's own address.
+
+| Elf | agentId | agentURI | tx |
+|---|---|---|---|
+| tinsel | 505 | `<fleet>/elves/tinsel/registration.json` | `0xce0c8feeb6d8ef0ef8de817a7fec46d55cc744c2bc967b53196f178e4d0ed99e` |
+| jingle | 507 | `<fleet>/elves/jingle/registration.json` | `0x06a91977e3e49abd028f1ed58f4441b83a911da82f389b3f4b927ebcb8b36a82` |
+| mistle | 508 | `<fleet>/elves/mistle/registration.json` | `0x60c6567d2cddb6d9db116d628c52b3e0665ed7dc7cf6d652d9c2de9cce9aae48` |
+| pepper | 509 | `<fleet>/elves/pepper/registration.json` | `0x4c918c43d1b4f3b77d74ba6c2e4b40cb632d4d260778aec0d65d27af7d224d43` |
+
+Note: agentId 506 is a duplicate mint by tinsel (same URI), made when the first run failed on holly after tinsel's mint and the retry minted again (tx `0x0b90c5f9402f962be760ab13355573e531fbf08747db285f7198640613e3d1e6`). The registration file lists 505 only, so 506 does not verify. ERC-8004 has no burn; it is left as is. holly and snowdrop are not registered: they lack the HBAR for gas (about 0.39 HBAR per `register`).
+
 Genesis registrations on `ElfRegistry` (`registerGenesis(namehash, evm, genomeHash, seedCap=0)`, 2026-12-05):
 
 | Elf | id (namehash) | account | genomeHash | tx |

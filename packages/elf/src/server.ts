@@ -1,9 +1,13 @@
 import {
+  agentRegistrationFile,
+  agentRegistryId,
   canonicalHash,
   type DecisionInput,
   fromAtomic,
   type Genome,
   genomeHash,
+  HEDERA_MAINNET_CHAIN_ID,
+  HEDERA_TESTNET_CHAIN_ID,
   HederaEntityId,
   SEPOLIA,
   toAtomic,
@@ -83,6 +87,8 @@ export interface ElfServerDeps {
   maxPriceMultiple: number;
   /** keccak256 of the elf's ML-DSA-44 public key, for hybrid genomes (docs/POST_QUANTUM.md). */
   pqKey?: `0x${string}` | undefined;
+  /** ERC-8004 identity: the registry on this network and, once minted, the elf's agentId. */
+  identity?: { registry: `0x${string}`; agentId?: number | undefined };
   /** Time budget for a paid job's supplier calls, in ms (Heroku's router gives a request 30 s). */
   jobBudgetMs?: number;
   /** Optional: accept ElfCheckout payments on Sepolia as well as x402 on Hedera. */
@@ -92,6 +98,9 @@ export interface ElfServerDeps {
   fetchImpl?: typeof fetch;
   log: Log;
 }
+
+const chainIdOf = (network: ElfServerDeps["network"]) =>
+  network === "hedera:mainnet" ? HEDERA_MAINNET_CHAIN_ID : HEDERA_TESTNET_CHAIN_ID;
 
 /** Hash of what the buyer asked for: method + path + sorted query. */
 export function requestHashOf(req: Request): Hex {
@@ -290,6 +299,13 @@ export function createElfApp(deps: ElfServerDeps): Express {
         pq: { alg: "ML-DSA-44", key: deps.pqKey, attestations: deps.decisionsTopicId },
       }),
       x402: { version: 2, scheme: "exact", headers: ["PAYMENT-SIGNATURE", "X-PAYMENT"] },
+      ...(deps.identity?.agentId !== undefined && {
+        erc8004: {
+          agentRegistry: agentRegistryId(chainIdOf(deps.network), deps.identity.registry),
+          agentId: deps.identity.agentId,
+          agentURI: `${deps.publicUrl}/registration.json`,
+        },
+      }),
       ...(deps.checkout && {
         checkout: {
           chain: SEPOLIA,
@@ -303,6 +319,36 @@ export function createElfApp(deps: ElfServerDeps): Express {
       }),
     });
   });
+  /** ERC-8004 registration file: the elf's `agentURI` in the Identity Registry. */
+  if (deps.identity) {
+    const identity = deps.identity;
+    app.get(`${deps.basePath}/registration.json`, (_req, res) => {
+      const site = deps.publicUrl.slice(0, deps.publicUrl.length - deps.basePath.length);
+      res.json(
+        agentRegistrationFile({
+          name: deps.name,
+          description:
+            `${svc.description} A self-funding NaughtyOrNice elf: it pays for its own inputs, ` +
+            `keeps public books on HCS, and lives or dies by an epoch judge. ` +
+            `Price ${deps.genome.price_usdc} USDC per call over x402 on ${deps.network}.`,
+          image: `${site}/site/elf.svg`,
+          services: [
+            { name: "web", endpoint: `${deps.publicUrl}${svc.path}` },
+            { name: "ENS", endpoint: deps.name, version: "v1" },
+            { name: "MCP", endpoint: "npx naughtyornice-mcp (stdio)", version: "2025-06-18" },
+          ],
+          active: deps.balance.mode !== "stopped",
+          ...(identity.agentId !== undefined && {
+            registration: {
+              chainId: chainIdOf(deps.network),
+              registry: identity.registry,
+              agentId: identity.agentId,
+            },
+          }),
+        }),
+      );
+    });
+  }
   app.get(`${deps.basePath}/healthz`, (_req, res) => {
     res.json({
       ok: true,

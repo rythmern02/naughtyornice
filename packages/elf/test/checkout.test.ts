@@ -71,6 +71,7 @@ async function serve(paid: Partial<CheckoutPaid>[], status: "success" | "reverte
       refresh: async () => 0n,
     } as never,
     maxPriceMultiple: 2,
+    identity: { registry: "0x8004A818BFB912233c491871b3d84c89A494BD9e", agentId: 505 },
     checkout: {
       contract: "0x2a0A9fffc41866a70999460a77AA4ef48eEBF8A3",
       usdc: USDC,
@@ -159,6 +160,32 @@ describe("Sepolia checkout payments", () => {
       payTo: ELF,
       label: "tinsel",
       header: "X-CHECKOUT-TX",
+    });
+  });
+});
+
+describe("ERC-8004 identity", () => {
+  it("serves the registration file at the agentURI and shows the binding on the card", async () => {
+    const e = await serve([]);
+    const reg = (await (await fetch(`${e.base}/registration.json`)).json()) as Record<
+      string,
+      never
+    >;
+    expect(reg).toMatchObject({
+      type: "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+      name: "tinsel.elves.naughtyornice.eth",
+      image: "https://x.example/site/elf.svg",
+      x402Support: true,
+      active: true,
+      registrations: [
+        { agentId: 505, agentRegistry: "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e" },
+      ],
+    });
+    const card = (await (await fetch(e.base)).json()) as Record<string, unknown>;
+    expect(card.erc8004).toEqual({
+      agentRegistry: "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      agentId: 505,
+      agentURI: "https://x.example/elves/tinsel/registration.json",
     });
   });
 });

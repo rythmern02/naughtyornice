@@ -19,6 +19,8 @@ export const FleetEntry = z
     hederaAccountId: HederaEntityId,
     genome: z.string().min(1).optional(),
     decisionsTopicId: HederaEntityId.optional(),
+    /** ERC-8004 agentId the elf minted for itself in the Identity Registry (docs/IDENTITY.md). */
+    erc8004AgentId: z.number().int().nonnegative().optional(),
   })
   .strict();
 export type FleetEntry = z.infer<typeof FleetEntry>;
@@ -37,6 +39,7 @@ const SHARED_ENV = [
   "ELF_LOW_BALANCE_USDC",
   "ELF_MAX_PRICE_MULTIPLE",
   "JOURNAL_DIR",
+  "ERC8004_IDENTITY_REGISTRY",
   "SEPOLIA_RPC_URL",
   "ELF_CHECKOUT_ADDRESS",
   "SEPOLIA_USDC_ADDRESS",
@@ -67,6 +70,9 @@ export function workerEnv(
   return {
     ...env,
     ...(pqSeed && { ELF_PQ_SEED: pqSeed }),
+    ...(entry.erc8004AgentId !== undefined && {
+      ELF_ERC8004_AGENT_ID: String(entry.erc8004AgentId),
+    }),
     ELF_NAME: entry.name,
     ELF_ACCOUNT_ID: entry.hederaAccountId,
     ELF_PRIVATE_KEY: key,
@@ -240,6 +246,7 @@ const TYPES: Record<string, string> = {
   ".js": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json",
+  ".svg": "image/svg+xml",
 };
 
 /**
@@ -260,7 +267,14 @@ export function siteFiles(dir: string, extra: Record<string, string>) {
       // a missing site file only removes that page
     }
   };
-  for (const f of ["index.html", "proof.html", "app.js", "style.css", "deployments.json"])
+  for (const f of [
+    "index.html",
+    "proof.html",
+    "app.js",
+    "style.css",
+    "deployments.json",
+    "elf.svg",
+  ])
     add(`/site/${f}`, join(dir, f));
   add("/", join(dir, "index.html"));
   add("/proof", join(dir, "proof.html"));

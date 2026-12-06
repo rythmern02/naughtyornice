@@ -92,7 +92,8 @@
       "label": "tinsel",
       "account": "0.0.11746790",
       "evm": "0xb305d565e08f2d6499584502dd7566050ae52032",
-      "decisions": "0.0.11747471"
+      "decisions": "0.0.11747471",
+      "erc8004AgentId": 505
     },
     {
       "label": "holly",
@@ -104,19 +105,22 @@
       "label": "jingle",
       "account": "0.0.11747589",
       "evm": "0x198e02adb34b0d1ef579f83d35c948f9bce56de8",
-      "decisions": "0.0.11747591"
+      "decisions": "0.0.11747591",
+      "erc8004AgentId": 507
     },
     {
       "label": "mistle",
       "account": "0.0.11747595",
       "evm": "0x6c85fb41872033313657c8fe3f1743f7a943a3b4",
-      "decisions": "0.0.11747601"
+      "decisions": "0.0.11747601",
+      "erc8004AgentId": 508
     },
     {
       "label": "pepper",
       "account": "0.0.11747602",
       "evm": "0xdc05e9332091c9a8282905a94249d201aabbf6f4",
-      "decisions": "0.0.11747604"
+      "decisions": "0.0.11747604",
+      "erc8004AgentId": 509
     },
     {
       "label": "snowdrop",
@@ -134,5 +138,11 @@
     "canary": "0x9Bab641eBAE0D7c18910b289Ad28Af4a2Ba87E17",
     "canarySigner": "0xD35a380C15Cf22FCf781668cC5CaE5eD022f2565",
     "doc": "docs/POST_QUANTUM.md"
+  },
+  "identity": {
+    "standard": "ERC-8004",
+    "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+    "chain": "hedera:testnet",
+    "doc": "docs/IDENTITY.md"
   }
 }

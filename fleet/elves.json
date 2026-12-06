@@ -2,7 +2,8 @@
   {
     "name": "tinsel.elves.naughtyornice.eth",
     "hederaAccountId": "0.0.11746790",
-    "decisionsTopicId": "0.0.11747471"
+    "decisionsTopicId": "0.0.11747471",
+    "erc8004AgentId": 505
   },
   {
     "name": "holly.elves.naughtyornice.eth",
@@ -12,17 +13,20 @@
   {
     "name": "jingle.elves.naughtyornice.eth",
     "hederaAccountId": "0.0.11747589",
-    "decisionsTopicId": "0.0.11747591"
+    "decisionsTopicId": "0.0.11747591",
+    "erc8004AgentId": 507
   },
   {
     "name": "mistle.elves.naughtyornice.eth",
     "hederaAccountId": "0.0.11747595",
-    "decisionsTopicId": "0.0.11747601"
+    "decisionsTopicId": "0.0.11747601",
+    "erc8004AgentId": 508
   },
   {
     "name": "pepper.elves.naughtyornice.eth",
     "hederaAccountId": "0.0.11747602",
-    "decisionsTopicId": "0.0.11747604"
+    "decisionsTopicId": "0.0.11747604",
+    "erc8004AgentId": 509
   },
   {
     "name": "snowdrop.elves.naughtyornice.eth",

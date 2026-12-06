@@ -38,6 +38,13 @@ export const ElfEnv = z.object({
     .string()
     .regex(/^(0x)?[0-9a-fA-F]{64}$/, "32-byte hex seed")
     .optional(),
+  /** ERC-8004 Identity Registry on this elf's Hedera network (docs/IDENTITY.md). */
+  ERC8004_IDENTITY_REGISTRY: z
+    .string()
+    .regex(/^0x[0-9a-fA-F]{40}$/)
+    .optional(),
+  /** The agentId this elf minted for itself there; absent until it registers. */
+  ELF_ERC8004_AGENT_ID: z.coerce.number().int().nonnegative().optional(),
   /** Path prefix when several elves share one host, e.g. /elves/tinsel. */
   ELF_BASE_PATH: z
     .string()

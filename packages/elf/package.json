@@ -11,7 +11,8 @@
     "facilitator": "node --env-file-if-exists=../../.env dist/facilitator-main.js",
     "setup:testnet": "node --env-file-if-exists=../../.env dist/cli/setup-testnet.js",
     "setup:fleet": "node --env-file-if-exists=../../.env dist/cli/setup-fleet.js",
-    "ens-publish": "node --env-file-if-exists=../../.env dist/cli/ens-publish.js"
+    "ens-publish": "node --env-file-if-exists=../../.env dist/cli/ens-publish.js",
+    "erc8004-register": "node --env-file-if-exists=../../.env dist/cli/erc8004-register.js"
   },
   "devDependencies": {
     "@types/express": "^5.0.6"

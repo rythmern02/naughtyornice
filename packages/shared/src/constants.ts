@@ -9,6 +9,7 @@ export const HEDERA_TESTNET = "hedera:testnet" as const;
 export const HEDERA_MAINNET = "hedera:mainnet" as const;
 /** EVM chain IDs (verified with eth_chainId against the public RPCs). */
 export const HEDERA_TESTNET_CHAIN_ID = 296;
+export const HEDERA_MAINNET_CHAIN_ID = 295;
 export const SEPOLIA_CHAIN_ID = 11155111;
 export const SEPOLIA = `eip155:${SEPOLIA_CHAIN_ID}` as const;
 
