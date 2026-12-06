@@ -32,6 +32,12 @@
         "id": "0.0.11750621",
         "evm": "0x700458797F2232034F3A3Bd906F5bE4fcc8cCbca",
         "what": "Sends each verdict to Sepolia over Chainlink CCIP"
+      },
+      {
+        "name": "QuantumCanary",
+        "id": "0.0.11757971",
+        "evm": "0x9Bab641eBAE0D7c18910b289Ad28Af4a2Ba87E17",
+        "what": "Trips only if someone signs for a nothing-up-my-sleeve secp256k1 key, i.e. breaks ECDSA. After that the judge credits only ML-DSA-attested revenue"
       }
     ],
     "accounts": [
@@ -123,5 +129,10 @@
     "genesisUnix": 1796479722,
     "seconds": 21600
   },
-  "excludedPayers": "fleet/judge.json"
+  "excludedPayers": "fleet/judge.json",
+  "quantum": {
+    "canary": "0x9Bab641eBAE0D7c18910b289Ad28Af4a2Ba87E17",
+    "canarySigner": "0xD35a380C15Cf22FCf781668cC5CaE5eD022f2565",
+    "doc": "docs/POST_QUANTUM.md"
+  }
 }

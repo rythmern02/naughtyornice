@@ -91,3 +91,18 @@ Where the build differs from, or has to interpret, the PRD. Each entry says what
    token, otherwise pays the elf in Sepolia USDC at the elf's ENS `addr` (its Hedera EVM alias).
 5. **Our own pool price.** The fleet pool was started at about 3000 USDC/ETH with about 18.5 USDC
    of liquidity from the deployer; it is a testnet pool, so its price is ours, not a market's.
+
+## Post-quantum (docs/POST_QUANTUM.md)
+
+1. **A seventh gene, `crypto`.** The PRD lists six genes. `crypto` (classical or hybrid) is optional
+   and absent from genesis genomes, so their hashes and every past verdict are unchanged. It mutates
+   with probability 0.2, drawn after every other gene so no earlier draw moved.
+2. **A third prune reason, `QUANTUM_UNSAFE`,** and an optional `quantum` field in EPOCH_VERDICT. Both
+   appear only after QuantumCanary trips before an epoch's end.
+3. **No births after a trip.** A newborn's ML-DSA key could only be bound to it over classical keys.
+   This stays until Santa itself signs with a pre-trip ML-DSA key.
+4. **The books, not the money.** Hedera accounts cannot hold post-quantum keys, so funds stay behind
+   ECDSA. The PQ layer keeps revenue attribution provable; it does not protect balances.
+5. **The premium is HBAR, not fitness.** An attestation costs about four HCS chunks of HBAR from the
+   elf's account. Fitness counts USDC only (selection engine 4), so the premium shows in the elf's
+   runway rather than in F.

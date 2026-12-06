@@ -36,6 +36,7 @@ export const Deployments = z.object({
     z.object({ label: z.string(), account: z.string(), evm: z.string(), decisions: z.string() }),
   ),
   epochs: z.object({ genesisUnix: z.number(), seconds: z.number() }),
+  quantum: z.object({ canary: z.string(), canarySigner: z.string() }).optional(),
 });
 export type Deployments = z.infer<typeof Deployments>;
 
@@ -246,6 +247,23 @@ export class NonData {
     };
   }
 
+  /** QuantumCanary.trippedAt() via Mirror Node's read-only contract call (docs/POST_QUANTUM.md). */
+  async canary(): Promise<{ address: string; tripped: boolean; trippedAt: number } | null> {
+    const d = await this.deployments();
+    if (!d.quantum) return null;
+    try {
+      const j = await this.json<{ result: string }>(`${d.hedera.mirror}/api/v1/contracts/call`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ to: d.quantum.canary, data: "0xd73fd139", block: "latest" }),
+      });
+      const trippedAt = Number(BigInt(j.result));
+      return { address: d.quantum.canary, tripped: trippedAt > 0, trippedAt };
+    } catch {
+      return null;
+    }
+  }
+
   /** Fleet books from every ledger line, split into outside and builder or fleet traffic. */
   async books() {
     const [d, judge] = await Promise.all([this.deployments(), this.judgeConfig()]);
@@ -300,6 +318,7 @@ export class NonData {
       outsidePayers: payers.size,
       note: "Outside means not a fleet elf and not a builder account (fleet/judge.json). These are ledger claims; Santa counts only lines matched to a real transfer.",
       epochsJudged: verdicts.length,
+      quantumCanary: await this.canary(),
       births: births.length,
       prunes: prunes.length,
       clock: {

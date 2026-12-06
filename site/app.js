@@ -161,7 +161,33 @@ export async function loadAll() {
   const prunes = santa.verdicts.flatMap((v) => v.prunes.map((p) => ({ ...p, epoch: v.epoch })));
   const births = santa.verdicts.flatMap((v) => v.births.map((b) => ({ ...b, epoch: v.epoch })));
 
-  return { deploy, judge, ledger, santa, latest, verified, prunes, births };
+  return {
+    deploy,
+    judge,
+    ledger,
+    santa,
+    latest,
+    verified,
+    prunes,
+    births,
+    canary: await canaryState(deploy),
+  };
+}
+
+/** QuantumCanary.trippedAt() through Mirror Node's read-only contract call: 0 while alive. */
+async function canaryState(deploy) {
+  if (!deploy.quantum) return null;
+  try {
+    const r = await fetch(`${deploy.hedera.mirror}/api/v1/contracts/call`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ to: deploy.quantum.canary, data: "0xd73fd139", block: "latest" }),
+    });
+    const j = await r.json();
+    return { trippedAt: Number(BigInt(j.result)), address: deploy.quantum.canary };
+  } catch {
+    return null;
+  }
 }
 
 export function clock(epochs, now = Date.now() / 1000) {
@@ -217,6 +243,13 @@ export function renderCounters(root, d) {
       d.latest ? `latest: epoch ${d.latest.epoch}` : "none yet",
     ],
     ["Births · prunes", `${d.births.length} · ${d.prunes.length}`, `generations: ${gens}`],
+    [
+      "Quantum canary",
+      d.canary ? (d.canary.trippedAt ? "TRIPPED" : "alive") : "unknown",
+      d.canary?.trippedAt
+        ? `since ${new Date(d.canary.trippedAt * 1000).toISOString()}: only ML-DSA-attested revenue counts`
+        : "secp256k1 unbroken; classical signatures still count",
+    ],
   ];
   root.replaceChildren(
     ...tiles.map(([k, v, note]) =>

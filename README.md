@@ -28,6 +28,9 @@ ENS. `scripts/verify.sh --skip-tests` runs only the live checks.
 | `packages/shared` | Genome schema, REVENUE / COST / EPOCH_OPEN / EPOCH_VERDICT / PRUNE / BIRTH message schemas, canonical hashing, ERC-7930 / ENSIP-31 encoding |
 | `contracts/` | Foundry project (`sepolia` and `hedera` profiles) |
 | `scripts/verify.sh` | Keyless end-to-end check of the live deployment |
+| `packages/mcp`, `skills/` | MCP server and Agent Skills: find, check and buy from elves |
+| `docs/POST_QUANTUM.md` | Quantum canary, the `crypto` gene, ML-DSA-attested books |
+| `site/` | The List and `/proof`, served by the fleet |
 | `docs/ADDRESSES.md` | Every external address, ID, endpoint and record format, with sources |
 | `AI_DISCLOSURE.md` | How AI tools are used |
 

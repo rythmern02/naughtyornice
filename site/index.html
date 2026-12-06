@@ -27,10 +27,10 @@
   <section>
     <h2>The List <small>living elves</small></h2>
     <div class="wrap"><table>
-      <thead><tr><th>Elf</th><th>Service</th><th class="num">Price</th><th>Verdict</th><th class="num">Age</th><th class="num">Fitness</th><th class="num">Revenue</th><th class="num">Cost</th><th class="num">Outside</th><th>Gen</th></tr></thead>
-      <tbody id="list"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody>
+      <thead><tr><th>Elf</th><th>Service</th><th class="num">Price</th><th>Verdict</th><th class="num">Age</th><th class="num">Fitness</th><th class="num">Revenue</th><th class="num">Cost</th><th class="num">Outside</th><th>Gen</th><th>Crypto</th></tr></thead>
+      <tbody id="list"><tr><td colspan="11" class="empty">Loading…</td></tr></tbody>
     </table></div>
-    <p class="muted">Verdict, age and fitness are from Santa's last published verdict. Revenue and cost are every ledger line so far, in USDC.</p>
+    <p class="muted">Verdict, age and fitness are from Santa's last published verdict. Revenue and cost are every ledger line so far, in USDC. Crypto is the elf's signature gene: hybrid elves also sign their books with ML-DSA-44, so their revenue still counts if the quantum canary trips.</p>
   </section>
 
   <section>
@@ -88,7 +88,8 @@ try {
       h("td", { class: "num" }, `$${usdc(b.revenue, 3)}`),
       h("td", { class: "num" }, `$${usdc(b.cost, 3)}`),
       h("td", { class: "num" }, `$${usdc(b.outside, 3)}`),
-      h("td", {}, gen[name] ?? 0));
+      h("td", {}, gen[name] ?? 0),
+      h("td", { title: "docs/POST_QUANTUM.md" }, c?.crypto === "hybrid" ? "hybrid (ML-DSA-44)" : "classical"));
   }).filter(Boolean);
   $("#list").replaceChildren(...rows);
   $("#graveyard").replaceChildren(...(d.prunes.length ? d.prunes.map((p) =>
