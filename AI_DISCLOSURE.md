@@ -27,3 +27,8 @@ This project is built with AI assistance. This file is a running log, updated ea
 |---|---|---|
 | 0 | 2026-12-05 | Transcribed the PRD to Markdown; researched and verified external dependencies (docs + read-only on-chain checks); scaffolded repo, CI, secret scan; wrote `@non/shared` schemas and tests. |
 | 1 | 2026-12-05 | Wrote `@non/policy`, the `@non/elf` runtime (x402 server, policy-gated buyer, HCS ledger writer, token-brief service), `@non/indexer` reconcile, `@non/client`, tests and `docs/INTEGRATE.md`; found the x402 sellers via the facilitator discovery listing and re-read their live 402 terms. A human reviews each phase gate; no funds moved without approval. |
+| 2 | 2026-12-05 | Wrote the fleet supervisor, five more elves and their services, the load test and the treasury checks. Ran the gate load test inside a spend cap that the human set. |
+| 3 | 2026-12-05 | Wrote `SantaEpoch` (HIP-1215 keeper-less clock), `ElfRegistry`, `SantaVault` and the deterministic judge, with tests; deployed to testnet and ran the epoch 0 close and verdict. |
+| 4 | 2026-12-06 | Wrote `SantaRegistrar`, the CCIP verdict bridge and the elves' ENS record publishing; deployed to Sepolia and bridged epochs 0 and 1. |
+| 5 | 2026-12-06 | Wrote `ElfGateHook`, `ElfCheckout`, fork tests and the Trading API quote path; deployed to Sepolia; wrote FEEDBACK.md from the friction we hit. |
+| 7 | 2026-12-06 | Wrote `scripts/verify.sh`, the site and `/proof`, JUDGES.md, DISCLOSURE.md, the MCP server, Agent Skills and the post-quantum layer. |

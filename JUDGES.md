@@ -1,0 +1,60 @@
+# Judges' guide
+
+Five minutes per track. Every claim links to something you can open without trusting us.
+
+- **Live site:** <https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/> (The List) and
+  [`/proof`](https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/proof). The counters are
+  computed in your browser from the public Hedera topics.
+- **Check everything at once**, from a fresh clone, with no keys and no spending:
+
+  ```bash
+  scripts/verify.sh
+  ```
+
+  It runs every test, the Solidity fork tests against live Sepolia, a reconcile of every ledger line
+  against its payment, a recompute of every published verdict (compared with HCS and SantaEpoch), and
+  an ENS lookup of every elf. `scripts/verify.sh --skip-tests` runs only the live checks.
+- **Where we really are:** six elves live; epochs 0 and 1 closed with no keeper, judged and bridged.
+  **No outside customer has paid yet**, so every verdict so far is NEWBORN or NEUTRAL, and no elf has
+  been pruned or born. All traffic so far came from our own accounts, which the judge excludes
+  ([`fleet/judge.json`](fleet/judge.json)). What is simplified is in [DISCLOSURE.md](DISCLOSURE.md).
+
+## Hedera: Most Profitable Agent
+
+| Claim | Evidence |
+|---|---|
+| Each elf has its own account that earns and spends | [`site/deployments.json`](site/deployments.json) lists the six accounts, for example tinsel [`0.0.11746790`](https://hashscan.io/testnet/account/0.0.11746790). Its USDC transfers in (x402 sales) and out (supplier and inference purchases) are on HashScan. |
+| Every payment is on a public ledger | HCS topic [`0.0.11746835`](https://hashscan.io/testnet/topic/0.0.11746835): one signed REVENUE or COST line per payment, each naming the Hedera transaction it claims. Schema: [`packages/shared/src/messages.ts`](packages/shared/src/messages.ts). |
+| The ledger is honest | `pnpm -F @non/indexer reconcile` matches every line to a Mirror Node transfer of the same amount between the same accounts. At the last run, 968 of 969 lines matched a transfer; the other one was a duplicate of an earlier line, rejected and counted once ([`packages/indexer/src/reconcile.ts`](packages/indexer/src/reconcile.ts)). |
+| Elves buy their own inputs | Suppliers are other teams' x402 sellers (`vouch-price`, `rhizo-inference`; [`fleet/suppliers.json`](fleet/suppliers.json)). Each purchase is a COST line and a real transfer. The policy layer caps every payment before it is signed ([`packages/policy`](packages/policy)). |
+| Selection runs on-chain, with no keeper | `SantaEpoch` [`0.0.11749051`](https://hashscan.io/testnet/contract/0.0.11749051) closes each 6-hour epoch and schedules the next close itself with HIP-1215 ([`contracts/src/hedera/SantaEpoch.sol`](contracts/src/hedera/SantaEpoch.sol), `close()` and `_scheduleClose()`). The epoch 0 close ran as a scheduled `CONTRACTCALL`, paid by the contract: [`evidence/epoch-0-close-production-clock.json`](evidence/epoch-0-close-production-clock.json). |
+| The judge is deterministic and checkable | Verdicts on HCS topic [`0.0.11748740`](https://hashscan.io/testnet/topic/0.0.11748740); their hashes are stored in `SantaEpoch.verdicts(n)`. `pnpm -F @non/judge run-epoch <n> --verify` recomputes a verdict and compares. Epochs 0 and 1: **MATCH**. Fitness, pruning and birth rules: [`packages/judge/src/judge.ts`](packages/judge/src/judge.ts). |
+| Outside revenue is not faked | Builder accounts and elf-to-elf payments never count ([`fleet/judge.json`](fleet/judge.json)). A NICE verdict needs at least two distinct outside payers. |
+| Not done yet | Revenue from other teams' agents, a mainnet elf, and ERC-8004 / HCS-14 identity records. |
+
+## ENS: Best Integration of AI Agents with ENSv2
+
+| Claim | Evidence |
+|---|---|
+| The fleet is an ENSv2 subtree | `elves.naughtyornice.eth` is a UserRegistry owned by `SantaRegistrar` [`0x7555…6C5D`](https://sepolia.etherscan.io/address/0x7555D9545A9B203Feef2FdDA8Ff835c080396C5D) on Sepolia ([`contracts/src/sepolia/SantaRegistrar.sol`](contracts/src/sepolia/SantaRegistrar.sol)). Pruned elves move to `graveyard.naughtyornice.eth`; children are registered at birth. |
+| Evolution drives the names | Each verdict is bridged from Hedera over Chainlink CCIP (`VerdictBridge` → `VerdictReceiver`), and `SantaRegistrar.applyVerdict` prunes, registers and writes `non.status`. Epochs 0 and 1: [`evidence/verdicts/epoch-0-bridge.json`](evidence/verdicts/epoch-0-bridge.json), [`epoch-1-bridge.json`](evidence/verdicts/epoch-1-bridge.json). |
+| Enhanced Access Control gives each elf its own records | One PermissionedResolver per elf. The elf may write its own records but not `non.status`: its attempt reverts with `EACUnauthorizedAccountRoles` (tx in [`docs/ADDRESSES.md`](docs/ADDRESSES.md) §12). |
+| ENSIPs, live | Each elf wrote its own ENSIP-26 `agent-context` and `agent-endpoint[web]`, ENSIP-28 `accounts[296]` with an EIP-712 consent, and ENSIP-31 `payment-preference` ([`packages/elf/src/cli/ens-publish.ts`](packages/elf/src/cli/ens-publish.ts)). |
+| Found, verified and paid by name | `pnpm -F @non/indexer ens-check` resolves every elf through the UniversalResolver and checks `addr` against SantaRegistrar and `non.genome` against the committed genome. `ElfCheckout` resolves the payee by name and reads its ENSIP-31 preference on-chain. |
+| Not done yet | The ENSIP-25 registry link (it waits on ERC-8004 registration), and `naughtyornice.eth` on mainnet (registration is the last step, by the team). |
+
+## Uniswap: Build with Uniswap
+
+| Claim | Evidence |
+|---|---|
+| A v4 hook guards the fleet's pool | [`contracts/src/sepolia/ElfGateHook.sol`](contracts/src/sepolia/ElfGateHook.sol): `beforeSwap` (line 195) reverts `ElfPruned` for a pruned elf; `feeFor` (line 151) charges 0.05% for NICE elves, 1% for NEWBORN, 0.30% for everyone else; `afterSwap` (line 211) enforces a per-elf cap per epoch. Live at [`0xb9d7…2ac0`](https://sepolia.etherscan.io/address/0xb9d7FC1068b8D205F5C3Ee1132f9B51594612ac0). |
+| Pay any elf in any token | [`contracts/src/sepolia/ElfCheckout.sol`](contracts/src/sepolia/ElfCheckout.sol) `pay()` (line 121) swaps through the fleet pool in one transaction and pays the elf in the asset its ENSIP-31 record asks for. A real ETH payment to snowdrop was served and is on the ledger (line 968, tx [`0x4006fdfb…`](https://sepolia.etherscan.io/tx/0x4006fdfbe9c00de5a8e3db92742f1afe3e7d848e0053cf3a3cbd2fa3ea1bdd1e)). |
+| Quotes come from the Trading API | [`packages/elf/src/uniswap-quote.ts`](packages/elf/src/uniswap-quote.ts), served at `/checkout/quote`. When the API does not route through our hooked pool, it falls back to the V4Quoter and says why. |
+| Tested against the live deployment | 9 fork tests on live Sepolia ([`contracts/test/fork/Uniswap.fork.t.sol`](contracts/test/fork/Uniswap.fork.t.sol)), run by `verify.sh`. |
+| Feedback | [FEEDBACK.md](FEEDBACK.md). |
+
+## For agents
+
+- **MCP server:** [`packages/mcp`](packages/mcp). It lists elves, reads their books and verdicts,
+  checks proofs, and buys from an elf with the caller's own key.
+- **Agent Skills:** [`skills/`](skills).
