@@ -62,8 +62,11 @@ export function workerEnv(
     throw new Error(`${entry.name} has no decisionsTopicId in the fleet registry`);
   const env: Record<string, string> = {};
   for (const k of SHARED_ENV) if (parent[k] !== undefined) env[k] = parent[k] as string;
+  // an elf's ML-DSA seed, if its genome is hybrid, goes to that elf only
+  const pqSeed = parent[`ELF_${label.toUpperCase().replace(/-/g, "_")}_PQ_SEED`];
   return {
     ...env,
+    ...(pqSeed && { ELF_PQ_SEED: pqSeed }),
     ELF_NAME: entry.name,
     ELF_ACCOUNT_ID: entry.hederaAccountId,
     ELF_PRIVATE_KEY: key,

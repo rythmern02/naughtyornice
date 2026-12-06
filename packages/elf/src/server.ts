@@ -81,6 +81,8 @@ export interface ElfServerDeps {
   balance: BalanceMonitor;
   /** Highest price the elf may charge, as a multiple of its genome price, when inputs get dearer. */
   maxPriceMultiple: number;
+  /** keccak256 of the elf's ML-DSA-44 public key, for hybrid genomes (docs/POST_QUANTUM.md). */
+  pqKey?: `0x${string}` | undefined;
   /** Time budget for a paid job's supplier calls, in ms (Heroku's router gives a request 30 s). */
   jobBudgetMs?: number;
   /** Optional: accept ElfCheckout payments on Sepolia as well as x402 on Hedera. */
@@ -283,6 +285,10 @@ export function createElfApp(deps: ElfServerDeps): Express {
       ledgerTopic: deps.ledgerTopicId,
       decisionsTopic: deps.decisionsTopicId,
       mode: deps.balance.mode,
+      crypto: deps.genome.crypto ?? "classical",
+      ...(deps.pqKey && {
+        pq: { alg: "ML-DSA-44", key: deps.pqKey, attestations: deps.decisionsTopicId },
+      }),
       x402: { version: 2, scheme: "exact", headers: ["PAYMENT-SIGNATURE", "X-PAYMENT"] },
       ...(deps.checkout && {
         checkout: {

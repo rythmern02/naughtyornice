@@ -30,6 +30,14 @@ export const ElfEnv = z.object({
   ELF_MAX_PRICE_MULTIPLE: z.coerce.number().min(1).max(5).default(2),
   /** Topic for this elf's decision trail (non.decisions.<label>). */
   ELF_DECISIONS_TOPIC_ID: HederaEntityId,
+  /**
+   * 32-byte seed of the elf's ML-DSA-44 key, for genomes with `crypto: "hybrid"`
+   * (docs/POST_QUANTUM.md). Generated apart from the ECDSA key: breaking ECDSA must not reveal it.
+   */
+  ELF_PQ_SEED: z
+    .string()
+    .regex(/^(0x)?[0-9a-fA-F]{64}$/, "32-byte hex seed")
+    .optional(),
   /** Path prefix when several elves share one host, e.g. /elves/tinsel. */
   ELF_BASE_PATH: z
     .string()

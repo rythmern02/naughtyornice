@@ -222,6 +222,9 @@ export async function checkDecisions(opts: {
   let lines = 0;
   let ok = 0;
   for await (const m of new CachedSource(sql, opts.source).topicMessages(opts.topicId)) {
+    // Post-quantum messages share the topic (docs/POST_QUANTUM.md). They are over one HCS chunk
+    // and are checked by the judge, not here.
+    if (m.chunked || isPqMessage(m.body)) continue;
     lines += 1;
     const flags: string[] = [];
     let d: DecisionMessage | null = null;
@@ -269,4 +272,13 @@ export async function checkDecisions(opts: {
     );
   }
   return { lines, ok };
+}
+
+function isPqMessage(body: string): boolean {
+  try {
+    const t = (JSON.parse(body) as { type?: unknown }).type;
+    return t === "PQ_KEY" || t === "PQ_ATTEST";
+  } catch {
+    return false;
+  }
 }

@@ -1,7 +1,7 @@
 import { join } from "node:path";
-import { SepoliaCheckoutSource } from "@non/indexer";
+import { MirrorLedgerSource, SepoliaCheckoutSource } from "@non/indexer";
 import { type PolicyConfig, SpendLedger } from "@non/policy";
-import { toAtomic, toMirrorTxId, USDC } from "@non/shared";
+import { type PqMessage, pqKeysFromSeed, toAtomic, toMirrorTxId, USDC } from "@non/shared";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import type { Address, Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -10,10 +10,11 @@ import { BalanceMonitor } from "./balance.js";
 import { Buyer } from "./buyer.js";
 import { ElfEnv, epochClock, loadGenome } from "./config.js";
 import { clientFor, parseEcdsaKey } from "./hedera.js";
-import { DecisionWriter, LedgerWriter } from "./ledger.js";
+import { DecisionWriter, HcsWriter, LedgerWriter } from "./ledger.js";
 import { Mirror, MirrorNotFound } from "./mirror.js";
 import { ModelRegistry } from "./models.js";
 import { createPolicySigner } from "./policy-signer.js";
+import { PqAttestor } from "./pq.js";
 import { createElfApp } from "./server.js";
 import { SERVICE_DEFS } from "./services/index.js";
 import { restoreSpend } from "./spend.js";
@@ -102,6 +103,32 @@ async function main() {
     journalPath: join(env.JOURNAL_DIR, `${label}-decisions.jsonl`),
     log,
   });
+  // Post-quantum books for hybrid genomes (docs/POST_QUANTUM.md).
+  let pq: PqAttestor | null = null;
+  if ((genome.crypto ?? "classical") === "hybrid") {
+    if (!env.ELF_PQ_SEED) throw new Error("genome crypto is hybrid: set ELF_PQ_SEED");
+    pq = new PqAttestor({
+      elf: env.ELF_NAME,
+      keys: pqKeysFromSeed(`0x${env.ELF_PQ_SEED.replace(/^0x/, "")}`),
+      sink: new HcsWriter<PqMessage>({
+        client,
+        topicId: env.ELF_DECISIONS_TOPIC_ID,
+        journalPath: join(env.JOURNAL_DIR, `${label}-pq.jsonl`),
+        label: "pq",
+        log,
+      }),
+      existing: async () => {
+        const bodies: string[] = [];
+        const src = new MirrorLedgerSource(env.HEDERA_MIRROR_URL);
+        for await (const m of src.wholeMessages(env.ELF_DECISIONS_TOPIC_ID)) bodies.push(m.body);
+        return bodies;
+      },
+      log,
+    });
+    const attestor = pq;
+    writer.onWritten = (line) => attestor.add(line);
+    await attestor.start();
+  }
   const buyer = new Buyer({
     elf: env.ELF_NAME,
     usdcTokenId: usdc.tokenId,
@@ -159,6 +186,7 @@ async function main() {
     models,
     balance,
     maxPriceMultiple: env.ELF_MAX_PRICE_MULTIPLE,
+    ...(pq && { pqKey: pq.keyHash }),
     ...(env.SEPOLIA_RPC_URL &&
       env.ELF_CHECKOUT_ADDRESS && {
         checkout: (() => {
@@ -194,7 +222,7 @@ async function main() {
   const shutdown = async () => {
     server.close();
     balance.stop();
-    await Promise.all([writer.flush(), decisions.flush()]).catch((err) =>
+    await Promise.all([writer.flush(), decisions.flush(), pq?.stop()]).catch((err) =>
       log("hcs.flush_failed", { error: String(err) }),
     );
     client.close();

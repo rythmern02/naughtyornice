@@ -25,7 +25,7 @@ type Log = (event: string, data: Record<string, unknown>) => void;
  * between consensus and the `submitted` mark can duplicate a line; reconcile flags such duplicates
  * (same elf, type and transaction) rather than counting them twice.
  */
-export class HcsWriter<M extends { sig: string }> {
+export class HcsWriter<M extends object> {
   private readonly queue: Array<{ key: string; msg: M }> = [];
   private draining = false;
 
@@ -138,9 +138,13 @@ export class LedgerWriter {
 
   private readonly account: LocalAccount;
 
+  /** Called with every signed line (the post-quantum attestor listens here). */
+  onWritten: ((line: LedgerMessage) => void) | null = null;
+
   async write(line: Unsigned<RevenueMessage> | Unsigned<CostMessage>): Promise<LedgerMessage> {
     const signed = (await signLedgerMessage(line, this.account)) as LedgerMessage;
     this.hcs.enqueue(signed);
+    this.onWritten?.(signed);
     return signed;
   }
 
