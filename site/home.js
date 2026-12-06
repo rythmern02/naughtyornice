@@ -35,10 +35,23 @@ const toNum = (m) => Number(m) / 1e6;
 
 // ---------- the 3D globe and props ----------
 let stage = null;
+let pendingInfo = null;
 async function startStage(elves) {
   try {
     const { createGlobe } = await import("/site/globe.js");
-    stage = await createGlobe($("#globe"), { elves });
+    stage = await createGlobe($("#globe"), {
+      elves,
+      onSelect: (label) => {
+        const row = document.getElementById(`elf-${label}`);
+        if (!row) return;
+        row.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (!row.classList.contains("open")) row.querySelector(".row-main")?.click();
+        row.classList.remove("flash");
+        void row.offsetWidth;
+        row.classList.add("flash");
+      },
+    });
+    if (pendingInfo) stage.setInfo(pendingInfo);
     $("#globe-loading").classList.add("done");
     $("#shake").addEventListener("click", () => stage.shake());
   } catch (err) {
@@ -75,7 +88,7 @@ function renderBoard(d, cards) {
       const v = verdictOf[e.label]?.verdict ?? "NEWBORN";
       const hash = Number.parseInt((card.genomeHash ?? "0x00").slice(2, 10), 16) || 0;
       const [svc] = SERVICE_SHORT[card.service] ?? [card.service ?? "…", ""];
-      const row = h("div", { class: "elf reveal", role: "row" });
+      const row = h("div", { class: "elf reveal", role: "row", id: `elf-${e.label}` });
       const btn = h(
         "button",
         { class: "row-main", type: "button", "aria-expanded": "false" },
@@ -111,6 +124,15 @@ function renderBoard(d, cards) {
     }),
   );
   observeReveals();
+  // the globe's hover card shows each elf's verdict and books
+  const verdictOfAll = Object.fromEntries((d.latest?.elves ?? []).map((e) => [e.elf.split(".")[0], e.verdict]));
+  pendingInfo = Object.fromEntries(
+    d.deploy.elves.map((e) => {
+      const b = d.ledger.byElf[e.label] ?? { revenue: 0n, cost: 0n, calls: 0 };
+      return [e.label, { verdict: verdictOfAll[e.label] ?? "NEWBORN", line: `${b.calls} sales · earned $${usdc(b.revenue)}` }];
+    }),
+  );
+  stage?.setInfo(pendingInfo);
 }
 
 // ---------- numbers ----------
@@ -428,12 +450,28 @@ for (const b of $$("[data-copy]"))
     toast(`Copied ${b.dataset.copy}`);
   });
 const replay = story();
+for (const card of $$(".partner"))
+  card.addEventListener("pointermove", (ev) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${ev.clientX - r.left}px`);
+    card.style.setProperty("--my", `${ev.clientY - r.top}px`);
+  });
 startProps();
 requestAnimationFrame(() => document.body.classList.add("ready"));
 (async () => {
   const deploy = await getJson("/site/deployments.json");
   epochs = deploy.epochs;
   tickClock();
+  // the Built on cards link to the contract that proves each claim
+  const hc = (n) => deploy.hedera.contracts.find((c) => c.name.startsWith(n));
+  const sc = (n) => deploy.sepolia.contracts.find((c) => c.name.startsWith(n));
+  const links = {
+    "#pf-hedera": hc("SantaEpoch") && hashscan(deploy, "contract", hc("SantaEpoch").id),
+    "#pf-ens": sc("SantaRegistrar") && `${deploy.sepolia.explorer}/address/${sc("SantaRegistrar").evm}`,
+    "#pf-uni": sc("ElfGateHook") && `${deploy.sepolia.explorer}/address/${sc("ElfGateHook").evm}`,
+    "#pf-ccip": sc("VerdictReceiver") && `${deploy.sepolia.explorer}/address/${sc("VerdictReceiver").evm}`,
+  };
+  for (const [sel, href] of Object.entries(links)) if (href) $(sel).href = href;
   // warm the 3D code and models while the elves' cards load
   import("/site/globe.js").then((m) => m.loadFigures()).catch(() => {});
   // cards give the 3D elves their genome colours; the latest verdict gives NAUGHTY elves coal

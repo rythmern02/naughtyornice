@@ -378,3 +378,56 @@ td.mono, td .mono { font-size: 12.5px; }
 @media (max-width: 900px) { .tiles { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .globe figcaption .hint { display: none; } }
+
+/* ---------- built on ---------- */
+.built { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 34px; text-decoration: none; color: var(--text-2); }
+.built-k { font: 400 11px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding-right: 14px; border-right: 1px solid var(--line-2); }
+.built-n { font: 500 15px var(--sans); letter-spacing: -0.01em; transition: color 0.2s; }
+.built:hover .built-n { color: var(--text); }
+.stack-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.partner {
+  --tint: 255 255 255; position: relative; display: flex; flex-direction: column; min-height: 440px; padding: 24px 24px 22px;
+  border: 1px solid var(--line); border-radius: 20px; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.005) 60%);
+  transition: border-color 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.partner::before { /* the partner's colour, only as a faint light that follows the pointer */
+  content: ""; position: absolute; inset: -1px; z-index: -1; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--tint) / 0.16), transparent 60%);
+}
+.partner::after { content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgb(var(--tint) / 0.7), transparent); opacity: 0.35; transition: opacity 0.4s; }
+.partner:hover { border-color: rgb(var(--tint) / 0.35); transform: translateY(-3px); }
+.partner:hover::before { opacity: 1; }
+.partner:hover::after { opacity: 1; }
+.p-head { display: flex; justify-content: space-between; font: 400 11px var(--mono); color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.p-mark { margin: 54px 0 26px; font: 400 clamp(34px, 3vw, 46px)/1 var(--sans); letter-spacing: -0.045em; }
+.p-mark i { font-family: var(--serif); font-weight: 400; color: var(--text-2); }
+.partner ul { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 12px; flex: 1; }
+.partner li { position: relative; padding-left: 16px; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.partner li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: rgb(var(--tint) / 0.9); }
+.partner li b { color: var(--text); font-weight: 500; }
+.partner code { font-size: 0.86em; }
+.p-proof { align-self: flex-start; font: 400 12px var(--mono); color: var(--text); text-decoration: none; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 999px; transition: border-color 0.2s, background 0.2s; }
+.p-proof:hover { border-color: rgb(var(--tint) / 0.6); background: rgb(var(--tint) / 0.08); }
+.stack-also { margin: 26px 0 0; font: 400 12.5px var(--mono); color: var(--muted); }
+.stack-also span { color: var(--text-2); margin-right: 10px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; }
+.stack-also i { font-style: normal; color: var(--faint); padding: 0 6px; }
+@media (max-width: 1120px) { .stack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .partner { min-height: 0; } .p-mark { margin-top: 36px; } }
+@media (max-width: 640px) { .stack-grid { grid-template-columns: 1fr; } }
+
+/* ---------- globe: edge fade and the elf hover card ---------- */
+#globe { -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%); }
+#globe.on-elf { cursor: pointer; }
+.globe::before { display: none; }
+.globe-tip {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; display: grid; gap: 3px; min-width: 150px;
+  padding: 10px 12px; border-radius: 12px; background: rgba(14, 14, 17, 0.88); backdrop-filter: blur(10px); border: 1px solid var(--line-2);
+  font: 400 12px var(--mono); color: var(--text-2); opacity: 0; transition: opacity 0.2s; white-space: nowrap;
+}
+.globe-tip.show { opacity: 1; }
+.globe-tip b { font: 500 15px var(--sans); color: var(--text); letter-spacing: -0.01em; }
+.globe-tip .v { font-size: 10.5px; letter-spacing: 0.08em; }
+.globe-tip .v.NICE { color: var(--pine); } .globe-tip .v.NAUGHTY { color: var(--red); } .globe-tip .v.NEWBORN { color: var(--gold); }
+.globe-tip small { color: var(--muted); font-size: 10.5px; margin-top: 2px; }
+.elf.flash { animation: rowflash 1.8s var(--ease); }
+@keyframes rowflash { from { background: rgba(255, 255, 255, 0.07); } }

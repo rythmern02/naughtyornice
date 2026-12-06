@@ -94,17 +94,118 @@ function plaque() {
   return t;
 }
 
-export async function createGlobe(canvas, { elves = [] } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+/** A small timber workshop with warm windows, a snowy roof and a smoking chimney. */
+function cottage() {
+  const g = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ color: 0x5a3422, roughness: 0.8 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0x2b1810, roughness: 0.7 });
+  const snow = new THREE.MeshStandardMaterial({ color: 0xf6f8fb, roughness: 0.95 });
+  const glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.62, 0.28).multiplyScalar(4) });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.5, 0.56), wood);
+  body.position.y = 0.25;
+  g.add(body);
+  // gable roof: a triangular prism, then a thick snow cap on each slope
+  const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.0, 3, 1), trim);
+  roof.rotation.z = Math.PI / 2;
+  roof.rotation.y = Math.PI / 2;
+  roof.scale.set(1, 1, 0.62);
+  roof.position.y = 0.62;
+  g.add(roof);
+  for (const s of [-1, 1]) {
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.07, 0.44), snow);
+    cap.position.set(0, 0.66, s * 0.17);
+    cap.rotation.x = s * 0.62;
+    g.add(cap);
+  }
+  for (const x of [-0.24, 0.24]) {
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.15), glow);
+    win.position.set(x, 0.29, 0.281);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.19, 0.01), trim);
+    frame.position.set(x, 0.29, 0.276);
+    g.add(frame, win);
+  }
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.28), trim);
+  door.position.set(0, 0.14, 0.281);
+  g.add(door);
+  const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.1), new THREE.MeshStandardMaterial({ color: 0x6b3b2c, roughness: 0.9 }));
+  chimney.position.set(0.26, 0.8, -0.08);
+  g.add(chimney);
+  const light = new THREE.PointLight(0xffa24a, 1.6, 1.6, 2);
+  light.position.set(0, 0.3, 0.45);
+  g.add(light);
+  g.traverse((o) => {
+    if (o.isMesh) o.castShadow = o.receiveShadow = true;
+  });
+  g.userData.chimneyTop = new THREE.Vector3(0.26, 0.95, -0.08);
+  return g;
+}
+
+/** Soft additive halos: the glow around each little light, without a post-processing pass. */
+function halos(points, colors, size, twinkle = true) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(points.flatMap((v) => [v.x, v.y, v.z]), 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colors.flatMap((c) => [c.r, c.g, c.b]), 3));
+  g.setAttribute("phase", new THREE.Float32BufferAttribute(points.map(() => Math.random() * 6.28), 1));
+  const m = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPx: { value: Math.min(2, window.devicePixelRatio) }, uSize: { value: size }, uTw: { value: twinkle ? 1 : 0 }, uBoost: { value: 1 } },
+    vertexShader: `attribute vec3 color; attribute float phase; uniform float uTime, uPx, uSize, uTw; varying vec3 vC; varying float vK;
+      void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * mv;
+        vK = mix(1., .35 + .65 * max(0., sin(uTime * 2.1 + phase)), uTw); vC = color;
+        gl_PointSize = uSize * uPx * (60. / -mv.z); }`,
+    fragmentShader: `uniform float uBoost; varying vec3 vC; varying float vK;
+      void main(){ float d = length(gl_PointCoord - .5) * 2.; float core = smoothstep(.22, 0., d); float glow = pow(max(0., 1. - d), 2.6) * .55;
+        gl_FragColor = vec4(vC * (core + glow) * vK * uBoost, 1.); }`,
+  });
+  const pts = new THREE.Points(g, m);
+  pts.renderOrder = 4;
+  return pts;
+}
+
+/** Warm fairy lights wound round a pine, as instanced bulbs (each twinkles on its own phase). */
+function fairyLights(height, baseW, count = 26) {
+  const cols = [new THREE.Color(1, 0.72, 0.36), new THREE.Color(1, 0.42, 0.3), new THREE.Color(1, 0.9, 0.7)];
+  const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false }), count);
+  const m = new THREE.Matrix4();
+  const phase = [];
+  for (let i = 0; i < count; i++) {
+    const t = i / count;
+    const y = 0.18 + t * height * 0.82;
+    const w = baseW * (1 - t * 0.92) + 0.015;
+    const a = t * Math.PI * 2 * 3.2;
+    m.makeTranslation(Math.cos(a) * w, y, Math.sin(a) * w);
+    mesh.setMatrixAt(i, m);
+    mesh.setColorAt(i, cols[i % 3].clone().multiplyScalar(5));
+    phase.push(Math.random() * 6.28);
+  }
+  mesh.userData = { phase, base: cols.map((c) => c.clone().multiplyScalar(5)) };
+  const pts = [];
+  const pc = [];
+  const v = new THREE.Vector3();
+  for (let i = 0; i < count; i++) {
+    mesh.getMatrixAt(i, m);
+    pts.push(v.setFromMatrixPosition(m).clone());
+    pc.push(cols[i % 3]);
+  }
+  mesh.userData.halo = halos(pts, pc, 1.5);
+  return mesh;
+}
+
+export async function createGlobe(canvas, { elves = [], onSelect } = {}) {
+  const BG = 0x08080a;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.setClearColor(0x000000, 0);
+  renderer.setClearColor(BG, 1);
 
   const scene = new THREE.Scene();
+  scene.background = new THREE.Color(BG);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
   scene.environmentIntensity = 0.7;
@@ -179,7 +280,9 @@ export async function createGlobe(canvas, { elves = [] } = {}) {
 
   const pineMat = new THREE.MeshStandardMaterial({ color: 0x1f3b2f, roughness: 0.8 });
   const capMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.9 });
-  for (const [x, z, hgt] of [[-0.95, -1.05, 1.15], [0.2, -1.4, 0.95], [1.05, -0.95, 1.25], [-1.45, -0.35, 0.8], [1.5, -0.2, 0.75]]) {
+  const twinklers = [];
+  const haloList = [];
+  for (const [x, z, hgt] of [[-1.0, -1.0, 1.15], [1.05, -0.95, 1.25], [-1.45, -0.3, 0.8], [1.5, -0.2, 0.75]]) {
     const tree = new THREE.Group();
     for (let t = 0; t < 3; t++) {
       const w = (1 - t / 3.6) * hgt * 0.34;
@@ -192,10 +295,56 @@ export async function createGlobe(canvas, { elves = [] } = {}) {
     }
     const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.05), new THREE.MeshBasicMaterial({ color: 0xffd79a }));
     star.position.y = 0.12 + hgt * 0.95;
+    star.material.color.multiplyScalar(5);
+    star.material.toneMapped = false;
     tree.add(star);
+    const bulbs = fairyLights(hgt, hgt * 0.36);
+    tree.add(bulbs, bulbs.userData.halo);
+    twinklers.push(bulbs);
+    haloList.push(bulbs.userData.halo);
+    const starHalo = halos([star.position.clone()], [new THREE.Color(1, 0.84, 0.55)], 4.2, false);
+    tree.add(starHalo);
+    haloList.push(starHalo);
     tree.position.set(x, groundY(x, z) - 0.05, z);
     world.add(tree);
   }
+
+  const house = cottage();
+  {
+    const wh = halos([new THREE.Vector3(-0.24, 0.29, 0.3), new THREE.Vector3(0.24, 0.29, 0.3)], [new THREE.Color(1, 0.6, 0.25), new THREE.Color(1, 0.6, 0.25)], 5.5, false);
+    house.add(wh);
+    haloList.push(wh);
+  }
+  house.position.set(0.05, groundY(0.05, -1.12) - 0.03, -1.12);
+  world.add(house);
+  // chimney smoke: a few soft puffs that rise, drift and fade
+  const smokeTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const g = c.getContext("2d");
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(255,255,255,.55)");
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+  })();
+  const puffs = Array.from({ length: 7 }, (_, i) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0 }));
+    sp.userData.t = i / 7;
+    house.add(sp);
+    return sp;
+  });
+
+  // a glossy studio floor that catches the key light and the globe's shadow
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(9, 96),
+    new THREE.MeshPhysicalMaterial({ color: 0x060607, roughness: 0.42, metalness: 0.0, clearcoat: 0.35, clearcoatRoughness: 0.3 }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.005;
+  floor.receiveShadow = true;
+  scene.add(floor);
 
   const figs = await loadFigures();
   const santa = fit(dress(figs.santa.clone(true)), 1.8);
@@ -226,13 +375,14 @@ export async function createGlobe(canvas, { elves = [] } = {}) {
       coal.position.set(x + 0.2, groundY(x, z) + 0.05, z + 0.1);
       world.add(coal);
     }
-    elfObjs.push({ ...e, holder, baseY: holder.position.y, phase: i * 1.3, hop: 0 });
+    holder.traverse((o) => (o.userData.elf = e.label));
+    elfObjs.push({ ...e, holder, baseY: holder.position.y, phase: i * 1.3, hop: 0, lift: 0 });
   });
 
   // ---- the glass, and a thin fresnel shell that gives it a crisp edge
   const glass = new THREE.Mesh(
     new THREE.SphereGeometry(R, 96, 64),
-    new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 0.15, ior: 1.42, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.4, transparent: true, depthWrite: false }),
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 0.15, ior: 1.42, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.9, transparent: true, depthWrite: false }),
   );
   glass.position.copy(C);
   glass.renderOrder = 2;
@@ -344,7 +494,7 @@ export async function createGlobe(canvas, { elves = [] } = {}) {
   })();
   const contact = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
   contact.rotation.x = -Math.PI / 2;
-  contact.position.y = -0.01;
+  contact.position.y = 0.002;
   scene.add(contact);
 
   // ---- interaction: drag to turn (with inertia); a fast flick shakes the globe
@@ -405,6 +555,50 @@ export async function createGlobe(canvas, { elves = [] } = {}) {
   new ResizeObserver(resize).observe(canvas);
   resize();
 
+  // hover an elf for its name and books; click it to open its row in the list
+  const tip = document.createElement("div");
+  tip.className = "globe-tip";
+  canvas.parentElement.append(tip);
+  const info = new Map();
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let hovered = null;
+  let downAt = null;
+  const pick = (ev) => {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(elfObjs.map((e) => e.holder), true)[0];
+    return hit?.object.userData.elf ?? null;
+  };
+  let lastPick = 0;
+  canvas.addEventListener("pointermove", (ev) => {
+    if (dragging || ev.timeStamp - lastPick < 50) return;
+    lastPick = ev.timeStamp;
+    const label = pick(ev);
+    hovered = label;
+    canvas.classList.toggle("on-elf", !!label);
+    if (!label) {
+      tip.classList.remove("show");
+      return;
+    }
+    const d = info.get(label);
+    tip.innerHTML = `<b>${label}</b>${d ? `<span class="v ${d.verdict}">${d.verdict}</span><span>${d.line}</span>` : ""}<small>Click for its books</small>`;
+    const r = canvas.getBoundingClientRect();
+    tip.style.transform = `translate(${ev.clientX - r.left + 14}px, ${ev.clientY - r.top - 12}px)`;
+    tip.classList.add("show");
+  });
+  canvas.addEventListener("pointerleave", () => tip.classList.remove("show"));
+  canvas.addEventListener("pointerdown", (ev) => (downAt = { x: ev.clientX, y: ev.clientY }));
+  canvas.addEventListener("click", (ev) => {
+    if (downAt && Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y) > 6) return; // a drag, not a click
+    const label = pick(ev);
+    if (!label) return;
+    const el = elfObjs.find((e) => e.label === label);
+    if (el) el.hop = 1;
+    onSelect?.(label);
+  });
+
   let visible = true;
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
@@ -443,6 +637,30 @@ export async function createGlobe(canvas, { elves = [] } = {}) {
     lantern.intensity = 4 + shake * 6 + Math.sin(t * 3) * 0.3;
     rimShell.material.uniforms.uShake.value = shake;
     stepSnow(dt, t);
+    // fairy lights twinkle, chimney smoke rises
+    const col = new THREE.Color();
+    for (const b of twinklers) {
+      const { phase, base } = b.userData;
+      for (let i = 0; i < phase.length; i++) {
+        const k = 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.1 + phase[i]));
+        b.setColorAt(i, col.copy(base[i % 3]).multiplyScalar(k + shake * 0.6));
+      }
+      b.instanceColor.needsUpdate = true;
+    }
+    for (const sp of puffs) {
+      sp.userData.t = (sp.userData.t + dt * 0.12) % 1;
+      const k = sp.userData.t;
+      const top = house.userData.chimneyTop;
+      sp.position.set(top.x + Math.sin(k * 5 + t * 0.3) * 0.06 + k * 0.12, top.y + k * 0.9, top.z - k * 0.05);
+      sp.scale.setScalar(0.12 + k * 0.32);
+      sp.material.opacity = Math.sin(k * Math.PI) * 0.55;
+    }
+    for (const el of elfObjs) {
+      el.lift += ((el.label === hovered ? 1 : 0) - el.lift) * Math.min(1, dt * 10);
+      el.holder.scale.setScalar(1 + el.lift * 0.08);
+    }
+    for (const h of haloList) h.material.uniforms.uTime.value = t;
+    for (const h of haloList) h.material.uniforms.uBoost.value = 1 + shake * 0.8;
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
@@ -454,5 +672,9 @@ export async function createGlobe(canvas, { elves = [] } = {}) {
     swirl(kind === "REVENUE" ? 0.9 : 0.45);
   }
 
-  return { payment, shake: () => swirl(1) };
+  /** Books per elf, for the hover card: { label: { verdict, line } }. */
+  function setInfo(map) {
+    for (const [k, v] of Object.entries(map)) info.set(k, v);
+  }
+  return { payment, setInfo, shake: () => swirl(1) };
 }

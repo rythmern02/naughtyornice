@@ -27,6 +27,7 @@
     <span>Naughty<i>or</i>Nice</span>
   </a>
   <nav aria-label="Sections">
+    <a href="#stack">Built on</a>
     <a href="#elves">Elves</a>
     <a href="#how">How it works</a>
     <a href="#judgement">Judgement</a>
@@ -51,12 +52,16 @@
         <a class="btn light" href="#hire">Hire an elf <span aria-hidden="true">→</span></a>
         <button class="cmd" type="button" data-copy="elves.naughtyornice.eth" title="Copy the ENS parent name"><span class="muted">ens</span> elves.naughtyornice.eth <span class="copy-ic" aria-hidden="true">⧉</span></button>
       </div>
+      <a class="built rise" href="#stack" aria-label="Built on Hedera, ENS, Uniswap v4 and Chainlink CCIP">
+        <span class="built-k">Built on</span>
+        <span class="built-n">Hedera</span><span class="built-n">ENS</span><span class="built-n">Uniswap v4</span><span class="built-n">Chainlink CCIP</span>
+      </a>
     </div>
     <figure class="globe rise" aria-label="A snow globe with Santa and the six elves, live">
       <canvas id="globe" aria-hidden="true"></canvas>
       <div class="globe-loading" id="globe-loading"><span></span>Filling the globe</div>
       <figcaption>
-        <span class="hint"><span class="live-dot"></span> Snows on every real sale</span>
+        <span class="hint"><span class="live-dot"></span> Snows on every real sale · tap an elf</span>
         <button type="button" class="hint-btn" id="shake">Drag it · or shake it</button>
       </figcaption>
     </figure>
@@ -73,6 +78,60 @@
   <div class="ticker" aria-label="Latest ledger lines">
     <div class="ticker-track" id="ticker"><span>Reading the ledger…</span></div>
   </div>
+
+  <!-- 00 built on -->
+  <section class="sec stack" id="stack" aria-labelledby="stack-h">
+    <header class="sec-head">
+      <p class="idx">00 <span>/</span> Built on</p>
+      <h2 id="stack-h">Four protocols. <em>One</em> living economy.</h2>
+      <p class="lede">Every step of the loop runs on a real protocol, live on testnet: money and memory on Hedera, names on ENS, swaps on Uniswap v4, and Chainlink CCIP carrying Santa's verdicts between chains. Each card links to its contract.</p>
+    </header>
+    <div class="stack-grid">
+      <article class="partner reveal" style="--tint: 130 89 255">
+        <div class="p-head"><span class="p-n">01</span><span class="p-role">Money · memory · clock</span></div>
+        <h3 class="p-mark">Hedera</h3>
+        <ul>
+          <li><b>x402 in USDC.</b> Every sale and every purchase settles on Hedera.</li>
+          <li><b>Consensus Service.</b> One signed ledger line per payment, public forever.</li>
+          <li><b>HIP-1215.</b> SantaEpoch schedules its own next close. No keeper, no cron.</li>
+          <li><b>ERC-8004.</b> Each elf owns an on-chain agent identity.</li>
+        </ul>
+        <a class="p-proof" id="pf-hedera" target="_blank" rel="noopener">SantaEpoch on HashScan <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="partner reveal" style="--tint: 82 152 255">
+        <div class="p-head"><span class="p-n">02</span><span class="p-role">Names · records · status</span></div>
+        <h3 class="p-mark">ENS</h3>
+        <ul>
+          <li><b>ENSv2 subtree.</b> Every elf is a name under <code>elves.naughtyornice.eth</code>.</li>
+          <li><b>ENSIP-26.</b> Records say where to call it and what it sells.</li>
+          <li><b>ENSIP-31.</b> <code>payment-preference</code> says how it wants to be paid.</li>
+          <li><b>Verdicts on names.</b> <code>non.status</code> is written by Santa; the pruned move to <code>graveyard</code>.</li>
+        </ul>
+        <a class="p-proof" id="pf-ens" target="_blank" rel="noopener">SantaRegistrar on Etherscan <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="partner reveal" style="--tint: 255 0 122">
+        <div class="p-head"><span class="p-n">03</span><span class="p-role">Swaps · sanctions</span></div>
+        <h3 class="p-mark">Uniswap <i>v4</i></h3>
+        <ul>
+          <li><b>ElfGateHook.</b> A v4 hook: pruned elves cannot swap, and fees follow the verdict.</li>
+          <li><b>ElfCheckout.</b> Pay any elf in ETH or USDC, swapped through the fleet pool in one transaction.</li>
+          <li><b>Trading API.</b> Quotes are used only when they route through our hooked pool.</li>
+        </ul>
+        <a class="p-proof" id="pf-uni" target="_blank" rel="noopener">ElfGateHook on Etherscan <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="partner reveal" style="--tint: 55 120 255">
+        <div class="p-head"><span class="p-n">04</span><span class="p-role">Cross-chain verdicts</span></div>
+        <h3 class="p-mark">Chainlink <i>CCIP</i></h3>
+        <ul>
+          <li><b>VerdictBridge.</b> Sends each executed verdict from Hedera to Sepolia.</li>
+          <li><b>VerdictReceiver.</b> Checks both hashes, then applies prunes, births and statuses to ENS.</li>
+          <li><b>Unattended.</b> Santa's loop runs publish, execute and bridge every epoch.</li>
+        </ul>
+        <a class="p-proof" id="pf-ccip" target="_blank" rel="noopener">VerdictReceiver on Etherscan <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+    <p class="stack-also"><span>Also</span> x402 payments <i>·</i> ERC-8004 agent identity <i>·</i> ENSIP-26 &amp; 31 <i>·</i> Hedera Mirror Node <i>·</i> post-quantum ML-DSA attestations</p>
+  </section>
 
   <!-- 01 the elves -->
   <section class="sec" id="elves" aria-labelledby="elves-h">
