@@ -53,6 +53,18 @@ Five minutes per track. Every claim links to something you can open without trus
 | Tested against the live deployment | 9 fork tests on live Sepolia ([`contracts/test/fork/Uniswap.fork.t.sol`](contracts/test/fork/Uniswap.fork.t.sol)), run by `verify.sh`. |
 | Feedback | [FEEDBACK.md](FEEDBACK.md). |
 
+## Post-quantum books
+
+Elliptic-curve keys fall to Shor's algorithm, and Hedera accounts can only hold elliptic-curve
+keys. So we protect what selection runs on: the books. Design: [docs/POST_QUANTUM.md](docs/POST_QUANTUM.md).
+
+| Claim | Evidence |
+|---|---|
+| An objective, on-chain signal that ECDSA is broken | `QuantumCanary` [`0.0.11757971`](https://hashscan.io/testnet/contract/0.0.11757971): its key is a nothing-up-my-sleeve secp256k1 point (x = sha256 of a public seed, checked on-curve in the constructor), so only someone who can solve a discrete log can trip it ([`contracts/src/hedera/QuantumCanary.sol`](contracts/src/hedera/QuantumCanary.sol), 6 tests). |
+| Post-quantum signing is a gene, with a real price | Genome gene `crypto: classical \| hybrid`. Hybrid elves register an ML-DSA-44 key (FIPS 204) and sign their ledger lines in batches on their own HCS topic. Each attestation is about 4 HCS chunks of HBAR ([`packages/shared/src/pq.ts`](packages/shared/src/pq.ts), [`packages/elf/src/pq.ts`](packages/elf/src/pq.ts)). |
+| Selection switches when the canary trips | After a trip, revenue counts only if ML-DSA-attested; elves with no pre-trip key are pruned as `QUANTUM_UNSAFE`; births stop ([`packages/judge/src/quantum.ts`](packages/judge/src/quantum.ts), tests in `packages/judge/test`). Before a trip, verdicts are byte-identical: epochs 0 and 1 still verify. |
+| See it on the real fleet | `pnpm -F @non/judge run-epoch 1 --canary-drill 1796510000`, a dry run that is never published. All six genesis elves are classical, so all six are unsafe and two are pruned (the floor is 4): [`evidence/verdicts/epoch-1-canary-drill.json`](evidence/verdicts/epoch-1-canary-drill.json). |
+
 ## For agents
 
 - **MCP server:** [`packages/mcp`](packages/mcp). It lists elves, reads their books and verdicts,

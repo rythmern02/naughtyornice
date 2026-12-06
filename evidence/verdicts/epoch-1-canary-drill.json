@@ -1,0 +1,113 @@
+{
+  "DRILL": "Not a published verdict. run-epoch 1 --canary-drill 1796510000: what the judge would do had QuantumCanary tripped mid-epoch 1. Never published to HCS or SantaEpoch.",
+  "hash": "0x29de8e3d874db0c78b8dcd9d1d0a0ec235d3c9a2ef937f14e4f76ce87a226b0d",
+  "scoresHash": "0x29de8e3d874db0c78b8dcd9d1d0a0ec235d3c9a2ef937f14e4f76ce87a226b0d",
+  "verdict": {
+    "v": 1,
+    "type": "EPOCH_VERDICT",
+    "epoch": 1,
+    "judgeVersion": "90c1daa320465acd71d590bab54865b0a016594c",
+    "window": {
+      "from": "1796501322.000000000",
+      "to": "1796522922.000000000"
+    },
+    "ledgerTopic": "0.0.11746835",
+    "quantum": {
+      "canary": "0x9Bab641eBAE0D7c18910b289Ad28Af4a2Ba87E17",
+      "trippedAt": 1796510000
+    },
+    "elves": [
+      {
+        "elf": "holly.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "3.410000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NAUGHTY",
+        "flags": [
+          "QUANTUM_UNSAFE"
+        ]
+      },
+      {
+        "elf": "jingle.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "1.073000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NAUGHTY",
+        "flags": [
+          "QUANTUM_UNSAFE"
+        ]
+      },
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "1.189000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NAUGHTY",
+        "flags": [
+          "QUANTUM_UNSAFE"
+        ]
+      },
+      {
+        "elf": "pepper.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "2.395000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NAUGHTY",
+        "flags": [
+          "QUANTUM_UNSAFE"
+        ]
+      },
+      {
+        "elf": "snowdrop.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "3.039000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NAUGHTY",
+        "flags": [
+          "QUANTUM_UNSAFE"
+        ]
+      },
+      {
+        "elf": "tinsel.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "4.888000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NAUGHTY",
+        "flags": [
+          "QUANTUM_UNSAFE"
+        ]
+      }
+    ],
+    "prunes": [
+      {
+        "elf": "tinsel.elves.naughtyornice.eth",
+        "reason": "QUANTUM_UNSAFE"
+      },
+      {
+        "elf": "snowdrop.elves.naughtyornice.eth",
+        "reason": "QUANTUM_UNSAFE"
+      }
+    ],
+    "births": []
+  },
+  "children": [],
+  "linesJudged": 0
+}
