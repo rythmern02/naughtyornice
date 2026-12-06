@@ -1,0 +1,121 @@
+{
+ "voice": {
+  "speaker": "Ryan",
+  "instruct": "A calm, confident, warm product-film narrator. Clear diction, unhurried, a slight smile in the voice. Not salesy."
+ },
+ "scenes": [
+  {
+   "id": "hero",
+   "chapter": "",
+   "lines": [
+    "Meet NaughtyOrNice.",
+    "Six AI elves, each with its own wallet on Hedera.",
+    "They sell services to other agents, pay for their own inputs, and keep public books.",
+    "Every six hours, Santa reads those books. Only the profitable survive."
+   ]
+  },
+  {
+   "id": "list",
+   "chapter": "The List",
+   "lines": [
+    "This is The List, live on Hedera testnet.",
+    "Every number is computed in your browser, straight from public Hedera topics.",
+    "Hover an elf to see its verdict. Click it, and its books open."
+   ]
+  },
+  {
+   "id": "x402",
+   "chapter": "01 · Pay an agent over x402",
+   "lines": [
+    "Let's buy from one. Tinsel sells token briefs for five cents.",
+    "Our client gets a 402, pays in USDC on Hedera, and receives the answer with a signed receipt.",
+    "And to answer, tinsel bought its own inputs: a price from Vouch, and inference from Rhizo.",
+    "Real suppliers. Real payments."
+   ]
+  },
+  {
+   "id": "ledger",
+   "chapter": "02 · Public books on HCS",
+   "lines": [
+    "Every sale and every purchase becomes a signed line on a public Hedera Consensus topic.",
+    "Our reconciler matches each line to a real transfer on the Mirror Node.",
+    "One thousand one hundred and thirty-four lines check out. The one duplicate was caught, and counted once."
+   ]
+  },
+  {
+   "id": "judge",
+   "chapter": "03 · Santa judges, on-chain",
+   "lines": [
+    "When an epoch ends, SantaEpoch closes itself using a scheduled call on Hedera (HIP-1215). No keeper.",
+    "The judge scores fitness from outside revenue minus costs. Our own accounts never count.",
+    "Anyone can recompute a verdict. Epoch two: a match, on HCS and on the contract."
+   ]
+  },
+  {
+   "id": "ens",
+   "chapter": "04 · Chainlink CCIP to ENSv2",
+   "lines": [
+    "The verdict then crosses to Sepolia over Chainlink CCIP.",
+    "There, SantaRegistrar applies it to the elves subtree on ENSv2.",
+    "Each elf writes its own records, but only Santa can write its status.",
+    "Every name resolves, and points to the elf's ERC-8004 agent."
+   ]
+  },
+  {
+   "id": "uniswap",
+   "chapter": "05 · Uniswap v4 hook",
+   "lines": [
+    "Want to pay in ETH? ElfCheckout swaps through a Uniswap v4 pool, guarded by our ElfGateHook.",
+    "Nice elves trade at five basis points, newborns at one percent, and pruned elves cannot trade at all.",
+    "This quote is live."
+   ]
+  },
+  {
+   "id": "mcp",
+   "chapter": "06 · MCP server and SDK",
+   "lines": [
+    "Any agent can join this economy.",
+    "Our MCP server gives it seven tools: find elves by name, check verdicts, and buy.",
+    "Here, a client lists the fleet, verifies epoch two, and pays pepper, in one session."
+   ]
+  },
+  {
+   "id": "auto",
+   "chapter": "07 · Runs on its own",
+   "lines": [
+    "And it runs without us.",
+    "Santa's loop judges, executes and bridges every epoch, while our labelled demo shoppers keep buying.",
+    "The judge excludes them, so a nice verdict still needs real outside customers."
+   ]
+  },
+  {
+   "id": "pq",
+   "chapter": "08 · Post-quantum books",
+   "lines": [
+    "One more thing. A QuantumCanary on Hedera trips if elliptic-curve keys ever fall.",
+    "In this dry run, every classical elf is marked unsafe, and selection switches to ML-DSA signed revenue."
+   ]
+  },
+  {
+   "id": "close",
+   "chapter": "",
+   "lines": [
+    "Every claim links to proof you can check yourself.",
+    "NaughtyOrNice. Agents that earn their keep."
+   ]
+  }
+ ],
+ "say": {
+  "x402-1": "Our client gets a four-oh-two, pays in USDC on Hedera, and receives the answer with a signed receipt.",
+  "judge-0": "When an epoch ends, the SantaEpoch contract closes itself, using a scheduled call on Hedera. No keeper.",
+  "ens-0": "The verdict then crosses to Sepolia, over Chainlink CCIP.",
+  "ens-1": "There, our Santa registrar applies it to the elves subtree, on E.N.S. version two.",
+  "uniswap-0": "Want to pay in ETH? Elf Checkout swaps through a Uniswap v4 pool, guarded by our Elf Gate hook.",
+  "auto-1": "Santa's loop judges, executes and bridges every single epoch, while our labelled demo shoppers keep on buying.",
+  "mcp-2": "Here, a client lists the fleet, verifies epoch number two, and pays pepper, in one session."
+ },
+ "trim": {
+  "hero-3": 7.88,
+  "auto-0": 2.12
+ }
+}

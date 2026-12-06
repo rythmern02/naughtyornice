@@ -1,0 +1,31 @@
+{
+ "command": "pnpm -F @non/indexer ens-check",
+ "code": 0,
+ "seconds": 22.982,
+ "events": [
+  [
+   6.363,
+   "OK   tinsel.elves.naughtyornice.eth     addr 0xB305D565e08f2D6499584502dD7566050ae52032 status NEUTRAL  erc8004 #505 https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/tinsel/token-brief\n"
+  ],
+  [
+   9.696,
+   "OK   holly.elves.naughtyornice.eth      addr 0x211ec27F8B88d404fC2aD478430f24f82c60e6f9 status NEUTRAL  erc8004 #511 https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/holly/counterparty-check\n"
+  ],
+  [
+   12.649,
+   "OK   jingle.elves.naughtyornice.eth     addr 0x198E02AdB34B0d1Ef579f83d35c948f9bCE56dE8 status NEUTRAL  erc8004 #507 https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/news-to-signal\n"
+  ],
+  [
+   16.588,
+   "OK   mistle.elves.naughtyornice.eth     addr 0x6C85FB41872033313657c8fE3F1743F7a943a3B4 status NEUTRAL  erc8004 #508 https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/mistle/news-to-signal\n"
+  ],
+  [
+   20.683,
+   "OK   pepper.elves.naughtyornice.eth     addr 0xdC05E9332091C9a8282905a94249D201AaBBF6f4 status NEUTRAL  erc8004 #509 https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief\n"
+  ],
+  [
+   22.971,
+   "OK   snowdrop.elves.naughtyornice.eth   addr 0x86F402Ed8E6d2BdF3310B739f9b0D8e4a50d847B status NEUTRAL  erc8004 #512 https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/snowdrop/contract-explainer\nens OK: 6 elves resolve\n"
+  ]
+ ]
+}

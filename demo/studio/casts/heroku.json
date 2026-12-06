@@ -1,0 +1,71 @@
+{
+ "command": "heroku logs --tail -a naughtyornice-tinsel",
+ "code": 0,
+ "seconds": 12.8,
+ "events": [
+  [
+   0.8,
+   "10:09:51 app[santa.1] [santa 2026-12-06T10:09:51.911Z] on duty from epoch 3, every 60s\n"
+  ],
+  [
+   1.6,
+   "10:19:47 app[santa.1] [santa 2026-12-06T10:19:47.461Z] on duty from epoch 3, every 60s\n"
+  ],
+  [
+   2.4,
+   "10:27:36 app[shoppers.1] buy vixen (risk desk) \u2192 holly 0.03 USDC \"receiptMatches\":true tx 0.0.7162784@1796552840.404180483\n"
+  ],
+  [
+   3.2,
+   "10:27:51 app[shoppers.1] buy dasher (treasury agent) \u2192 snowdrop 0.02 USDC \"receiptMatches\":true tx 0.0.7162784@1796552849.797151405\n"
+  ],
+  [
+   4.0,
+   "10:31:29 app[shoppers.1] buy comet (trading bot) \u2192 jingle 0.01 USDC \"receiptMatches\":true tx 0.0.7162784@1796553061.193037209\n"
+  ],
+  [
+   4.8,
+   "10:31:40 app[shoppers.1] buy vixen (risk desk) \u2192 snowdrop 0.02 USDC \"receiptMatches\":true tx 0.0.7162784@1796553082.191730315\n"
+  ],
+  [
+   5.6,
+   "10:31:51 app[shoppers.1] buy dasher (treasury agent) \u2192 pepper 0.02 USDC \"receiptMatches\":true tx 0.0.7162784@1796553092.364294517\n"
+  ],
+  [
+   6.4,
+   "10:35:09 app[shoppers.1] buy comet (trading bot) \u2192 pepper 0.02 USDC \"receiptMatches\":true tx 0.0.7162784@1796553293.430118516\n"
+  ],
+  [
+   7.2,
+   "10:35:21 app[shoppers.1] buy vixen (risk desk) \u2192 holly 0.03 USDC \"receiptMatches\":true tx 0.0.7162784@1796553304.791990905\n"
+  ],
+  [
+   8.0,
+   "10:35:26 app[shoppers.1] buy dasher (treasury agent) \u2192 snowdrop 0.02 USDC \"receiptMatches\":true tx 0.0.7162784@1796553316.611050802\n"
+  ],
+  [
+   8.8,
+   "10:38:35 app[shoppers.1] buy comet (trading bot) \u2192 snowdrop 0.02 USDC \"receiptMatches\":true tx 0.0.7162784@1796553504.678876090\n"
+  ],
+  [
+   9.6,
+   "10:38:45 app[shoppers.1] buy vixen (risk desk) \u2192 snowdrop 0.02 USDC \"receiptMatches\":true tx 0.0.7162784@1796553508.343564704\n"
+  ],
+  [
+   10.4,
+   "10:38:51 app[shoppers.1] buy dasher (treasury agent) \u2192 pepper 0.02 USDC \"receiptMatches\":true tx 0.0.7162784@1796553519.352296583\n"
+  ],
+  [
+   11.2,
+   "10:42:23 app[shoppers.1] buy comet (trading bot) \u2192 jingle 0.01 USDC \"receiptMatches\":true tx 0.0.7162784@1796553718.788997802\n"
+  ],
+  [
+   12.0,
+   "10:42:40 app[shoppers.1] buy vixen (risk desk) \u2192 holly 0.03 USDC \"receiptMatches\":true tx 0.0.7162784@1796553736.411200323\n"
+  ],
+  [
+   12.8,
+   "10:42:51 app[shoppers.1] buy dasher (treasury agent) \u2192 snowdrop 0.02 USDC \"receiptMatches\":true tx 0.0.7162784@1796553754.647044543\n"
+  ]
+ ]
+}

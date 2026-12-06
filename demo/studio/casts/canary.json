@@ -1,0 +1,19 @@
+{
+ "command": "pnpm -F @non/judge run-epoch 1 --canary-drill 1796510000",
+ "code": 0,
+ "seconds": 540.564,
+ "events": [
+  [
+   507.85,
+   "quantum canary tripped at 1796510000 (DRILL): ML-DSA keys for 0 elves; unsafe: holly.elves.naughtyornice.eth, jingle.elves.naughtyornice.eth, mistle.elves.naughtyornice.eth, pepper.elves.naughtyornice.eth, snowdrop.elves.naughtyornice.eth, tinsel.elves.naughtyornice.eth\n"
+  ],
+  [
+   540.556,
+   "NAUGHTY  holly.elves.naughtyornice.eth        F=0.000000 R=0.000000 C=0.000000 K=3.410000 D=0 QUANTUM_UNSAFE\nNAUGHTY  jingle.elves.naughtyornice.eth       F=0.000000 R=0.000000 C=0.000000 K=1.073000 D=0 QUANTUM_UNSAFE\nNAUGHTY  mistle.elves.naughtyornice.eth       F=0.000000 R=0.000000 C=0.000000 K=1.189000 D=0 QUANTUM_UNSAFE\n"
+  ],
+  [
+   540.557,
+   "NAUGHTY  pepper.elves.naughtyornice.eth       F=0.000000 R=0.000000 C=0.000000 K=2.395000 D=0 QUANTUM_UNSAFE\nNAUGHTY  snowdrop.elves.naughtyornice.eth     F=0.000000 R=0.000000 C=0.000000 K=3.039000 D=0 QUANTUM_UNSAFE\nNAUGHTY  tinsel.elves.naughtyornice.eth       F=0.000000 R=0.000000 C=0.000000 K=4.888000 D=0 QUANTUM_UNSAFE\nepoch 1 [1796501322, 1796522922): 0 matched USDC lines; verdict 0x1c5243fbfbd40a33dced3caf1c525180dff32106d2cc684d3f4c227990f028c6; written to ../../evidence/verdicts/epoch-1-canary-drill.json\n"
+  ]
+ ]
+}

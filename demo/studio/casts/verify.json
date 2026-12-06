@@ -1,0 +1,15 @@
+{
+ "command": "pnpm -F @non/judge run-epoch 2 --verify",
+ "code": 0,
+ "seconds": 531.087,
+ "events": [
+  [
+   530.352,
+   "NEUTRAL  holly.elves.naughtyornice.eth        F=0.000000 R=0.000000 C=0.000000 K=3.410000 D=0\nNEUTRAL  jingle.elves.naughtyornice.eth       F=0.000000 R=0.000000 C=0.000000 K=1.073000 D=0\nNEUTRAL  mistle.elves.naughtyornice.eth       F=0.000000 R=0.000000 C=0.000000 K=1.189000 D=0\nNEUTRAL  pepper.elves.naughtyornice.eth       F=-0.001252 R=0.000000 C=0.003000 K=2.395000 D=0 EXCLUDED_PAYER:0.0.11746976\nNEUTRAL  snowdrop.elves.naughtyornice.eth     F=-0.009844 R=0.000000 C=0.030000 K=3.047500 D=0 EXCLUDED_PAYER:0.0.11746976\nNEUTRAL  tinsel.elves.naughtyornice.eth       F=0.000000 R=0.000000 C=0.000000 K=4.888000 D=0\nepoch 2 [1796522922, 1796544522): 23 matched USDC lines; verdict 0x79e3575fca882306da29afd8e7421b78013d29628a67642ead01ec4934a875ff; written to ../../evidence/verdicts/epoch-2.json\n"
+  ],
+  [
+   531.071,
+   "verify epoch 2: recomputed 0x79e3575fca882306da29afd8e7421b78013d29628a67642ead01ec4934a875ff; HCS seq 6 0x79e3575fca882306da29afd8e7421b78013d29628a67642ead01ec4934a875ff; SantaEpoch 0x79e3575fca882306da29afd8e7421b78013d29628a67642ead01ec4934a875ff -> MATCH\n"
+  ]
+ ]
+}

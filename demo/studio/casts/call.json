@@ -1,0 +1,11 @@
+{
+ "command": "pnpm -F @non/client call \"https://…/elves/tinsel/token-brief?token=HBAR\"",
+ "code": 0,
+ "seconds": 13.398,
+ "events": [
+  [
+   13.389,
+   "{\n  \"status\": 200,\n  \"data\": {\n    \"elf\": \"tinsel.elves.naughtyornice.eth\",\n    \"service\": \"token-brief\",\n    \"mode\": \"normal\",\n    \"requestHash\": \"0xc013c60e08be032418b63c00ee45add3c3fc45ff511d490dfc2ef340c3d444ef\",\n    \"brief\": {\n      \"token\": \"HBAR\",\n      \"asOf\": \"2026-12-06T10:32:02.824Z\",\n      \"facts\": null,\n      \"price\": {\n        \"pair\": \"HBAR-USDC\",\n        \"usd\": 0.04906,\n        \"source\": \"vouch-price\"\n      },\n      \"riskFlags\": [],\n      \"summary\": \"HBAR is priced at 0.04906 USD in the HBAR-USDC pair, sourced from vouch-price. No additional token facts are available. The risk flags array is empty.\",\n      \"inputs\": [\n        {\n          \"supplier\": \"vouch-price\",\n          \"hederaTxId\": \"0.0.7162784@1796553119.733585548\"\n        },\n        {\n          \"supplier\": \"inference\",\n          \"hederaTxId\": \"0.0.7162784@1796553118.381966565\"\n        }\n      ],\n      \"notes\": [\n        \"HBAR is the native asset: no token keys, treasury or custom fees.\"\n      ]\n    }\n  },\n  \"hederaTxId\": \"0.0.7162784@1796553116.642966376\",\n  \"receipt\": {\n    \"requestHash\": \"0xc013c60e08be032418b63c00ee45add3c3fc45ff511d490dfc2ef340c3d444ef\",\n    \"responseHash\": \"0x95a8048e96c4c410d8fa6ddef4a3875a921eb2f194278171e6de8cfce10c829a\",\n    \"payer\": \"0.0.11746976\",\n    \"hederaTxId\": \"0.0.7162784@1796553116.642966376\",\n    \"ledgerTopic\": \"0.0.11746835\"\n  },\n  \"responseHash\": \"0x95a8048e96c4c410d8fa6ddef4a3875a921eb2f194278171e6de8cfce10c829a\",\n  \"receiptMatches\": true\n}\n"
+  ]
+ ]
+}

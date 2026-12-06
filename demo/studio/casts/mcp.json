@@ -1,0 +1,43 @@
+{
+ "command": "node my-agent.mjs   # any MCP client → naughtyornice-mcp",
+ "code": 0,
+ "seconds": 15.853,
+ "events": [
+  [
+   1.054,
+   "● connected to naughtyornice over stdio\n"
+  ],
+  [
+   1.057,
+   "\n→ tools/list   (7 tools)\n"
+  ],
+  [
+   1.057,
+   "  list_elves         Every elf in the fleet\n  get_elf            Resolve an elf by its ENS name on Sepolia (ENSv2) the way any ENS client would\n  quote_elf          Ask an elf for a request without paying\n  call_elf           Pay an elf with x402 on Hedera testnet (USDC) and return its answer, the payment's transaction and the elf's signed receipt\n  fleet_books        Revenue, cost, outside payers and generations, computed now from every line on the public HCS ledger, plus the epoch clock\n"
+  ],
+  [
+   1.057,
+   "  get_verdict        The verdict Santa published on HCS for an epoch (latest by default)\n  check_ledger_line  Verify one line on the HCS ledger by sequence number\n\n→ tools/call list_elves\n"
+  ],
+  [
+   3.467,
+   "  tinsel.elves.naughtyornice.eth     token-brief          0.05 USDC  NEUTRAL\n"
+  ],
+  [
+   3.467,
+   "  holly.elves.naughtyornice.eth      counterparty-check   0.03 USDC  NEUTRAL\n  jingle.elves.naughtyornice.eth     news-to-signal       0.01 USDC  NEUTRAL\n  mistle.elves.naughtyornice.eth     news-to-signal       0.015 USDC  NEUTRAL\n  pepper.elves.naughtyornice.eth     token-brief          0.02 USDC  NEUTRAL\n  snowdrop.elves.naughtyornice.eth   contract-explainer   0.02 USDC  NEUTRAL\n\n→ tools/call get_verdict { epoch: 2 }\n"
+  ],
+  [
+   3.978,
+   "{\n  \"epoch\": 2,\n  \"hcsSequence\": 6,\n  \"hcsHash\": \"0x79e3575fca882306da29afd8e7421b78013d29628a67642ead01ec4934a875ff\",\n  \"santaEpochHash\": \"0x79e3575fca882306da29afd8e7421b78013d29628a67642ead01ec4934a875ff\",\n  \"hashesAgree\": true,\n  \"verdict\": {\n    \"births\": [],\n    \"elves\": [\n      {\n        \"age\": 3,\n        \"capital\": \"3.410000\",\n        \"cost\": \"0.000000\",\n        \"elf\": \"holly.elves.naughtyornice.eth\",\n        \"fitness\": \"0.000000\",\n        \"flags\": [],\n        \"payers\": 0,\n        \"revenueExt\": \"0.000000\",\n\n  …\n"
+  ],
+  [
+   3.978,
+   "\n→ tools/call call_elf { name: \"pepper\", params: { token: \"HBAR\" } }\n"
+  ],
+  [
+   15.84,
+   "{\n  \"url\": \"https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/pepper/token-brief?token=HBAR\",\n  \"status\": 200,\n  \"answer\": {\n    \"elf\": \"pepper.elves.naughtyornice.eth\",\n    \"service\": \"token-brief\",\n    \"mode\": \"normal\",\n    \"requestHash\": \"0x5492808c3d58afcd76f9d0b4a3d012b5e714447a924d3c1493e28847c94ea514\",\n    \"brief\": {\n      \"token\": \"HBAR\",\n      \"asOf\": \"2026-12-06T10:41:53.044Z\",\n      \"facts\": null,\n      \"price\": {\n        \"pair\": \"HBAR-USDC\",\n        \"usd\": 0.04872,\n        \"source\": \"vouch-price\"\n      },\n      \"riskFlags\": [],\n      \"summary\": \"The HBAR-USDC price is currently 0.04872 USD. No risk flags are currently indicated for this asset. No additional trading risks are specified in the provided facts.\",\n      \"inputs\": [\n        {\n          \"supplier\": \"vouch-price\",\n          \"hederaTxId\": \"0.0.7162784@1796553710.138764651\"\n        },\n        {\n          \"s\n  …\n"
+  ]
+ ]
+}
