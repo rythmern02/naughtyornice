@@ -173,12 +173,7 @@ function main() {
     const url = req.url ?? "/";
     const path = url.split("?")[0] as string;
     const wantsHtml = (req.headers.accept ?? "").includes("text/html");
-    const page =
-      path === "/" && wantsHtml
-        ? site.get("/")
-        : path === "/proof"
-          ? site.get("/proof")
-          : site.get(path);
+    const page = path === "/" ? (wantsHtml ? site.get("/") : undefined) : site.get(path);
     if (page && req.method === "GET") {
       res.writeHead(200, {
         "content-type": page.type,
