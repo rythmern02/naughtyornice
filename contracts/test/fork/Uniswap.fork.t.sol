@@ -174,6 +174,21 @@ contract UniswapForkTest is Test {
         );
     }
 
+    /// Set an elf's verdict word, so fee tests do not depend on the live verdict (which moves on
+    /// every bridged epoch).
+    function _setStatus(string memory label, string memory verdict) internal {
+        VerdictActions.StatusUpdate[] memory s = new VerdictActions.StatusUpdate[](1);
+        s[0] = VerdictActions.StatusUpdate(label, verdict);
+        vm.prank(REG.verdictSource());
+        REG.applyVerdict(
+            99,
+            keccak256("fork verdict"),
+            new VerdictActions.Prune[](0),
+            new VerdictActions.Birth[](0),
+            s
+        );
+    }
+
     /// The PoolManager wraps a hook's revert: WrappedError(hook, callback, reason, HookCallFailed).
     function _hookRevert(bytes4 callback, bytes memory reason)
         internal
@@ -221,14 +236,26 @@ contract UniswapForkTest is Test {
     }
 
     function test_elfSwap_newbornFeeAndReceipt() public {
+        _setStatus("tinsel", "NEWBORN");
+        uint256 before = IERC20(USDC).balanceOf(tinsel);
+        // what an outsider gets for the same swap from the same pool state (0.30% fee)
+        uint256 snap = vm.snapshotState();
+        vm.deal(buyer, 1 ether);
+        vm.prank(buyer, buyer);
+        router.swapExactIn{value: 0.001 ether}(key, true, 0.001 ether);
+        uint256 outsider = IERC20(USDC).balanceOf(buyer);
+        vm.revertToState(snap);
+
         vm.deal(tinsel, 1 ether);
         vm.expectEmit(false, true, true, false, address(hook));
         emit ElfGateHook.GatedSwap(key.toId(), tinsel, hook.currentEpoch(), "", 0, 0, 0);
         vm.prank(tinsel, tinsel);
         router.swapExactIn{value: 0.001 ether}(key, true, 0.001 ether);
-        uint256 got = IERC20(USDC).balanceOf(tinsel);
-        // NEWBORN pays 1%: ~2.97 USDC, below what an outsider gets
-        assertLt(got, 2.975e6);
+        uint256 got = IERC20(USDC).balanceOf(tinsel) - before;
+        // NEWBORN pays 1% instead of 0.30%: about 0.7% less than the outsider
+        assertLt(got, outsider);
+        uint256 expected = uint256(990_000) * 1e6 / 997_000; // (1 - 1%) / (1 - 0.30%)
+        assertApproxEqRel(got * 1e6 / outsider, expected, 1e15);
         assertEq(hook.moved(hook.currentEpoch(), tinsel), got);
     }
 
