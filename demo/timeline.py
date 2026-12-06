@@ -1,56 +1,61 @@
-"""Lay the narration out in time: one scene after another, lines with breathing room.
+"""Lay the narration out in time from one voice clip per scene (demo/out/el/<scene>.wav + align.json).
 Writes demo/out/timeline.json (scene starts and lengths, caption times) and demo/out/voice.wav.
-  python3 demo/timeline.py <voice-dir>
+  python3 demo/timeline.py
+The film opens on a short title card (INTRO); the first line plays over it.
 """
-import json, sys, wave
+import json, wave
 from array import array
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-vo = Path(sys.argv[1])
+EL = ROOT / "out" / "el"
 narr = json.loads((ROOT / "narration.json").read_text())
-trim = narr.get("trim", {})
-LEAD, GAP, TAIL = 0.5, 0.38, 0.8
-EXTRA_TAIL = {"hero": 0.4, "close": 3.0}
-EXTRA_LEAD = {"close": 2.2}
+al = json.loads((EL / "align.json").read_text())
 RATE = 48000
+INTRO = 3.2          # title card before the site
+VOICE_IN = 1.1       # first words start over the title card
+LEAD, TAIL = 0.45, 0.65
+EXTRA_LEAD = {"close": 1.8}
+EXTRA_TAIL = {"hero": 0.3, "close": 3.2}
 
-def read(key):
-    with wave.open(str(vo / f"{key}.wav")) as w:
+def clip(sid):
+    with wave.open(str(EL / f"{sid}.wav")) as w:
         pcm = array("h", w.readframes(w.getnframes()))
-    if key in trim:
-        n = int(trim[key] * RATE)
-        pcm = pcm[:n]
-        fade = min(2400, len(pcm))
-        for i in range(fade):
-            pcm[len(pcm) - fade + i] = int(pcm[len(pcm) - fade + i] * (1 - i / fade))
-    return pcm
+    a = al[sid]
+    i0 = max(0, int((a["speechStart"] - 0.12) * RATE))
+    i1 = min(len(pcm), int((a["speechEnd"] + 0.35) * RATE))
+    pcm = pcm[i0:i1]
+    f = min(1200, len(pcm))
+    for k in range(f):
+        pcm[len(pcm) - f + k] = int(pcm[len(pcm) - f + k] * (1 - k / f))
+    return pcm, i0 / RATE
 
-t = 0.0
 scenes, clips = [], []
+t = 0.0
 for s in narr["scenes"]:
+    sid = s["id"]
     start = t
-    t += LEAD + EXTRA_LEAD.get(s["id"], 0)
-    lines = []
-    for i, text in enumerate(s["lines"]):
-        pcm = read(f"{s['id']}-{i}")
-        d = len(pcm) / RATE
-        clips.append((t, pcm))
-        lines.append({"text": text, "start": round(t, 3), "end": round(t + d, 3)})
-        t += d + GAP
-    t += TAIL - GAP + EXTRA_TAIL.get(s["id"], 0)
-    scenes.append({"id": s["id"], "chapter": s["chapter"], "start": round(start, 3), "dur": round(t - start, 3), "lines": lines})
+    if sid == "hero":
+        t = VOICE_IN
+    else:
+        t += LEAD + EXTRA_LEAD.get(sid, 0)
+    pcm, off = clip(sid)
+    clips.append((t, pcm))
+    lines = [{"text": l["text"], "start": round(t + l["start"] - off, 3), "end": round(t + l["end"] - off, 3)} for l in al[sid]["lines"]]
+    t += len(pcm) / RATE + TAIL + EXTRA_TAIL.get(sid, 0)
+    if sid == "hero":
+        t = max(t, INTRO + 6)
+    scenes.append({"id": sid, "chapter": s["chapter"], "start": round(start, 3), "dur": round(t - start, 3), "lines": lines})
 
-out = ROOT / "out"
-out.mkdir(exist_ok=True)
 total = t
 mix = array("h", bytes(2 * int(total * RATE + RATE)))
 for at, pcm in clips:
     o = int(at * RATE)
     mix[o:o + len(pcm)] = pcm
+out = ROOT / "out"
 with wave.open(str(out / "voice.wav"), "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(mix.tobytes())
-(out / "timeline.json").write_text(json.dumps({"total": round(total, 3), "scenes": scenes}, indent=1))
+(out / "timeline.json").write_text(json.dumps({"total": round(total, 3), "intro": INTRO, "scenes": scenes}, indent=1))
 for s in scenes:
     print(f"{s['id']:8} {s['start']:7.2f}  {s['dur']:6.2f}s")
 print(f"total {total:.1f}s")

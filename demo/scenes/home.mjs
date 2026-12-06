@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 const SITE = "https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/";
 const tl = JSON.parse(readFileSync(new URL("../out/timeline.json", import.meta.url)));
 const S = Object.fromEntries(tl.scenes.map((s) => [s.id, s]));
-const at = (id, i) => S[id].lines[i].start; // seconds from the start of the film; this take starts at 0
-const total = S.hero.dur + S.list.dur;
+// this take starts when the title card hands over (tl.intro seconds into the film)
+const at = (id, i) => S[id].lines[i].start - tl.intro;
+const total = S.hero.dur + S.list.dur - tl.intro + 0.6; // +0.6: room for the crossfade out
 
 export default {
   async prepare(p) {
@@ -17,18 +18,17 @@ export default {
       await p.sleep(500);
     }
     await p.sleep(3000);
-    await p.eval("scrollTo(0, 0)");
+    await p.eval("document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, 0)");
     await p.move(1700, 300, 10);
     await p.sleep(500);
   },
   async run(p) {
-    const t0 = Date.now();
     const until = async (s) => {
-      const ms = s * 1000 - (Date.now() - t0);
-      if (ms > 0) await p.sleep(ms);
+      const left = s - p.clock();
+      if (left > 0) await p.sleep(left * 1000);
     };
     // hero: drift toward the globe, spin it, then swirl the snow
-    await p.move(1500, 420, 2500);
+    await p.move(1500, 420, 1800);
     await until(at("hero", 2) - 0.3);
     await p.drag(1130, 470, 1420, 440, 900);
     await until(at("hero", 3) + 0.4);

@@ -11,7 +11,17 @@ const CHROME = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1254/c
 const [sceneFile, outFile] = process.argv.slice(2);
 const W = 1920;
 const H = 1080;
-const FPS = 30;
+const FPS = Number(process.env.FPS ?? 60);
+// SLOW=k records in slow motion: the page's clock runs k times slower and the footage is sped back up,
+// so a heavy WebGL page gets k times as many real frames per second of film.
+const K = Number(process.env.SLOW ?? 1);
+const WARP = `(() => { const k = ${K}; if (k === 1 || window.__warp) return; window.__warp = k;
+  const pn = performance.now.bind(performance), p0 = pn(); performance.now = () => p0 + (pn() - p0) / k;
+  const dn = Date.now, d0 = dn(); Date.now = () => d0 + (dn() - d0) / k;
+  const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf(() => cb(performance.now()));
+  const st = window.setTimeout.bind(window); window.setTimeout = (f, ms, ...a) => st(f, (ms || 0) * k, ...a);
+  const si = window.setInterval.bind(window); window.setInterval = (f, ms, ...a) => si(f, (ms || 0) * k, ...a);
+})()`;
 
 const profile = mkdtempSync(join(tmpdir(), "non-rec-"));
 const port = 9300 + Math.floor(Math.random() * 500);
@@ -75,6 +85,9 @@ const CURSOR = `(() => { if (window.__cur) return; const c = document.createElem
   addEventListener('mousemove', e => c.style.transform = 'translate(' + (e.clientX - 3) + 'px,' + (e.clientY - 2) + 'px)', true);
   addEventListener('mousedown', () => { c.animate([{scale:1},{scale:.8},{scale:1}], {duration:220}); }, true);
 })()`;
+await send("Page.addScriptToEvaluateOnNewDocument", { source: WARP });
+await send("Animation.enable");
+await send("Animation.setPlaybackRate", { playbackRate: 1 / K });
 await send("Page.addScriptToEvaluateOnNewDocument", { source: `addEventListener('DOMContentLoaded', () => ${CURSOR})` });
 
 const frames = [];
@@ -95,7 +108,11 @@ const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const api = {
   W,
   H,
-  sleep,
+  K,
+  /** sleep in film time */
+  sleep: (ms) => sleep(ms * K),
+  /** film seconds since recording started */
+  clock: () => (Date.now() / 1000 - (globalThis.__recT0 ?? Date.now() / 1000)) / K,
   send,
   eval: async (expr) => (await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result?.value,
   goto: async (url, settle = 1500) => {
@@ -110,6 +127,7 @@ const api = {
     await sleep(settle);
   },
   move: async (x, y, ms = 700) => {
+    ms *= K;
     // time-based, so a slow machine drops steps instead of stretching the move
     const from = { ...mouse };
     const t0 = Date.now();
@@ -130,6 +148,7 @@ const api = {
   },
   drag: async (x1, y1, x2, y2, ms = 900) => {
     await api.move(x1, y1, 400);
+    ms *= K;
     await send("Input.dispatchMouseEvent", { type: "mousePressed", x: x1, y: y1, button: "left", clickCount: 1 });
     const t0 = Date.now();
     for (;;) {
@@ -161,6 +180,7 @@ await send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: W, m
 await sleep(300);
 recording = true;
 const t0 = Date.now() / 1000;
+globalThis.__recT0 = t0;
 await scene.run(api);
 const t1 = Date.now() / 1000;
 recording = false;
@@ -172,7 +192,7 @@ const list = [];
 for (let i = 0; i < frames.length; i++) {
   const next = i + 1 < frames.length ? frames[i + 1].t : t1;
   const start = i === 0 ? t0 : frames[i].t;
-  list.push(`file '${frames[i].f}'`, `duration ${Math.max(0.001, next - start).toFixed(4)}`);
+  list.push(`file '${frames[i].f}'`, `duration ${Math.max(0.001, (next - start) / K).toFixed(4)}`);
 }
 list.push(`file '${frames.at(-1).f}'`);
 writeFileSync(join(frameDir, "list.txt"), list.join("\n"));
@@ -182,7 +202,7 @@ const r = spawnSync(
   ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", join(frameDir, "list.txt"), "-vf", `fps=${FPS},scale=${W}:${H}:flags=lanczos,format=yuv420p`, "-c:v", "libx264", "-preset", "medium", "-crf", "16", outFile],
   { stdio: "inherit" },
 );
-console.log(`${outFile}: ${frames.length} frames over ${(t1 - t0).toFixed(1)}s (${(frames.length / (t1 - t0)).toFixed(1)} fps captured)`);
+console.log(`${outFile}: ${frames.length} frames over ${(t1 - t0).toFixed(1)}s (${((frames.length * K) / (t1 - t0)).toFixed(1)} fps of film, slow ×${K})`);
 rmSync(frameDir, { recursive: true, force: true });
 try { rmSync(profile, { recursive: true, force: true }); } catch {}
 process.exit(r.status ?? 1);
