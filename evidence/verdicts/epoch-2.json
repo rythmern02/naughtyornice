@@ -1,0 +1,91 @@
+{
+  "hash": "0x79e3575fca882306da29afd8e7421b78013d29628a67642ead01ec4934a875ff",
+  "scoresHash": "0x79e3575fca882306da29afd8e7421b78013d29628a67642ead01ec4934a875ff",
+  "verdict": {
+    "v": 1,
+    "type": "EPOCH_VERDICT",
+    "epoch": 2,
+    "judgeVersion": "626ef4540723eb4aad428ff5eb98fa404b5ed53e",
+    "window": {
+      "from": "1796522922.000000000",
+      "to": "1796544522.000000000"
+    },
+    "ledgerTopic": "0.0.11746835",
+    "elves": [
+      {
+        "elf": "holly.elves.naughtyornice.eth",
+        "age": 3,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "3.410000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      },
+      {
+        "elf": "jingle.elves.naughtyornice.eth",
+        "age": 3,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "1.073000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      },
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "age": 3,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "1.189000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      },
+      {
+        "elf": "pepper.elves.naughtyornice.eth",
+        "age": 3,
+        "revenueExt": "0.000000",
+        "cost": "0.003000",
+        "capital": "2.395000",
+        "payers": 0,
+        "fitness": "-0.001252",
+        "verdict": "NEUTRAL",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "snowdrop.elves.naughtyornice.eth",
+        "age": 3,
+        "revenueExt": "0.000000",
+        "cost": "0.030000",
+        "capital": "3.047500",
+        "payers": 0,
+        "fitness": "-0.009844",
+        "verdict": "NEUTRAL",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "tinsel.elves.naughtyornice.eth",
+        "age": 3,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "4.888000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      }
+    ],
+    "prunes": [],
+    "births": []
+  },
+  "children": [],
+  "linesJudged": 23
+}
