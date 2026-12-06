@@ -234,3 +234,73 @@ describe("mutation", () => {
     expect(prices.size).toBeGreaterThan(50); // it does mutate, about 30% of the time
   });
 });
+
+describe("quantum canary (docs/POST_QUANTUM.md)", () => {
+  const CANARY = "0x00000000000000000000000000000000000c4a4a";
+  const quantum = (unsafe: string[]) => ({
+    canary: CANARY,
+    trippedAt: 1_796_410_000,
+    unsafe: unsafe.map(name),
+  });
+  const eight = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel"].map(
+    (l) => elf(l),
+  );
+
+  it("without a canary the verdict is unchanged (no quantum field, same hash)", () => {
+    const lines = [rev("alpha", "0.0.5", 100_000n)];
+    const a = judge(input(four, lines));
+    expect("quantum" in a.verdict).toBe(false);
+    expect(judge(input(four, lines, {})).hash).toBe(a.hash);
+  });
+
+  it("prunes elves without a pre-canary ML-DSA key, even newborns, never below the floor", () => {
+    const elves = eight.map((e, i) => (i === 7 ? { ...e, bornEpoch: 5 } : e));
+    const v = judge(
+      input(elves, [], { quantum: quantum(["alpha", "bravo", "charlie", "delta", "hotel"]) }),
+    ).verdict;
+    expect(v.quantum).toEqual({ canary: CANARY, trippedAt: 1_796_410_000 });
+    // 8 elves, floor 4: four of the five unsafe ones go, all for QUANTUM_UNSAFE
+    expect(v.prunes).toHaveLength(4);
+    expect(new Set(v.prunes.map((p) => p.reason))).toEqual(new Set(["QUANTUM_UNSAFE"]));
+    const by = Object.fromEntries(v.elves.map((e) => [e.elf.split(".")[0], e]));
+    expect(by.hotel?.verdict).toBe("NAUGHTY"); // newborn, but unsafe
+    expect(by.hotel?.flags).toContain("QUANTUM_UNSAFE");
+    expect(by.echo?.verdict).toBe("NEUTRAL");
+  });
+
+  it("unsafe elves are pruned before merely unprofitable ones", () => {
+    const elves = eight.map((e, i) => (i < 4 ? { ...e, prevNegative: true } : e));
+    const lines = ["alpha", "bravo", "charlie", "delta"].map((l) => cost(l, "0.0.8", 900_000n));
+    const v = judge(input(elves, lines, { quantum: quantum(["echo", "foxtrot"]) })).verdict;
+    expect(new Set(v.prunes.slice(0, 2).map((p) => `${p.elf}:${p.reason}`))).toEqual(
+      new Set([`${name("echo")}:QUANTUM_UNSAFE`, `${name("foxtrot")}:QUANTUM_UNSAFE`]),
+    );
+    expect(v.prunes).toHaveLength(4);
+  });
+
+  it("no births after the canary", () => {
+    const elves = ["alpha", "bravo", "charlie", "delta", "echo"].map((l) => elf(l));
+    const lines = ["0.0.5", "0.0.6", "0.0.7"].map((p) => rev("alpha", p, 500_000n));
+    expect(judge(input(elves, lines)).children.length).toBeGreaterThan(0);
+    expect(judge(input(elves, lines, { quantum: quantum([]) })).children).toEqual([]);
+  });
+
+  it("the crypto gene mutates both ways and keeps genomes valid", () => {
+    const seen = { hybrid: 0, classical: 0 };
+    for (let i = 0; i < 400; i++) {
+      const g = mutate(genome, Rng.forChild(`0x${"3".repeat(64)}`, "p", i), registry);
+      if (g.crypto === "hybrid") seen.hybrid += 1;
+      const back = mutate(
+        { ...genome, crypto: "hybrid" },
+        Rng.forChild(`0x${"3".repeat(64)}`, "q", i),
+        registry,
+      );
+      if (back.crypto === "classical") seen.classical += 1;
+      expect(Genome.safeParse(g).success).toBe(true);
+    }
+    // about 20% each way
+    expect(seen.hybrid).toBeGreaterThan(50);
+    expect(seen.hybrid).toBeLessThan(130);
+    expect(seen.classical).toBeGreaterThan(50);
+  });
+});

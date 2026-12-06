@@ -59,6 +59,13 @@ export interface JudgeInput {
   excludedPayers: string[];
   minCapitalAtomic: bigint;
   registry: { suppliers: SupplierInfo[]; models: ModelInfo[] };
+  /**
+   * Set once the quantum canary tripped before the window's end (docs/POST_QUANTUM.md). The CLI
+   * has already dropped REVENUE lines after `trippedAt` that no valid ML-DSA attestation covers.
+   * `unsafe`: elves with no ML-DSA key registered before the trip; their classical key no longer
+   * proves who they are.
+   */
+  quantum?: { canary: string; trippedAt: number; unsafe: string[] };
 }
 
 export interface JudgeOutput {
@@ -154,11 +161,15 @@ export function judge(inputArg: JudgeInput): JudgeOutput {
 
   // Verdicts
   const judged = scored.filter((s) => s.age > 1);
-  const naughty = new Set(
-    judged
+  const unsafe = new Set(input.quantum?.unsafe ?? []);
+  for (const elf of unsafe) flags.get(elf)?.push("QUANTUM_UNSAFE");
+  const naughty = new Set([
+    ...judged
       .filter((s) => (s.f < 0n && s.e.prevNegative) || s.e.balanceAtomic < input.minCapitalAtomic)
       .map((s) => s.elf),
-  );
+    // after the canary, an elf that cannot prove its identity is naughty at any age
+    ...scored.filter((s) => unsafe.has(s.elf)).map((s) => s.elf),
+  ]);
   const quartile = Math.ceil(scored.length / 4);
   const ranked = [...scored].sort(byFitness);
   const nice = new Set(
@@ -170,19 +181,31 @@ export function judge(inputArg: JudgeInput): JudgeOutput {
       .map((s) => s.elf),
   );
   const verdictOf = (s: (typeof scored)[number]): ElfVerdict["verdict"] =>
-    s.age <= 1 ? "NEWBORN" : naughty.has(s.elf) ? "NAUGHTY" : nice.has(s.elf) ? "NICE" : "NEUTRAL";
+    naughty.has(s.elf) && (s.age > 1 || unsafe.has(s.elf))
+      ? "NAUGHTY"
+      : s.age <= 1
+        ? "NEWBORN"
+        : nice.has(s.elf)
+          ? "NICE"
+          : "NEUTRAL";
 
   // Prunes: worst first, never below the minimum population (if all are naughty, the best survive).
   const prunes: EpochVerdictMessage["prunes"] = [];
+  // Quantum-unsafe elves go first: their accounts are presumed compromised.
   const naughtyWorstFirst = scored
     .filter((s) => naughty.has(s.elf))
     .sort(byFitness)
-    .reverse();
+    .reverse()
+    .sort((a, b) => Number(unsafe.has(b.elf)) - Number(unsafe.has(a.elf)));
   for (const s of naughtyWorstFirst) {
     if (scored.length - prunes.length <= RULES.minPopulation) break;
     prunes.push({
       elf: s.elf,
-      reason: s.e.balanceAtomic < input.minCapitalAtomic ? "BELOW_MIN_CAPITAL" : "NEGATIVE_FITNESS",
+      reason: unsafe.has(s.elf)
+        ? "QUANTUM_UNSAFE"
+        : s.e.balanceAtomic < input.minCapitalAtomic
+          ? "BELOW_MIN_CAPITAL"
+          : "NEGATIVE_FITNESS",
     });
   }
 
@@ -205,14 +228,19 @@ export function judge(inputArg: JudgeInput): JudgeOutput {
     judgeVersion: input.judgeVersion,
     window: input.window,
     ledgerTopic: input.ledgerTopic,
+    ...(input.quantum && {
+      quantum: { canary: input.quantum.canary, trippedAt: input.quantum.trippedAt },
+    }),
     elves,
     prunes,
     births: [],
   };
   const scoresHash = canonicalHash(EpochVerdictSchema.parse(base));
 
-  // Births: free slots from the nice list, best first, up to 2 children per parent.
-  let free = RULES.maxPopulation - (scored.length - prunes.length);
+  // Births: free slots from the nice list, best first, up to 2 children per parent. None after the
+  // canary: a new elf's ML-DSA key could only be bound to it over classical keys, which no longer
+  // prove anything (docs/POST_QUANTUM.md).
+  let free = input.quantum ? 0 : RULES.maxPopulation - (scored.length - prunes.length);
   const children: JudgeOutput["children"] = [];
   const taken = new Set(scored.map((s) => s.elf));
   for (const s of ranked.filter((x) => nice.has(x.elf))) {

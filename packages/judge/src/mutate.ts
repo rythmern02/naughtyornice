@@ -21,12 +21,15 @@ export const MUTATION = {
   floorStepBp: 500, // floor margin moves by +-0.05
   floorMinBp: 500,
   floorMaxBp: 5_000,
+  /** The crypto gene flips (classical <-> hybrid) with probability 0.2. Drawn last. */
+  cryptoFlipBp: 2_000,
 } as const;
 
 /**
  * A child genome from its parent: price (log-normal), one supplier swapped for another provider of
  * the same input, model (another registered model), floor margin (+-0.05). The service, pay_in and
- * prompt variant are inherited. max_input_spend_per_call is recomputed to cover the suppliers.
+ * prompt variant are inherited. The crypto gene (docs/POST_QUANTUM.md) flips between classical
+ * and hybrid. max_input_spend_per_call is recomputed to cover the suppliers.
  */
 export function mutate(
   parent: Genome,
@@ -70,6 +73,11 @@ export function mutate(
     const step = rng.below(2) === 0 ? -MUTATION.floorStepBp : MUTATION.floorStepBp;
     const next = Math.min(MUTATION.floorMaxBp, Math.max(MUTATION.floorMinBp, bp + step));
     child.floor_margin = trimDecimal((next / 10_000).toFixed(4));
+  }
+
+  // Drawn after every other gene, so adding it changed no earlier draw.
+  if (rng.chance(MUTATION.cryptoFlipBp)) {
+    child.crypto = (parent.crypto ?? "classical") === "hybrid" ? "classical" : "hybrid";
   }
 
   const caps = child.suppliers.map((id) =>

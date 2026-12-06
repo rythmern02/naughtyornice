@@ -7,6 +7,7 @@ import { createPublicClient, createWalletClient, defineChain, http, parseAbi } f
 import { privateKeyToAccount } from "viem/accounts";
 import { z } from "zod";
 import { type ElfState, type JudgedLine, judge } from "../judge.js";
+import { type QuantumEvidence, quantumEvidence, revenueCounts } from "../quantum.js";
 
 /**
  * Judge one closed epoch (PRD § The epoch loop, steps 4-6):
@@ -14,7 +15,10 @@ import { type ElfState, type JudgedLine, judge } from "../judge.js";
  *  check it twice - reconcile each against Mirror Node; unmatched lines never count;
  *  judge          - deterministic fitness and verdicts; write the verdict as evidence.
  * With --publish: post EPOCH_VERDICT to non.santa and commit its hash on SantaEpoch.
- *   pnpm -F @non/judge run-epoch [epoch] [--publish]
+ * Quantum canary (docs/POST_QUANTUM.md): if QuantumCanary tripped before the window's end, revenue
+ * after the trip counts only with an ML-DSA attestation, and elves with no pre-trip ML-DSA key are
+ * pruned. --canary-drill <unix> pretends it tripped then: a dry run only, written to a separate file.
+ *   pnpm -F @non/judge run-epoch [epoch] [--publish | --verify | --canary-drill <unix>]
  */
 const Env = z.object({
   HEDERA_MIRROR_URL: z.url(),
@@ -39,6 +43,11 @@ const Env = z.object({
   SEPOLIA_RPC_URL: z.string().optional(),
   ELF_CHECKOUT_ADDRESS: z.string().optional(),
   SEPOLIA_USDC_ADDRESS: z.string().default("0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"),
+  /** QuantumCanary on Hedera testnet (docs/ADDRESSES.md section 12). */
+  QUANTUM_CANARY_ADDRESS: z
+    .string()
+    .regex(/^0x[0-9a-fA-F]{40}$/)
+    .optional(),
 });
 const env = Env.parse(process.env);
 const args = process.argv.slice(2);
@@ -46,6 +55,12 @@ const publish = args.includes("--publish");
 /** --verify: recompute and compare with the published verdict (HCS and SantaEpoch). Read-only. */
 const verify = args.includes("--verify");
 if (publish && verify) throw new Error("--publish and --verify are exclusive");
+const drillArg = args.indexOf("--canary-drill");
+const drillAt = drillArg >= 0 ? Number(args[drillArg + 1]) : null;
+if (drillAt !== null && (!Number.isInteger(drillAt) || drillAt <= 0))
+  throw new Error("--canary-drill needs a unix time");
+if (drillAt !== null && (publish || verify))
+  throw new Error("--canary-drill is a dry run: it cannot be published or verified");
 const judgeConfig = z
   .object({
     excludedPayers: z.array(z.object({ id: z.string(), what: z.string() })),
@@ -53,7 +68,9 @@ const judgeConfig = z
   })
   .parse(JSON.parse(readFileSync(env.JUDGE_CONFIG_PATH, "utf8")));
 const nowEpoch = Math.floor((Date.now() / 1000 - env.EPOCH_GENESIS_UNIX) / env.EPOCH_SECONDS);
-const epoch = Number(args.find((a) => /^\d+$/.test(a)) ?? nowEpoch - 1);
+const epoch = Number(
+  args.find((a, i) => /^\d+$/.test(a) && !(drillArg >= 0 && i === drillArg + 1)) ?? nowEpoch - 1,
+);
 if (epoch >= nowEpoch) throw new Error(`epoch ${epoch} has not closed (current ${nowEpoch})`);
 const from = env.EPOCH_GENESIS_UNIX + epoch * env.EPOCH_SECONDS;
 const to = from + env.EPOCH_SECONDS;
@@ -133,6 +150,52 @@ for (const row of fleetRows) {
   };
   if (a.evm_address) accountOfAlias.set(a.evm_address.toLowerCase(), row.hederaAccountId);
 }
+const hederaChain = defineChain({
+  id: 296,
+  name: "Hedera testnet",
+  nativeCurrency: { name: "HBAR", symbol: "HBAR", decimals: 18 },
+  rpcUrls: { default: { http: [env.HEDERA_TESTNET_RPC_URL] } },
+});
+/** When the canary tripped (unix seconds), 0 if it has not. Only a trip before `to` matters. */
+async function canaryTrippedAt(): Promise<number> {
+  if (drillAt !== null) return drillAt;
+  if (!env.QUANTUM_CANARY_ADDRESS) return 0;
+  const t = await createPublicClient({ chain: hederaChain, transport: http() }).readContract({
+    address: env.QUANTUM_CANARY_ADDRESS as `0x${string}`,
+    abi: parseAbi(["function trippedAt() view returns (uint64)"]),
+    functionName: "trippedAt",
+  });
+  return Number(t);
+}
+const trippedAt = await canaryTrippedAt();
+const quantumOn = trippedAt > 0 && trippedAt < to;
+let evidence: QuantumEvidence | null = null;
+const ledgerBodies = new Map<number, Record<string, unknown>>();
+if (quantumOn) {
+  const src = new MirrorLedgerSource(mirror);
+  const decisionsOf = JSON.parse(readFileSync(env.FLEET_PATH, "utf8")) as Array<{
+    name: string;
+    decisionsTopicId?: string;
+  }>;
+  const elvesDecisions = [];
+  for (const row of decisionsOf) {
+    const decisions = [];
+    if (row.decisionsTopicId)
+      for await (const m of src.wholeMessages(row.decisionsTopicId)) decisions.push(m);
+    elvesDecisions.push({ elf: row.name, decisions });
+  }
+  evidence = quantumEvidence({ trippedAt, windowTo: ts(to), elves: elvesDecisions });
+  for await (const m of src.topicMessages(env.NON_LEDGER_TOPIC_ID)) {
+    try {
+      ledgerBodies.set(m.sequenceNumber, JSON.parse(m.body));
+    } catch {
+      // not a ledger line
+    }
+  }
+  console.log(
+    `quantum canary tripped at ${trippedAt}${drillAt !== null ? " (DRILL)" : ""}: ML-DSA keys for ${evidence.keyed.size} elves; unsafe: ${evidence.unsafe.join(", ") || "none"}`,
+  );
+}
 const payerId = (cp: string) =>
   cp.startsWith("0x") ? (accountOfAlias.get(cp.toLowerCase()) ?? cp.toLowerCase()) : cp;
 const lines: JudgedLine[] = [];
@@ -140,6 +203,20 @@ const flags: Record<string, string[]> = {};
 for (const r of report.results) {
   if (r.ok) {
     if (r.token !== "USDC" || !inWindow(r.txConsensusTimestamp)) continue;
+    const body = ledgerBodies.get(r.seq);
+    if (
+      evidence &&
+      r.type === "REVENUE" &&
+      !(
+        body &&
+        r.consensusTimestamp &&
+        revenueCounts({ line: body, lineConsensus: r.consensusTimestamp, trippedAt, evidence })
+      )
+    ) {
+      flags[r.elf] ??= [];
+      flags[r.elf]?.push(`PQ_UNATTESTED:${r.seq}`);
+      continue;
+    }
     lines.push({
       type: r.type,
       elf: r.elf,
@@ -188,10 +265,17 @@ const out = judge({
     suppliers: JSON.parse(readFileSync(env.SUPPLIERS_PATH, "utf8")),
     models: JSON.parse(readFileSync(env.MODELS_PATH, "utf8")),
   },
+  ...(evidence && {
+    quantum: {
+      canary: env.QUANTUM_CANARY_ADDRESS ?? "0x0000000000000000000000000000000000000000",
+      trippedAt,
+      unsafe: evidence.unsafe,
+    },
+  }),
 });
 
 mkdirSync(env.EVIDENCE_DIR, { recursive: true });
-const file = `${env.EVIDENCE_DIR}/epoch-${epoch}.json`;
+const file = `${env.EVIDENCE_DIR}/epoch-${epoch}${drillAt !== null ? "-canary-drill" : ""}.json`;
 writeFileSync(
   file,
   `${JSON.stringify({ hash: out.hash, scoresHash: out.scoresHash, verdict: out.verdict, children: out.children, linesJudged: lines.length }, (_k, v) => (typeof v === "bigint" ? v.toString() : v), 2)}\n`,
@@ -209,12 +293,7 @@ if (verify) {
   const pub = published.get(epoch);
   if (!pub) throw new Error(`no published verdict for epoch ${epoch} on ${env.NON_SANTA_TOPIC_ID}`);
   const hcsHash = canonicalHash(JSON.parse(pub.body) as never);
-  const chain = defineChain({
-    id: 296,
-    name: "Hedera testnet",
-    nativeCurrency: { name: "HBAR", symbol: "HBAR", decimals: 18 },
-    rpcUrls: { default: { http: [env.HEDERA_TESTNET_RPC_URL] } },
-  });
+  const chain = hederaChain;
   const onChain = env.SANTA_EPOCH_ADDRESS
     ? (
         await createPublicClient({ chain, transport: http() }).readContract({
