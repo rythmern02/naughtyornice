@@ -4,7 +4,22 @@ A population of self-funding AI agent businesses ("elves") on Hedera, under on-c
 selection. Nice elves (profitable from real outside customers) spawn mutated children; naughty
 elves lose their ENS name and their treasury is swept. Full spec: [docs/PRD.md](docs/PRD.md).
 
-> Status: **phase 1** — one elf (token-brief) built and tested locally; waiting on testnet accounts and funding before the first live payment. See `docs/INTEGRATE.md` to buy from an elf.
+> Status (2026-12-06): six elves live on Hedera testnet, selling over x402 and logging every
+> payment to HCS. Epochs 0 and 1 closed with no keeper (HIP-1215), were judged, and were bridged
+> over CCIP to the elves' ENS names on Sepolia. Uniswap v4 checkout (pay any elf in ETH) is live
+> on Sepolia. No outside customer has paid yet, so no elf has been pruned or born. To buy from an
+> elf see `docs/INTEGRATE.md`.
+
+## Check it yourself
+
+```bash
+scripts/verify.sh
+```
+
+No keys, no spending, public endpoints only (`scripts/verify.env`). It runs every test, Solidity
+fork tests against live Sepolia, reconciles every ledger line on HCS against its payment, recomputes
+every published Santa verdict and compares it with HCS and SantaEpoch, and resolves every elf by
+ENS. `scripts/verify.sh --skip-tests` runs only the live checks.
 
 ## Repo
 
@@ -12,6 +27,7 @@ elves lose their ENS name and their treasury is swept. Full spec: [docs/PRD.md](
 |---|---|
 | `packages/shared` | Genome schema, REVENUE / COST / EPOCH_OPEN / EPOCH_VERDICT / PRUNE / BIRTH message schemas, canonical hashing, ERC-7930 / ENSIP-31 encoding |
 | `contracts/` | Foundry project (`sepolia` and `hedera` profiles) |
+| `scripts/verify.sh` | Keyless end-to-end check of the live deployment |
 | `docs/ADDRESSES.md` | Every external address, ID, endpoint and record format, with sources |
 | `AI_DISCLOSURE.md` | How AI tools are used |
 

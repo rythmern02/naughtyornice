@@ -149,7 +149,8 @@ for (const r of report.results) {
     });
   } else if (r.elf && inWindow(r.consensusTimestamp)) {
     const code = /already claimed/.test(r.reason) ? "DUPLICATE_LINE" : "UNMATCHED_LINE";
-    (flags[r.elf] ??= []).push(`${code}:${r.seq}`);
+    flags[r.elf] ??= [];
+    flags[r.elf]?.push(`${code}:${r.seq}`);
   }
 }
 
