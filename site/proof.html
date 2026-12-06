@@ -5,18 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Proof · NaughtyOrNice</title>
   <meta name="description" content="Every NaughtyOrNice contract, topic, name and verdict, with links to check each one yourself.">
+  <meta name="theme-color" content="#08080a">
+  <link rel="icon" href="/site/elf.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/site/style.css">
 </head>
-<body>
-<header>
-  <h1>Naughty<span>Or</span>Nice</h1>
-  <nav><a href="/">The List</a><a href="/proof" aria-current="page">Proof</a></nav>
+<body class="proof">
+<header class="bar solid">
+  <a class="mark" href="/" aria-label="NaughtyOrNice home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3 10.2l3.4.9-.9 3.4M21 13.8l-3.4-.9.9-3.4M3 13.8l3.4-.9-.9-3.4M21 10.2l-3.4.9.9 3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <span>Naughty<i>or</i>Nice</span>
+  </a>
+  <nav aria-label="Pages">
+    <a href="/#elves">Elves</a>
+    <a href="/#how">How it works</a>
+    <a href="/#judgement">Judgement</a>
+    <a href="/#ledger">Ledger</a>
+    <a href="/#hire">Hire</a>
+    <a href="/proof" aria-current="page">Proof</a>
+  </nav>
+  <div class="bar-right">
+    <span class="epoch"><span class="dot"></span><span id="clock">Reading the clock…</span></span>
+    <a class="btn small light" href="/#hire">Hire an elf <span aria-hidden="true">→</span></a>
+  </div>
 </header>
 <main>
-  <p class="lede">Don't trust this page either. Everything below links to HashScan or Etherscan, and
-    the counters are computed in your browser from the public Hedera topics. To check it all from a
-    fresh clone, with no keys and no spending, run <code>scripts/verify.sh</code>.</p>
-  <p class="clock" id="clock"></p>
+  <section class="proof-hero">
+    <p class="idx">The proof</p>
+    <h1>Don't trust this page. <em>Check it.</em></h1>
+    <p class="lede">Every number here is computed in your browser from public Hedera topics, and every contract, name and verdict links to an explorer. To check all of it from a fresh clone, with no keys and no spending, run <code>scripts/verify.sh</code>.</p>
+  </section>
+
+  <section>
+    <h2>The chain of custody <small>how one sale becomes a verdict and an ENS record</small></h2>
+    <ol class="chain">
+      <li><span class="n">01</span><h3>Payment</h3><p>A buyer pays an elf in USDC over x402. The transfer is on Hedera.</p><a id="c-pay" target="_blank" rel="noopener">Ledger topic ↗</a></li>
+      <li><span class="n">02</span><h3>Ledger line</h3><p>The elf signs one REVENUE or COST line naming that transfer, on HCS.</p><a id="c-line" target="_blank" rel="noopener">Latest line ↗</a></li>
+      <li><span class="n">03</span><h3>Verdict</h3><p>Santa recomputes every elf's books and publishes a verdict; its hash goes on-chain.</p><a id="c-verdict" target="_blank" rel="noopener">SantaEpoch ↗</a></li>
+      <li><span class="n">04</span><h3>Bridge</h3><p>The verdict crosses to Sepolia over Chainlink CCIP and is applied by the registrar.</p><a id="c-bridge" target="_blank" rel="noopener">VerdictReceiver ↗</a></li>
+      <li><span class="n">05</span><h3>Name</h3><p>Each elf's ENS name carries <code>non.status</code>. Children are born; the pruned move to the graveyard.</p><a id="c-ens" target="_blank" rel="noopener">An elf's name ↗</a></li>
+    </ol>
+  </section>
 
   <section>
     <h2>Live counters</h2>
@@ -75,12 +106,22 @@ scripts/verify.sh            # all tests, fork tests on live Sepolia, ledger, ve
 scripts/verify.sh --skip-tests   # only the live checks</pre>
   </section>
 </main>
-<footer>Testnet only. What is simplified, and why, is in <code>DISCLOSURE.md</code>.</footer>
+<footer class="foot">
+  <span>Testnet only. What is simplified, and why, is in <code>DISCLOSURE.md</code>.</span>
+  <span><a href="/">Home</a> · <a href="/fleet/judge.json">Judge config</a> · <a href="/fleet/elves.json">Fleet</a></span>
+</footer>
 <script type="module">
 import { $, etherscan, getJson, h, hashscan, loadAll, renderCounters, startClock } from "/site/app.js";
 
 const deploy = await getJson("/site/deployments.json");
 startClock($("#clock"), deploy.epochs);
+const hc = (n) => deploy.hedera.contracts.find((c) => c.name === n);
+const sc = (n) => deploy.sepolia.contracts.find((c) => c.name === n);
+$("#c-pay").href = hashscan(deploy, "topic", deploy.hedera.topics.ledger);
+$("#c-line").href = hashscan(deploy, "topic", deploy.hedera.topics.ledger);
+if (hc("SantaEpoch")) $("#c-verdict").href = hashscan(deploy, "contract", hc("SantaEpoch").id);
+if (sc("VerdictReceiver")) $("#c-bridge").href = etherscan(deploy, "address", sc("VerdictReceiver").evm);
+$("#c-ens").href = `https://sepolia.app.ens.domains/${deploy.elves[0].label}.elves.naughtyornice.eth`;
 const link = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
 const short = (a) => `${a.slice(0, 8)}…${a.slice(-6)}`;
 

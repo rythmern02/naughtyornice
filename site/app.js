@@ -17,10 +17,10 @@ export const h = (tag, attrs = {}, ...kids) => {
   return el;
 };
 
-export async function getJson(url) {
+export async function getJson(url, { timeoutMs = 15000 } = {}) {
   for (let attempt = 0; ; attempt++) {
     try {
-      const r = await fetch(url, { headers: { accept: "application/json" } });
+      const r = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(timeoutMs) });
       if (r.status === 429 || r.status >= 500) throw new Error(`HTTP ${r.status}`);
       if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status} ${url}`), { final: true });
       return await r.json();
@@ -88,9 +88,10 @@ export const usdc = (m, dp = 2) => {
 };
 
 export async function loadAll() {
-  const [deploy, judge] = await Promise.all([
+  const [deploy, judge, suppliers] = await Promise.all([
     getJson("/site/deployments.json"),
     getJson("/fleet/judge.json"),
+    getJson("/fleet/suppliers.json").catch(() => []),
   ]);
   const { mirror, topics } = deploy.hedera;
   const [ledgerRaw, santaRaw] = await Promise.all([
@@ -101,6 +102,16 @@ export async function loadAll() {
   const fleetIds = new Set(deploy.elves.flatMap((e) => [e.account, e.evm.toLowerCase()]));
   const excluded = new Set(judge.excludedPayers.map((p) => p.id.toLowerCase()));
   const isOutside = (cp) => !fleetIds.has(cp.toLowerCase()) && !excluded.has(cp.toLowerCase());
+  const supplierOf = new Map(suppliers.map((x) => [x.payTo, x]));
+  const elfOf = new Map(deploy.elves.flatMap((e) => [[e.account, e.label], [e.evm.toLowerCase(), e.label]]));
+  /** Who a counterparty is, in words a visitor can read. */
+  const who = (cp) => {
+    const k = cp.toLowerCase();
+    if (elfOf.has(k)) return { kind: "elf", label: elfOf.get(k) };
+    if (supplierOf.has(cp)) return { kind: "agent", label: supplierOf.get(cp).id };
+    if (excluded.has(k)) return { kind: "ours", label: "our demo buyer" };
+    return { kind: "outside", label: "outside agent" };
+  };
 
   const ledger = {
     lines: 0,
@@ -109,13 +120,31 @@ export async function loadAll() {
     outsideRevenue: 0n,
     outsidePayers: new Set(),
     byElf: {},
+    calls: 0,
+    /** USDC the elves paid to other teams' agents, by supplier id. */
+    paidAgents: {},
+    paidAgentsTotal: 0n,
+    agentPurchases: 0,
+    recent: [],
+    firstTs: null,
   };
   for (const m of ledgerRaw) {
     const line = parse(m.text);
     if (!line || (line.type !== "REVENUE" && line.type !== "COST") || line.token !== "USDC")
       continue;
     ledger.lines += 1;
+    ledger.firstTs ??= m.ts;
     const label = line.elf.split(".")[0];
+    const cp = who(String(line.counterparty));
+    ledger.recent.push({
+      ts: m.ts,
+      seq: m.seq,
+      elf: label,
+      type: line.type,
+      amount: micro(line.amount),
+      service: line.service,
+      cp,
+    });
     ledger.byElf[label] ??= {
       revenue: 0n,
       cost: 0n,
@@ -129,6 +158,7 @@ export async function loadAll() {
       ledger.revenue += amt;
       e.revenue += amt;
       e.calls += 1;
+      ledger.calls += 1;
       if (isOutside(line.counterparty)) {
         ledger.outsideRevenue += amt;
         e.outside += amt;
@@ -137,6 +167,11 @@ export async function loadAll() {
     } else {
       ledger.cost += amt;
       e.cost += amt;
+      if (cp.kind === "agent") {
+        ledger.paidAgents[cp.label] = (ledger.paidAgents[cp.label] ?? 0n) + amt;
+        ledger.paidAgentsTotal += amt;
+        ledger.agentPurchases += 1;
+      }
     }
     e.lastTs = m.ts;
   }
@@ -161,9 +196,11 @@ export async function loadAll() {
   const prunes = santa.verdicts.flatMap((v) => v.prunes.map((p) => ({ ...p, epoch: v.epoch })));
   const births = santa.verdicts.flatMap((v) => v.births.map((b) => ({ ...b, epoch: v.epoch })));
 
+  ledger.recent = ledger.recent.slice(-40).reverse();
   return {
     deploy,
     judge,
+    suppliers,
     ledger,
     santa,
     latest,
@@ -217,6 +254,12 @@ export function generations(d) {
 export function renderCounters(root, d) {
   const gens = 1 + Math.max(0, ...Object.values(generations(d)));
   const tiles = [
+    ["Paid calls", String(d.ledger.calls), `revenue $${usdc(d.ledger.revenue)}, all on the ledger`],
+    [
+      "Bought from other agents",
+      `$${usdc(d.ledger.paidAgentsTotal)}`,
+      `${d.ledger.agentPurchases} purchases from ${Object.keys(d.ledger.paidAgents).length} other teams' services`,
+    ],
     [
       "Outside payers",
       String(d.ledger.outsidePayers.size),
@@ -267,7 +310,7 @@ export function renderCounters(root, d) {
 export function startClock(el, epochs) {
   const tick = () => {
     const c = clock(epochs);
-    el.textContent = `Epoch ${c.epoch} · Santa checks the books in ${hms(c.left)}`;
+    el.innerHTML = `Epoch ${c.epoch} · <span class="long">Santa judges in </span>${hms(c.left)}`;
   };
   tick();
   setInterval(tick, 1000);

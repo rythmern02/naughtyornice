@@ -1,5 +1,5 @@
 import { type ChildProcess, fork } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import http from "node:http";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,6 +105,7 @@ function main() {
   const site = siteFiles(env.SITE_DIR, {
     "/fleet/judge.json": env.JUDGE_CONFIG_PATH,
     "/fleet/elves.json": env.FLEET_PATH,
+    "/fleet/suppliers.json": process.env.SUPPLIERS_PATH ?? "fleet/suppliers.json",
   });
   /** GET /checkout/quote?tokenIn=0x…&usdcOut=<atomic>&swapper=0x… (backend-only Trading API). */
   const serveQuote = async (url: string, res: http.ServerResponse) => {
@@ -247,10 +248,15 @@ const TYPES: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
   ".json": "application/json",
   ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".glb": "model/gltf-binary",
+  ".mp3": "audio/mpeg",
 };
 
 /**
- * The public site (site/): a fixed set of files read once at start, so no request path ever
+ * The public site (site/): the files in site/ and site/assets/, read once at start, so no request path ever
  * reaches the filesystem. "/" (for browsers) and "/proof" map to their pages; the judge config and
  * fleet registry are served too, since the pages and any verifier read them.
  */
@@ -267,15 +273,17 @@ export function siteFiles(dir: string, extra: Record<string, string>) {
       // a missing site file only removes that page
     }
   };
-  for (const f of [
-    "index.html",
-    "proof.html",
-    "app.js",
-    "style.css",
-    "deployments.json",
-    "elf.svg",
-  ])
-    add(`/site/${f}`, join(dir, f));
+  // every regular file directly in site/ (and site/assets/), listed once at start
+  const list = (sub: string) => {
+    try {
+      return readdirSync(join(dir, sub), { withFileTypes: true })
+        .filter((d) => d.isFile() && /^[a-z0-9][a-z0-9._-]*$/i.test(d.name))
+        .map((d) => (sub ? `${sub}/${d.name}` : d.name));
+    } catch {
+      return [];
+    }
+  };
+  for (const f of [...list(""), ...list("assets")]) add(`/site/${f}`, join(dir, f));
   add("/", join(dir, "index.html"));
   add("/proof", join(dir, "proof.html"));
   for (const [route, file] of Object.entries(extra)) add(route, file);
