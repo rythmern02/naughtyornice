@@ -2,7 +2,7 @@ import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { AccountId, Client, PrivateKey, TopicMessageSubmitTransaction } from "@hiero-ledger/sdk";
 import { loadFleet, MirrorLedgerSource, reconcile, SepoliaCheckoutSource } from "@non/indexer";
-import { canonicalJson, Genome, HEDERA_TESTNET, toAtomic, USDC } from "@non/shared";
+import { canonicalHash, canonicalJson, Genome, HEDERA_TESTNET, toAtomic, USDC } from "@non/shared";
 import { createPublicClient, createWalletClient, defineChain, http, parseAbi } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { z } from "zod";
@@ -26,9 +26,10 @@ const Env = z.object({
   GENOME_DIR: z.string().default("../../fleet/genomes"),
   SUPPLIERS_PATH: z.string().default("../../fleet/suppliers.json"),
   MODELS_PATH: z.string().default("../../fleet/models.json"),
-  /** Comma-separated accounts whose payments are never outside revenue (builder allowlist). */
-  JUDGE_EXCLUDED_PAYERS: z.string().default(""),
-  JUDGE_MIN_CAPITAL_USDC: z.string().default("0.25"),
+  /** Committed judge config: excluded (builder) payers and minimum capital (fleet/judge.json). */
+  JUDGE_CONFIG_PATH: z.string().default("../../fleet/judge.json"),
+  /** Pin the verdict's judgeVersion (verify mode sets it to the published verdict's). */
+  JUDGE_VERSION: z.string().optional(),
   EVIDENCE_DIR: z.string().default("../../evidence/verdicts"),
   SANTA_OPERATOR_ACCOUNT_ID: z.string().optional(),
   SANTA_OPERATOR_PRIVATE_KEY: z.string().optional(),
@@ -42,6 +43,15 @@ const Env = z.object({
 const env = Env.parse(process.env);
 const args = process.argv.slice(2);
 const publish = args.includes("--publish");
+/** --verify: recompute and compare with the published verdict (HCS and SantaEpoch). Read-only. */
+const verify = args.includes("--verify");
+if (publish && verify) throw new Error("--publish and --verify are exclusive");
+const judgeConfig = z
+  .object({
+    excludedPayers: z.array(z.object({ id: z.string(), what: z.string() })),
+    minCapitalUsdc: z.string(),
+  })
+  .parse(JSON.parse(readFileSync(env.JUDGE_CONFIG_PATH, "utf8")));
 const nowEpoch = Math.floor((Date.now() / 1000 - env.EPOCH_GENESIS_UNIX) / env.EPOCH_SECONDS);
 const epoch = Number(args.find((a) => /^\d+$/.test(a)) ?? nowEpoch - 1);
 if (epoch >= nowEpoch) throw new Error(`epoch ${epoch} has not closed (current ${nowEpoch})`);
@@ -69,24 +79,30 @@ async function averageCapital(account: string): Promise<bigint> {
   return sum / BigInt(n);
 }
 
-async function previousNegative(): Promise<Set<string>> {
-  const out = new Set<string>();
+/** Published EPOCH_VERDICT messages on non.santa, by epoch (chunked messages reassembled). */
+async function publishedVerdicts(): Promise<Map<number, { seq: number; body: string }>> {
+  const out = new Map<number, { seq: number; body: string }>();
   if (!env.NON_SANTA_TOPIC_ID) return out;
-  const src = new MirrorLedgerSource(mirror);
-  for await (const m of src.topicMessages(env.NON_SANTA_TOPIC_ID)) {
+  for await (const m of new MirrorLedgerSource(mirror).wholeMessages(env.NON_SANTA_TOPIC_ID)) {
     try {
-      const v = JSON.parse(m.body) as {
-        type?: string;
-        epoch?: number;
-        elves?: Array<{ elf: string; fitness: string }>;
-      };
-      if (v.type === "EPOCH_VERDICT" && v.epoch === epoch - 1) {
-        for (const e of v.elves ?? []) if (e.fitness.startsWith("-")) out.add(e.elf);
-      }
+      const v = JSON.parse(m.body) as { type?: string; epoch?: number };
+      // the first verdict for an epoch is the one committed on SantaEpoch (publish is once-only)
+      if (v.type === "EPOCH_VERDICT" && typeof v.epoch === "number" && !out.has(v.epoch))
+        out.set(v.epoch, { seq: m.sequenceNumber, body: m.body });
     } catch {
-      // chunked or foreign message: not a verdict we can read
+      // foreign message: not a verdict we can read
     }
   }
+  return out;
+}
+const published = await publishedVerdicts();
+
+function previousNegative(): Set<string> {
+  const out = new Set<string>();
+  const prev = published.get(epoch - 1);
+  if (!prev) return out;
+  const v = JSON.parse(prev.body) as { elves?: Array<{ elf: string; fitness: string }> };
+  for (const e of v.elves ?? []) if (e.fitness.startsWith("-")) out.add(e.elf);
   return out;
 }
 
@@ -137,7 +153,7 @@ for (const r of report.results) {
   }
 }
 
-const prevNeg = await previousNegative();
+const prevNeg = previousNegative();
 const elves: ElfState[] = [];
 for (const row of fleetRows) {
   const label = row.name.split(".")[0] as string;
@@ -154,16 +170,19 @@ for (const row of fleetRows) {
 
 const out = judge({
   epoch,
-  judgeVersion: execSync("git rev-parse HEAD").toString().trim(),
+  judgeVersion:
+    env.JUDGE_VERSION ??
+    (verify
+      ? (JSON.parse(published.get(epoch)?.body ?? "{}") as { judgeVersion?: string }).judgeVersion
+      : undefined) ??
+    execSync("git rev-parse HEAD").toString().trim(),
   window: { from: ts(from), to: ts(to) },
   ledgerTopic: env.NON_LEDGER_TOPIC_ID,
   elves,
   lines,
   flags,
-  excludedPayers: env.JUDGE_EXCLUDED_PAYERS.split(",")
-    .map((s) => payerId(s.trim()))
-    .filter(Boolean),
-  minCapitalAtomic: toAtomic(env.JUDGE_MIN_CAPITAL_USDC, 6),
+  excludedPayers: judgeConfig.excludedPayers.map((p) => payerId(p.id)),
+  minCapitalAtomic: toAtomic(judgeConfig.minCapitalUsdc, 6),
   registry: {
     suppliers: JSON.parse(readFileSync(env.SUPPLIERS_PATH, "utf8")),
     models: JSON.parse(readFileSync(env.MODELS_PATH, "utf8")),
@@ -184,6 +203,33 @@ for (const e of out.verdict.elves) {
 console.log(
   `epoch ${epoch} [${from}, ${to}): ${lines.length} matched USDC lines; verdict ${out.hash}; written to ${file}`,
 );
+
+if (verify) {
+  const pub = published.get(epoch);
+  if (!pub) throw new Error(`no published verdict for epoch ${epoch} on ${env.NON_SANTA_TOPIC_ID}`);
+  const hcsHash = canonicalHash(JSON.parse(pub.body) as never);
+  const chain = defineChain({
+    id: 296,
+    name: "Hedera testnet",
+    nativeCurrency: { name: "HBAR", symbol: "HBAR", decimals: 18 },
+    rpcUrls: { default: { http: [env.HEDERA_TESTNET_RPC_URL] } },
+  });
+  const onChain = env.SANTA_EPOCH_ADDRESS
+    ? (
+        await createPublicClient({ chain, transport: http() }).readContract({
+          address: env.SANTA_EPOCH_ADDRESS as `0x${string}`,
+          abi: parseAbi(["function verdicts(uint256) view returns (bytes32, uint64, bool)"]),
+          functionName: "verdicts",
+          args: [BigInt(epoch)],
+        })
+      )[0]
+    : null;
+  const ok = out.hash === hcsHash && (onChain === null || onChain === out.hash);
+  console.log(
+    `verify epoch ${epoch}: recomputed ${out.hash}; HCS seq ${pub.seq} ${hcsHash}; SantaEpoch ${onChain ?? "(not checked)"} -> ${ok ? "MATCH" : "MISMATCH"}`,
+  );
+  if (!ok) process.exitCode = 1;
+}
 
 if (publish) {
   if (

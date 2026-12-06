@@ -1,0 +1,10 @@
+{
+  "note": "Judge configuration, committed so anyone can recompute every verdict (scripts/verify.sh). excludedPayers are builder accounts: their payments are never outside revenue. Fleet elves are always excluded as well.",
+  "excludedPayers": [
+    { "id": "0.0.11746976", "what": "load-test buyer (ours)" },
+    { "id": "0.0.11746797", "what": "x402 fee payer (ours)" },
+    { "id": "0.0.11748637", "what": "Santa operator (ours)" },
+    { "id": "0x0CDb68D74136Da89953B7fEb7dDd5856FdFB0B8E", "what": "Sepolia deployer / name owner (ours)" }
+  ],
+  "minCapitalUsdc": "0.25"
+}

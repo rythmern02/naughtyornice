@@ -1,0 +1,42 @@
+{
+  "epoch": 1,
+  "verdictHash": "0x3f1032d1cf1e4c5cd96de82675d141033b673a69c8c8c3b32af1c66ea6ba2db3",
+  "actionsHash": "0xbfc0256bb40e60a87e45332978d305ec3f333d352fe62d8ecd7ab3a47a5a097e",
+  "actions": {
+    "prunes": [],
+    "births": [],
+    "statuses": [
+      {
+        "label": "holly",
+        "verdict": "NEUTRAL"
+      },
+      {
+        "label": "jingle",
+        "verdict": "NEUTRAL"
+      },
+      {
+        "label": "mistle",
+        "verdict": "NEUTRAL"
+      },
+      {
+        "label": "pepper",
+        "verdict": "NEUTRAL"
+      },
+      {
+        "label": "snowdrop",
+        "verdict": "NEUTRAL"
+      },
+      {
+        "label": "tinsel",
+        "verdict": "NEUTRAL"
+      }
+    ]
+  },
+  "hederaSendTx": "0x846fe397d10059900bfb0478991b697de8bff2ba9bb0888a60bfb6d78e747daf",
+  "ccipMessageId": "0x4297de2eab8ed0dcc2cfca8570f8fb750809e8175267ea6e1677b2e777b9aa5f",
+  "feeLinkAtomic": "62024654508921062",
+  "sentAt": "2026-12-06T05:00:52.097Z",
+  "deliveredSeenAt": "2026-12-06T05:01:54.944Z",
+  "sepoliaExecuteTx": "0x2aa34faf53a41b2b1b7cf45166de4c73b786a8a8f62f1acaeb87b80fb5e4b57d",
+  "sepoliaExecuteGas": "622215"
+}

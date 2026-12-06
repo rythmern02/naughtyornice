@@ -11,7 +11,17 @@ const TopicMessagesPage = z.object({
       consensus_timestamp: z.string(),
       message: z.string(),
       sequence_number: z.number(),
-      chunk_info: z.object({ total: z.number() }).nullable().optional(),
+      chunk_info: z
+        .object({
+          total: z.number(),
+          number: z.number().optional(),
+          initial_transaction_id: z
+            .object({ account_id: z.string(), transaction_valid_start: z.string() })
+            .partial()
+            .optional(),
+        })
+        .nullable()
+        .optional(),
     }),
   ),
   links: z.object({ next: z.string().nullable() }),
@@ -71,6 +81,49 @@ export class MirrorLedgerSource implements LedgerSource {
           body: Buffer.from(m.message, "base64").toString("utf8"),
           chunked: (m.chunk_info?.total ?? 1) > 1,
         };
+      }
+      path = page.links.next;
+    }
+  }
+
+  /**
+   * Whole messages, with multi-chunk HCS messages reassembled (verdicts on non.santa can exceed one
+   * 1024-byte chunk). Ledger lines never use this: a chunked ledger line is invalid by format.
+   * A reassembled message carries the sequence number and timestamp of its last chunk.
+   */
+  async *wholeMessages(topicId: string): AsyncIterable<TopicMessage> {
+    const pending = new Map<string, { total: number; parts: Map<number, Buffer> }>();
+    let path: string | null = `/api/v1/topics/${topicId}/messages?limit=100&order=asc`;
+    while (path) {
+      const raw = await this.get(path);
+      if (raw === null) throw new Error(`topic ${topicId} not found`);
+      const page = TopicMessagesPage.parse(raw);
+      for (const m of page.messages) {
+        const bytes = Buffer.from(m.message, "base64");
+        const ci = m.chunk_info;
+        if (!ci || ci.total <= 1) {
+          yield {
+            sequenceNumber: m.sequence_number,
+            consensusTimestamp: m.consensus_timestamp,
+            body: bytes.toString("utf8"),
+            chunked: false,
+          };
+          continue;
+        }
+        const id = `${ci.initial_transaction_id?.account_id}@${ci.initial_transaction_id?.transaction_valid_start}`;
+        const p = pending.get(id) ?? { total: ci.total, parts: new Map<number, Buffer>() };
+        p.parts.set(ci.number ?? p.parts.size + 1, bytes);
+        pending.set(id, p);
+        if (p.parts.size === p.total) {
+          pending.delete(id);
+          const ordered = [...p.parts.entries()].sort(([a], [b]) => a - b).map(([, b]) => b);
+          yield {
+            sequenceNumber: m.sequence_number,
+            consensusTimestamp: m.consensus_timestamp,
+            body: Buffer.concat(ordered).toString("utf8"),
+            chunked: false,
+          };
+        }
       }
       path = page.links.next;
     }

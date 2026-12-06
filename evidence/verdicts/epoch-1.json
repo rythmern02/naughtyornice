@@ -1,0 +1,87 @@
+{
+  "hash": "0x3f1032d1cf1e4c5cd96de82675d141033b673a69c8c8c3b32af1c66ea6ba2db3",
+  "scoresHash": "0x3f1032d1cf1e4c5cd96de82675d141033b673a69c8c8c3b32af1c66ea6ba2db3",
+  "verdict": {
+    "v": 1,
+    "type": "EPOCH_VERDICT",
+    "epoch": 1,
+    "judgeVersion": "7d44eedcf7fe9d7b666cc4d4838935e42a6816ea",
+    "window": {
+      "from": "1796501322.000000000",
+      "to": "1796522922.000000000"
+    },
+    "ledgerTopic": "0.0.11746835",
+    "elves": [
+      {
+        "elf": "holly.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "3.410000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      },
+      {
+        "elf": "jingle.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "1.073000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      },
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "1.189000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      },
+      {
+        "elf": "pepper.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "2.395000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      },
+      {
+        "elf": "snowdrop.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "3.039000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      },
+      {
+        "elf": "tinsel.elves.naughtyornice.eth",
+        "age": 2,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "4.888000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      }
+    ],
+    "prunes": [],
+    "births": []
+  },
+  "children": [],
+  "linesJudged": 0
+}
