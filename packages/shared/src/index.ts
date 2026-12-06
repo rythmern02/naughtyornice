@@ -6,4 +6,5 @@ export * from "./ensip.js";
 export * from "./erc7930.js";
 export * from "./genome.js";
 export * from "./messages.js";
+export * from "./pq.js";
 export * from "./primitives.js";

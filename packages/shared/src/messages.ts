@@ -146,7 +146,7 @@ export const EpochOpenMessage = z
 export type EpochOpenMessage = z.infer<typeof EpochOpenMessage>;
 
 export const VERDICTS = ["NEWBORN", "NAUGHTY", "NICE", "NEUTRAL"] as const;
-export const PRUNE_REASONS = ["NEGATIVE_FITNESS", "BELOW_MIN_CAPITAL"] as const;
+export const PRUNE_REASONS = ["NEGATIVE_FITNESS", "BELOW_MIN_CAPITAL", "QUANTUM_UNSAFE"] as const;
 
 export const ElfVerdict = z
   .object({
@@ -180,6 +180,14 @@ export const EpochVerdictMessage = z
     /** Ledger window judged: consensus timestamps (inclusive start, exclusive end). */
     window: z.object({ from: ConsensusTs, to: ConsensusTs }).strict(),
     ledgerTopic: HederaEntityId,
+    /**
+     * Present only once the quantum canary has tripped before the window's end
+     * (docs/POST_QUANTUM.md). Absent in every earlier verdict, so their hashes are unchanged.
+     */
+    quantum: z
+      .object({ canary: EvmAddress, trippedAt: z.number().int().positive() })
+      .strict()
+      .optional(),
     elves: z.array(ElfVerdict).min(1),
     prunes: z.array(z.object({ elf: ElfName, reason: z.enum(PRUNE_REASONS) }).strict()),
     births: z.array(

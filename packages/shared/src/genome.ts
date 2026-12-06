@@ -17,6 +17,9 @@ export const SupplierId = z.string().regex(/^[a-z0-9][a-z0-9.-]{0,127}$/);
  * - model: an id from the inference model registry (defined in phase 1 behind one interface).
  * - pay_in: an ENSIP-31 payment-preference value (concatenated ERC-7930 addresses, hex).
  */
+/** Values of the `crypto` gene. */
+export const GENOME_CRYPTO = ["classical", "hybrid"] as const;
+
 export const Genome = z
   .object({
     v: z.literal(1),
@@ -39,6 +42,13 @@ export const Genome = z
     floor_margin: z
       .string()
       .regex(/^0(\.\d{1,4})?$/, "floor_margin must be a fraction in [0, 1) with <= 4 dp"),
+    /**
+     * Signature scheme for the elf's books (docs/POST_QUANTUM.md). Absent means classical (ECDSA
+     * only), so genesis genomes and their hashes are unchanged. "hybrid" adds ML-DSA-44
+     * attestations: more HCS bytes per epoch, but the elf's revenue still counts after the
+     * quantum canary trips. Not in the PRD's gene list (docs/DEVIATIONS.md).
+     */
+    crypto: z.enum(GENOME_CRYPTO).optional(),
   })
   .strict()
   .superRefine((g, ctx) => {
