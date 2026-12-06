@@ -98,7 +98,7 @@ $("#elves").replaceChildren(...deploy.elves.map((e) =>
     h("td", { class: "mono" }, link(etherscan(deploy, "address", e.evm), short(e.evm))),
     h("td", { class: "mono" }, link(hashscan(deploy, "topic", e.decisions), e.decisions)),
     h("td", { class: "mono" }, e.erc8004AgentId === undefined
-      ? h("span", { class: "muted" }, "not yet (no HBAR for gas)")
+      ? h("span", { class: "muted" }, "not yet")
       : link(`/elves/${e.label}/registration.json`, `#${e.erc8004AgentId}`)))));
 getJson("/fleet/judge.json").then((j) => $("#excluded").replaceChildren(...j.excludedPayers.map((p) =>
   h("tr", {}, h("td", { class: "mono" }, p.id.startsWith("0x") ? link(etherscan(deploy, "address", p.id), p.id) : link(hashscan(deploy, "account", p.id), p.id)), h("td", { class: "muted" }, p.what)))));

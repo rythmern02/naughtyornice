@@ -40,7 +40,8 @@ pnpm -F @non/elf erc8004-register             # mint what is missing, check what
 | jingle | 507 |
 | mistle | 508 |
 | pepper | 509 |
-| holly, snowdrop | not registered: not enough HBAR for gas |
+| holly | 511 |
+| snowdrop | 512 |
 
 agentId 506 is a stray duplicate minted by tinsel when a first run failed halfway. Its URI is
 tinsel's, but the registration file lists 505 only, so 506 does not verify. ERC-8004 has no burn.

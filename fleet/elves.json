@@ -8,7 +8,8 @@
   {
     "name": "holly.elves.naughtyornice.eth",
     "hederaAccountId": "0.0.11747586",
-    "decisionsTopicId": "0.0.11747588"
+    "decisionsTopicId": "0.0.11747588",
+    "erc8004AgentId": 511
   },
   {
     "name": "jingle.elves.naughtyornice.eth",
@@ -31,6 +32,7 @@
   {
     "name": "snowdrop.elves.naughtyornice.eth",
     "hederaAccountId": "0.0.11747606",
-    "decisionsTopicId": "0.0.11747610"
+    "decisionsTopicId": "0.0.11747610",
+    "erc8004AgentId": 512
   }
 ]

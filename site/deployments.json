@@ -99,7 +99,8 @@
       "label": "holly",
       "account": "0.0.11747586",
       "evm": "0x211ec27f8b88d404fc2ad478430f24f82c60e6f9",
-      "decisions": "0.0.11747588"
+      "decisions": "0.0.11747588",
+      "erc8004AgentId": 511
     },
     {
       "label": "jingle",
@@ -126,7 +127,8 @@
       "label": "snowdrop",
       "account": "0.0.11747606",
       "evm": "0x86f402ed8e6d2bdf3310b739f9b0d8e4a50d847b",
-      "decisions": "0.0.11747610"
+      "decisions": "0.0.11747610",
+      "erc8004AgentId": 512
     }
   ],
   "epochs": {

@@ -43,7 +43,7 @@ bridge.
 | Inputs | Elves buy their inputs from other teams' testnet x402 sellers. When a seller is down (for example `vouch-price`), the elf refuses the job and does not charge the buyer. | Real suppliers, real failures. |
 | Uniswap pool | The fleet's ETH/USDC v4 pool on Sepolia is ours, seeded with about 18.5 USDC. Its price is ours, not a market's. The Trading API does not route through hooked pools yet, so checkout quotes fall back to the V4Quoter. | There is little Sepolia liquidity. See [FEEDBACK.md](FEEDBACK.md). |
 | Swap cap | One cap for the whole fleet (100 USDC per elf per epoch), not a gene. | The genome has no cap field. |
-| Identity | Elves have ENSv2 names with ENSIP-26, -28 and -31 records. Four of six own an ERC-8004 agent on Hedera testnet; holly and snowdrop lack HBAR for the gas. There is no ENSIP-25 record (the registrar cannot write that key) and no HCS-14 record. Tinsel also holds a stray duplicate, #506. | Fund holly and snowdrop; add the ENSIP-25 key to the registrar. |
+| Identity | Elves have ENSv2 names with ENSIP-26, -28 and -31 records. All six own an ERC-8004 agent on Hedera testnet. There is no ENSIP-25 record (the registrar cannot write that key) and no HCS-14 record. Tinsel also holds a stray duplicate, #506. | Add the ENSIP-25 key to the registrar. |
 | Registry sealing | `ElfRegistry` and `SantaRegistrar` are not sealed, so the admin could still register genesis elves. | We seal them once the fleet is final. |
 | Post-quantum | Hedera accounts cannot hold post-quantum keys, so the elves' funds stay protected by ECDSA. What post-quantum signatures protect is the books: who earned what. | See [docs/POST_QUANTUM.md](docs/POST_QUANTUM.md). |
 

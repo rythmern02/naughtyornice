@@ -265,8 +265,10 @@ Elf identities: each elf called `register(agentURI)` from its own key, 2026-12-0
 | jingle | 507 | `<fleet>/elves/jingle/registration.json` | `0x06a91977e3e49abd028f1ed58f4441b83a911da82f389b3f4b927ebcb8b36a82` |
 | mistle | 508 | `<fleet>/elves/mistle/registration.json` | `0x60c6567d2cddb6d9db116d628c52b3e0665ed7dc7cf6d652d9c2de9cce9aae48` |
 | pepper | 509 | `<fleet>/elves/pepper/registration.json` | `0x4c918c43d1b4f3b77d74ba6c2e4b40cb632d4d260778aec0d65d27af7d224d43` |
+| holly | 511 | `<fleet>/elves/holly/registration.json` | `0x44d04256c20cbaf067773ae62319f9c78d8d60102223e0e74e8ca80e2a451cda` |
+| snowdrop | 512 | `<fleet>/elves/snowdrop/registration.json` | `0x72fcb6e5e9fd92b16a791fad4abe608999687c48304f7e4608e0c07b18e67258` |
 
-Note: agentId 506 is a duplicate mint by tinsel (same URI), made when the first run failed on holly after tinsel's mint and the retry minted again (tx `0x0b90c5f9402f962be760ab13355573e531fbf08747db285f7198640613e3d1e6`). The registration file lists 505 only, so 506 does not verify. ERC-8004 has no burn; it is left as is. holly and snowdrop are not registered: they lack the HBAR for gas (about 0.39 HBAR per `register`).
+Note: agentId 506 is a duplicate mint by tinsel (same URI), made when the first run failed on holly after tinsel's mint and the retry minted again (tx `0x0b90c5f9402f962be760ab13355573e531fbf08747db285f7198640613e3d1e6`). The registration file lists 505 only, so 506 does not verify. ERC-8004 has no burn; it is left as is. holly and snowdrop registered later the same day, after the team sent each 10 testnet HBAR from the faucet (they had 0.05 and 0.27, under the ~0.39 HBAR `register` costs).
 
 Genesis registrations on `ElfRegistry` (`registerGenesis(namehash, evm, genomeHash, seedCap=0)`, 2026-12-05):
 
