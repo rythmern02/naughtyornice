@@ -56,14 +56,29 @@ export class MirrorLedgerSource implements LedgerSource {
     private readonly fetchImpl: typeof fetch = fetch,
   ) {}
 
+  /** GET with up to 4 attempts: network errors, timeouts, 429 and 5xx are retried with backoff. */
   private async get(path: string): Promise<unknown | null> {
-    const res = await this.fetchImpl(`${this.baseUrl}${path}`, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(20_000),
-    });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`mirror ${path}: HTTP ${res.status}`);
-    return res.json();
+    let last: unknown;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt > 0) await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
+      try {
+        const res = await this.fetchImpl(`${this.baseUrl}${path}`, {
+          headers: { accept: "application/json" },
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (res.status === 404) return null;
+        if (res.status === 429 || res.status >= 500) {
+          last = new Error(`mirror ${path}: HTTP ${res.status}`);
+          continue;
+        }
+        if (!res.ok) throw new Error(`mirror ${path}: HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        if (err instanceof Error && err.message.startsWith("mirror ")) throw err;
+        last = err;
+      }
+    }
+    throw last;
   }
 
   async *topicMessages(topicId: string, afterSeq = 0): AsyncIterable<TopicMessage> {

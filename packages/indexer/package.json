@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "reconcile": "node --env-file-if-exists=../../.env dist/cli/reconcile.js",
-    "index": "node --env-file-if-exists=../../.env dist/cli/index.js"
+    "index": "node --env-file-if-exists=../../.env dist/cli/index.js",
+    "ens-check": "node --env-file-if-exists=../../.env dist/cli/ens-check.js"
   },
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
