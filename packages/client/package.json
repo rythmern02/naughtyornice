@@ -15,6 +15,7 @@
     "test": "vitest run",
     "call": "node --env-file-if-exists=../../.env dist/cli/call.js",
     "load-test": "node --env-file-if-exists=../../.env dist/cli/load-test.js",
+    "shoppers": "node --env-file-if-exists=../../.env dist/cli/shoppers.js",
     "checkout-call": "node --env-file-if-exists=../../.env dist/cli/checkout-call.js"
   },
   "dependencies": {
