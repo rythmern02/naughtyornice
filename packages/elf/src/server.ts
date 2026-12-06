@@ -328,14 +328,13 @@ export function createElfApp(deps: ElfServerDeps): Express {
         agentRegistrationFile({
           name: deps.name,
           description:
-            `${svc.description} A self-funding NaughtyOrNice elf: it pays for its own inputs, ` +
+            `${svc.description.replace(/\.?$/, ".")} A self-funding NaughtyOrNice elf: it pays for its own inputs, ` +
             `keeps public books on HCS, and lives or dies by an epoch judge. ` +
             `Price ${deps.genome.price_usdc} USDC per call over x402 on ${deps.network}.`,
           image: `${site}/site/elf.svg`,
           services: [
             { name: "web", endpoint: `${deps.publicUrl}${svc.path}` },
             { name: "ENS", endpoint: deps.name, version: "v1" },
-            { name: "MCP", endpoint: "npx naughtyornice-mcp (stdio)", version: "2025-06-18" },
           ],
           active: deps.balance.mode !== "stopped",
           ...(identity.agentId !== undefined && {

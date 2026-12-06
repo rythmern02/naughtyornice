@@ -30,7 +30,8 @@ import { z } from "zod";
  *   payment-preference   ENSIP-31  its genome's pay_in (ERC-7930)
  *   accounts[296] (+consent)  ENSIP-28  its Hedera account's EVM alias, with an EIP-712 consent
  * The elf's Sepolia address is the same key as its Hedera ECDSA account, so it pays its own gas.
- *   pnpm -F @non/elf ens-publish [label ...] [--dry-run]
+ *   pnpm -F @non/elf ens-publish [label ...] [--dry-run] [--context-only]
+ * --context-only rewrites agent-context alone (after the card changed, e.g. an ERC-8004 agentId).
  */
 const Env = z.object({
   SEPOLIA_RPC_URL: z.url(),
@@ -44,6 +45,7 @@ const Env = z.object({
 const env = Env.parse(process.env);
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
+const contextOnly = args.includes("--context-only");
 const only = new Set(args.filter((a) => !a.startsWith("--")));
 const HEDERA_CHAIN = 296;
 
@@ -98,7 +100,7 @@ for (const row of fleet) {
       expiresAt,
     },
   });
-  const writes: Array<{ fn: "setText" | "setData"; key: string; value: string }> = [
+  const all: Array<{ fn: "setText" | "setData"; key: string; value: string }> = [
     { fn: "setText", key: ENS_KEYS.context, value: canonicalJson(card as never) },
     { fn: "setText", key: ENS_KEYS.endpoint, value: `${base}/${card.service}` },
     { fn: "setData", key: ENS_KEYS.paymentPreference, value: genome.pay_in },
@@ -114,6 +116,7 @@ for (const row of fleet) {
     },
   ];
 
+  const writes = contextOnly ? all.filter((w) => w.key === ENS_KEYS.context) : all;
   console.log(`${row.name} (resolver ${resolver}, signer ${account.address})`);
   if (dryRun) {
     for (const w of writes) {

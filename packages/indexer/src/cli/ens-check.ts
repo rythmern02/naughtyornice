@@ -11,7 +11,7 @@ import {
   parseAbi,
   toBytes,
 } from "viem";
-import { sepolia } from "viem/chains";
+import { hederaTestnet, sepolia } from "viem/chains";
 import { z } from "zod";
 
 /**
@@ -21,12 +21,15 @@ import { z } from "zod";
  *   non.genome  = hash of fleet/genomes/<label>.json
  *   non.status  = the last bridged verdict word (or NEWBORN)
  *   agent-endpoint[web], written by the elf itself
+ *   agent-context.erc8004 (when the elf has one): its ERC-8004 agent on Hedera is owned by the
+ *     elf's own account and points at the same agentURI (docs/IDENTITY.md)
  * Read-only; needs no key.  pnpm -F @non/indexer ens-check
  */
 const Env = z.object({
   SEPOLIA_RPC_URL: z.url(),
   SANTA_REGISTRAR_ADDRESS: z.string().regex(/^0x[0-9a-fA-F]{40}$/),
   UNIVERSAL_RESOLVER: z.string().default("0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe"),
+  HEDERA_TESTNET_RPC_URL: z.url().default("https://testnet.hashio.io/api"),
   FLEET_PATH: z.string().default("../../fleet/elves.json"),
   GENOME_DIR: z.string().default("../../fleet/genomes"),
 });
@@ -36,6 +39,49 @@ const registrar = parseAbi([
   "function elfOf(bytes32) view returns (address account, address resolver, uint8 status, string verdict)",
   "function elfName(string label) view returns (bytes)",
 ]);
+const hedera = createPublicClient({
+  chain: hederaTestnet,
+  transport: http(env.HEDERA_TESTNET_RPC_URL),
+});
+const identity = parseAbi([
+  "function ownerOf(uint256 tokenId) view returns (address)",
+  "function tokenURI(uint256 tokenId) view returns (string)",
+]);
+
+/** The elf's ERC-8004 binding, as its own card in ENS states it; null if it has none. */
+async function checkIdentity(context: string, account: string): Promise<string | null> {
+  let card: { erc8004?: { agentRegistry?: string; agentId?: number; agentURI?: string } };
+  try {
+    card = JSON.parse(context);
+  } catch {
+    return "agent-context is not JSON";
+  }
+  const id = card.erc8004;
+  if (!id) return null;
+  const m = /^eip155:(\d+):(0x[0-9a-fA-F]{40})$/.exec(id.agentRegistry ?? "");
+  if (!m || m[1] !== String(hederaTestnet.id) || id.agentId === undefined)
+    return `erc8004 ${id.agentRegistry} is not a Hedera testnet registry`;
+  const registry = m[2] as Hex;
+  const agentId = BigInt(id.agentId);
+  const [owner, uri] = await Promise.all([
+    hedera.readContract({
+      address: registry,
+      abi: identity,
+      functionName: "ownerOf",
+      args: [agentId],
+    }),
+    hedera.readContract({
+      address: registry,
+      abi: identity,
+      functionName: "tokenURI",
+      args: [agentId],
+    }),
+  ]);
+  if (owner.toLowerCase() !== account.toLowerCase()) return `erc8004 #${agentId} owner ${owner}`;
+  if (uri !== id.agentURI) return `erc8004 #${agentId} uri ${uri}`;
+  return null;
+}
+
 const ur = parseAbi(["function resolve(bytes name, bytes data) view returns (bytes, address)"]);
 const records = parseAbi([
   "function addr(bytes32 node) view returns (address)",
@@ -74,6 +120,10 @@ for (const { name } of fleet) {
   const genome = await resolve(dns, "text", [node, "non.genome"]);
   const verdict = await resolve(dns, "text", [node, "non.status"]);
   const endpoint = await resolve(dns, "text", [node, "agent-endpoint[web]"]);
+  const context = await resolve(dns, "text", [node, "agent-context"]);
+  const idProblem = await checkIdentity(context, account);
+  const agentId = (JSON.parse(context || "{}") as { erc8004?: { agentId?: number } }).erc8004
+    ?.agentId;
   const expected = genomeHash(
     Genome.parse(JSON.parse(readFileSync(`${env.GENOME_DIR}/${label}.json`, "utf8"))),
   );
@@ -82,10 +132,11 @@ for (const { name } of fleet) {
     addr.toLowerCase() === account.toLowerCase() ? null : `addr ${addr} != ${account}`,
     genome.toLowerCase() === expected.toLowerCase() ? null : `non.genome ${genome} != ${expected}`,
     verdict ? null : "no non.status",
+    idProblem,
   ].filter(Boolean);
   if (problems.length) bad += 1;
   console.log(
-    `${problems.length ? "FAIL" : "OK  "} ${name.padEnd(34)} addr ${addr} status ${verdict.padEnd(8)} ${endpoint}${problems.length ? `  <- ${problems.join("; ")}` : ""}`,
+    `${problems.length ? "FAIL" : "OK  "} ${name.padEnd(34)} addr ${addr} status ${verdict.padEnd(8)} erc8004 ${agentId === undefined ? "-  " : `#${agentId}`} ${endpoint}${problems.length ? `  <- ${problems.join("; ")}` : ""}`,
   );
 }
 console.log(bad === 0 ? `ens OK: ${fleet.length} elves resolve` : `ens FAIL: ${bad} elves`);

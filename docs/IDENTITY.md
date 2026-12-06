@@ -14,7 +14,7 @@ An elf has two public identities, and each one points at the other.
   address, the account its x402 payments go to. Santa holds no key over it.
 - **agentURI** is the elf's registration file,
   `<fleet>/elves/<label>/registration.json` (type `…eip-8004#registration-v1`). It lists:
-  - its services: the x402 endpoint, its ENS name and the MCP server;
+  - its services: the x402 endpoint and its ENS name;
   - `x402Support: true`;
   - `active`, which is false once the elf's balance monitor has stopped it;
   - `registrations: [{ agentId, agentRegistry: "eip155:296:0x8004A818…" }]`, which binds the file
