@@ -1,6 +1,7 @@
 import { type ChildProcess, fork } from "node:child_process";
 import { readFileSync } from "node:fs";
 import http from "node:http";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ElfName, HederaEntityId } from "@non/shared";
 import type { Address } from "viem";
@@ -88,8 +89,14 @@ function main() {
       SEPOLIA_USDC_ADDRESS: z.string().default("0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"),
       V4_QUOTER_ADDRESS: z.string().default("0x68aFa8b853cAa7a2D40B0F6AEE5C4DbC147C8244"),
       UNISWAP_API_KEY: z.string().optional(),
+      SITE_DIR: z.string().default("site"),
+      JUDGE_CONFIG_PATH: z.string().default("fleet/judge.json"),
     })
     .parse(process.env);
+  const site = siteFiles(env.SITE_DIR, {
+    "/fleet/judge.json": env.JUDGE_CONFIG_PATH,
+    "/fleet/elves.json": env.FLEET_PATH,
+  });
   /** GET /checkout/quote?tokenIn=0x…&usdcOut=<atomic>&swapper=0x… (backend-only Trading API). */
   const serveQuote = async (url: string, res: http.ServerResponse) => {
     const json = (code: number, body: unknown) => {
@@ -164,7 +171,24 @@ function main() {
   let stopping = false;
   const server = http.createServer((req, res) => {
     const url = req.url ?? "/";
-    if (url === "/" || url === "/healthz") {
+    const path = url.split("?")[0] as string;
+    const wantsHtml = (req.headers.accept ?? "").includes("text/html");
+    const page =
+      path === "/" && wantsHtml
+        ? site.get("/")
+        : path === "/proof"
+          ? site.get("/proof")
+          : site.get(path);
+    if (page && req.method === "GET") {
+      res.writeHead(200, {
+        "content-type": page.type,
+        "cache-control": "public, max-age=60",
+        "x-content-type-options": "nosniff",
+      });
+      res.end(page.body);
+      return;
+    }
+    if (path === "/" || path === "/healthz") {
       const elves = [...workers.entries()].map(([label, w]) => ({
         label,
         up: w.child !== null,
@@ -211,6 +235,39 @@ function main() {
   };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
+}
+
+const TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+};
+
+/**
+ * The public site (site/): a fixed set of files read once at start, so no request path ever
+ * reaches the filesystem. "/" (for browsers) and "/proof" map to their pages; the judge config and
+ * fleet registry are served too, since the pages and any verifier read them.
+ */
+export function siteFiles(dir: string, extra: Record<string, string>) {
+  const files = new Map<string, { type: string; body: Buffer }>();
+  const add = (route: string, file: string) => {
+    try {
+      const ext = file.slice(file.lastIndexOf("."));
+      files.set(route, {
+        type: TYPES[ext] ?? "application/octet-stream",
+        body: readFileSync(file),
+      });
+    } catch {
+      // a missing site file only removes that page
+    }
+  };
+  for (const f of ["index.html", "proof.html", "app.js", "style.css", "deployments.json"])
+    add(`/site/${f}`, join(dir, f));
+  add("/", join(dir, "index.html"));
+  add("/proof", join(dir, "proof.html"));
+  for (const [route, file] of Object.entries(extra)) add(route, file);
+  return files;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

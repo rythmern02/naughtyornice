@@ -1,0 +1,127 @@
+{
+  "note": "Every live NaughtyOrNice deployment, for the /proof page and the MCP server. Source of truth with sources and dates: docs/ADDRESSES.md.",
+  "hedera": {
+    "network": "testnet",
+    "mirror": "https://testnet.mirrornode.hedera.com",
+    "explorer": "https://hashscan.io/testnet",
+    "topics": {
+      "ledger": "0.0.11746835",
+      "santa": "0.0.11748740"
+    },
+    "contracts": [
+      {
+        "name": "SantaEpoch (production clock)",
+        "id": "0.0.11749051",
+        "evm": "0xAC7CDc545c5622e07FcBbe743CeDB81279286Fc3",
+        "what": "Opens and closes 6-hour epochs; each close schedules the next with HIP-1215, so no keeper"
+      },
+      {
+        "name": "ElfRegistry",
+        "id": "0.0.11749066",
+        "evm": "0xE7A010589EDF7fb1E69afA6C2822B821475c725f",
+        "what": "Elves, genome hashes, prunes and births"
+      },
+      {
+        "name": "SantaVault",
+        "id": "0.0.11749070",
+        "evm": "0x6959b5BF4bFCd5Bf58775e326825D2e05B136522",
+        "what": "Holds swept treasuries and seed capital for children"
+      },
+      {
+        "name": "VerdictBridge",
+        "id": "0.0.11750621",
+        "evm": "0x700458797F2232034F3A3Bd906F5bE4fcc8cCbca",
+        "what": "Sends each verdict to Sepolia over Chainlink CCIP"
+      }
+    ],
+    "accounts": [
+      {
+        "name": "Santa operator",
+        "id": "0.0.11748637"
+      },
+      {
+        "name": "x402 fee payer (ours)",
+        "id": "0.0.11746797"
+      }
+    ]
+  },
+  "sepolia": {
+    "chainId": 11155111,
+    "explorer": "https://sepolia.etherscan.io",
+    "contracts": [
+      {
+        "name": "SantaRegistrar",
+        "evm": "0x7555D9545A9B203Feef2FdDA8Ff835c080396C5D",
+        "what": "Owns elves.naughtyornice.eth; applies verdicts to the elves' names"
+      },
+      {
+        "name": "VerdictReceiver",
+        "evm": "0xcad65FEebC4C2a4E1aC31a2AF76eF3fC24FE8C50",
+        "what": "CCIP receiver for verdicts from Hedera"
+      },
+      {
+        "name": "elves.naughtyornice.eth registry",
+        "evm": "0x2c67588dBF5061578388e5593421d04617A91A7c",
+        "what": "ENSv2 subregistry of living elves"
+      },
+      {
+        "name": "graveyard.naughtyornice.eth registry",
+        "evm": "0x146528e2E97E5AeF01A0A6300116e34F90D79F46",
+        "what": "ENSv2 subregistry of pruned elves"
+      },
+      {
+        "name": "ElfGateHook",
+        "evm": "0xb9d7FC1068b8D205F5C3Ee1132f9B51594612ac0",
+        "what": "Uniswap v4 hook: pruned elves cannot swap; fees by verdict"
+      },
+      {
+        "name": "ElfCheckout",
+        "evm": "0x2a0A9fffc41866a70999460a77AA4ef48eEBF8A3",
+        "what": "Pay any elf in ETH or USDC; swapped through the fleet pool in one transaction"
+      }
+    ]
+  },
+  "elves": [
+    {
+      "label": "tinsel",
+      "account": "0.0.11746790",
+      "evm": "0xb305d565e08f2d6499584502dd7566050ae52032",
+      "decisions": "0.0.11747471"
+    },
+    {
+      "label": "holly",
+      "account": "0.0.11747586",
+      "evm": "0x211ec27f8b88d404fc2ad478430f24f82c60e6f9",
+      "decisions": "0.0.11747588"
+    },
+    {
+      "label": "jingle",
+      "account": "0.0.11747589",
+      "evm": "0x198e02adb34b0d1ef579f83d35c948f9bce56de8",
+      "decisions": "0.0.11747591"
+    },
+    {
+      "label": "mistle",
+      "account": "0.0.11747595",
+      "evm": "0x6c85fb41872033313657c8fe3f1743f7a943a3b4",
+      "decisions": "0.0.11747601"
+    },
+    {
+      "label": "pepper",
+      "account": "0.0.11747602",
+      "evm": "0xdc05e9332091c9a8282905a94249d201aabbf6f4",
+      "decisions": "0.0.11747604"
+    },
+    {
+      "label": "snowdrop",
+      "account": "0.0.11747606",
+      "evm": "0x86f402ed8e6d2bdf3310b739f9b0d8e4a50d847b",
+      "decisions": "0.0.11747610"
+    }
+  ],
+  "epochs": {
+    "genesisUnix": 1796479722,
+    "seconds": 21600
+  },
+  "excludedPayers": "fleet/judge.json"
+}

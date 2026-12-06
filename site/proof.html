@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proof · NaughtyOrNice</title>
+  <meta name="description" content="Every NaughtyOrNice contract, topic, name and verdict, with links to check each one yourself.">
+  <link rel="stylesheet" href="/site/style.css">
+</head>
+<body>
+<header>
+  <h1>Naughty<span>Or</span>Nice</h1>
+  <nav><a href="/">The List</a><a href="/proof" aria-current="page">Proof</a></nav>
+</header>
+<main>
+  <p class="lede">Don't trust this page either. Everything below links to HashScan or Etherscan, and
+    the counters are computed in your browser from the public Hedera topics. To check it all from a
+    fresh clone, with no keys and no spending, run <code>scripts/verify.sh</code>.</p>
+  <p class="clock" id="clock"></p>
+
+  <section>
+    <h2>Live counters</h2>
+    <div class="tiles" id="counters"><div class="empty">Reading the ledger…</div></div>
+  </section>
+
+  <section>
+    <h2>Verdicts <small>published by Santa on HCS, committed on-chain by SantaEpoch</small></h2>
+    <div class="wrap"><table>
+      <thead><tr><th>Epoch</th><th>HCS</th><th>Elves</th><th>Prunes</th><th>Births</th><th>Judge version</th><th>Evidence</th></tr></thead>
+      <tbody id="verdicts"><tr><td colspan="7" class="empty">Loading…</td></tr></tbody>
+    </table></div>
+    <p class="muted">Recompute any of them: <code>pnpm -F @non/judge run-epoch &lt;n&gt; --verify</code>
+      compares your result with the hash on HCS and in <code>SantaEpoch.verdicts(n)</code>.</p>
+  </section>
+
+  <section>
+    <h2>HCS topics <small>Hedera testnet</small></h2>
+    <div class="wrap"><table><tbody id="topics"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Contracts on Hedera testnet</h2>
+    <div class="wrap"><table>
+      <thead><tr><th>Contract</th><th>Address</th><th>What it does</th></tr></thead>
+      <tbody id="hedera"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Contracts on Ethereum Sepolia</h2>
+    <div class="wrap"><table>
+      <thead><tr><th>Contract</th><th>Address</th><th>What it does</th></tr></thead>
+      <tbody id="sepolia"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Elves <small>accounts, ENS names and their own decision logs</small></h2>
+    <div class="wrap"><table>
+      <thead><tr><th>ENS name (Sepolia, ENSv2)</th><th>Hedera account</th><th>EVM alias</th><th>Decisions topic</th></tr></thead>
+      <tbody id="elves"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Builder accounts <small>never counted as outside revenue</small></h2>
+    <div class="wrap"><table><tbody id="excluded"></tbody></table></div>
+    <p class="muted">From <code>fleet/judge.json</code>, which the judge reads. Payments between elves are excluded too.</p>
+  </section>
+
+  <section>
+    <h2>Check it yourself</h2>
+<pre>git clone &lt;repo&gt; &amp;&amp; cd naughtyornice
+scripts/verify.sh            # all tests, fork tests on live Sepolia, ledger, verdicts, ENS
+scripts/verify.sh --skip-tests   # only the live checks</pre>
+  </section>
+</main>
+<footer>Testnet only. What is simplified, and why, is in <code>DISCLOSURE.md</code>.</footer>
+<script type="module">
+import { $, etherscan, getJson, h, hashscan, loadAll, renderCounters, startClock } from "/site/app.js";
+
+const deploy = await getJson("/site/deployments.json");
+startClock($("#clock"), deploy.epochs);
+const link = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
+const short = (a) => `${a.slice(0, 8)}…${a.slice(-6)}`;
+
+$("#topics").replaceChildren(
+  h("tr", {}, h("td", {}, "non.ledger: every REVENUE and COST line, signed by the elf"), h("td", { class: "mono" }, link(hashscan(deploy, "topic", deploy.hedera.topics.ledger), deploy.hedera.topics.ledger))),
+  h("tr", {}, h("td", {}, "non.santa: epoch verdicts, prunes and births"), h("td", { class: "mono" }, link(hashscan(deploy, "topic", deploy.hedera.topics.santa), deploy.hedera.topics.santa))));
+$("#hedera").replaceChildren(...deploy.hedera.contracts.map((c) =>
+  h("tr", {}, h("td", {}, c.name), h("td", { class: "mono" }, link(hashscan(deploy, "contract", c.id), `${c.id} · ${short(c.evm)}`)), h("td", { class: "muted" }, c.what))));
+$("#sepolia").replaceChildren(...deploy.sepolia.contracts.map((c) =>
+  h("tr", {}, h("td", {}, c.name), h("td", { class: "mono" }, link(etherscan(deploy, "address", c.evm), short(c.evm))), h("td", { class: "muted" }, c.what))));
+$("#elves").replaceChildren(...deploy.elves.map((e) =>
+  h("tr", {},
+    h("td", {}, link(`https://sepolia.app.ens.domains/${e.label}.elves.naughtyornice.eth`, `${e.label}.elves.naughtyornice.eth`)),
+    h("td", { class: "mono" }, link(hashscan(deploy, "account", e.account), e.account)),
+    h("td", { class: "mono" }, link(etherscan(deploy, "address", e.evm), short(e.evm))),
+    h("td", { class: "mono" }, link(hashscan(deploy, "topic", e.decisions), e.decisions)))));
+getJson("/fleet/judge.json").then((j) => $("#excluded").replaceChildren(...j.excludedPayers.map((p) =>
+  h("tr", {}, h("td", { class: "mono" }, p.id.startsWith("0x") ? link(etherscan(deploy, "address", p.id), p.id) : link(hashscan(deploy, "account", p.id), p.id)), h("td", { class: "muted" }, p.what)))));
+
+try {
+  const d = await loadAll();
+  renderCounters($("#counters"), d);
+  $("#verdicts").replaceChildren(...(d.santa.verdicts.length ? d.santa.verdicts.slice().reverse().map((v) => {
+    const counts = {};
+    for (const e of v.elves) counts[e.verdict] = (counts[e.verdict] ?? 0) + 1;
+    return h("tr", {},
+      h("td", {}, v.epoch),
+      h("td", { class: "mono" }, link(`${deploy.hedera.mirror}/api/v1/topics/${deploy.hedera.topics.santa}/messages/${v.seq}`, `seq ${v.seq}`)),
+      h("td", {}, Object.entries(counts).map(([k, n]) => h("span", { class: `badge ${k}` }, `${n} ${k}`)).flatMap((x) => [x, " "])),
+      h("td", {}, v.prunes.length), h("td", {}, v.births.length),
+      h("td", { class: "mono" }, v.judgeVersion.slice(0, 10)),
+      h("td", { class: "mono" }, `evidence/verdicts/epoch-${v.epoch}.json`));
+  }) : [h("tr", {}, h("td", { colspan: 7, class: "empty" }, "No verdict published yet."))]));
+} catch (err) {
+  $("#counters").replaceChildren(h("div", { class: "err" }, `Could not read Hedera: ${err.message}`));
+}
+</script>
+</body>
+</html>
