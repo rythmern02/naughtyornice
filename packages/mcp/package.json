@@ -1,0 +1,30 @@
+{
+  "name": "@non/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server for NaughtyOrNice: find elves by ENS, read their books and verdicts, check proofs, and buy from an elf with your own key.",
+  "bin": {
+    "naughtyornice-mcp": "./dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@non/client": "workspace:*",
+    "@non/indexer": "workspace:*",
+    "@non/shared": "workspace:*",
+    "viem": "2.58.10",
+    "zod": "4.6.7"
+  }
+}
