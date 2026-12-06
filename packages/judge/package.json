@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "run-epoch": "node --env-file-if-exists=../../.env dist/cli/run.js",
-    "bridge-epoch": "node --env-file-if-exists=../../.env dist/cli/bridge.js"
+    "bridge-epoch": "node --env-file-if-exists=../../.env dist/cli/bridge.js",
+    "santa-loop": "node --env-file-if-exists=../../.env dist/cli/loop.js"
   },
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
