@@ -1,0 +1,106 @@
+{
+  "hash": "0xa4b0ca283ccc1d98603c0ec376673b030cde7512c23a2569b103d680ed8b1f00",
+  "scoresHash": "0xa4b0ca283ccc1d98603c0ec376673b030cde7512c23a2569b103d680ed8b1f00",
+  "verdict": {
+    "v": 1,
+    "type": "EPOCH_VERDICT",
+    "epoch": 3,
+    "judgeVersion": "ca0b6ca37621939ddb8ce7217f68f7754193b4c2",
+    "window": {
+      "from": "1796544522.000000000",
+      "to": "1796566122.000000000"
+    },
+    "ledgerTopic": "0.0.11746835",
+    "elves": [
+      {
+        "elf": "holly.elves.naughtyornice.eth",
+        "age": 4,
+        "revenueExt": "0.000000",
+        "cost": "0.149000",
+        "capital": "3.676333",
+        "payers": 0,
+        "fitness": "-0.040529",
+        "verdict": "NEUTRAL",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "jingle.elves.naughtyornice.eth",
+        "age": 4,
+        "revenueExt": "0.000000",
+        "cost": "0.084000",
+        "capital": "1.111416",
+        "payers": 0,
+        "fitness": "-0.075579",
+        "verdict": "NEUTRAL",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "age": 4,
+        "revenueExt": "0.000000",
+        "cost": "0.000000",
+        "capital": "1.189000",
+        "payers": 0,
+        "fitness": "0.000000",
+        "verdict": "NEUTRAL",
+        "flags": []
+      },
+      {
+        "elf": "pepper.elves.naughtyornice.eth",
+        "age": 4,
+        "revenueExt": "0.000000",
+        "cost": "0.096000",
+        "capital": "2.685833",
+        "payers": 0,
+        "fitness": "-0.035743",
+        "verdict": "NAUGHTY",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "snowdrop.elves.naughtyornice.eth",
+        "age": 4,
+        "revenueExt": "0.000000",
+        "cost": "0.114000",
+        "capital": "3.620333",
+        "payers": 0,
+        "fitness": "-0.031488",
+        "verdict": "NAUGHTY",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      },
+      {
+        "elf": "tinsel.elves.naughtyornice.eth",
+        "age": 4,
+        "revenueExt": "0.000000",
+        "cost": "0.006000",
+        "capital": "4.913666",
+        "payers": 0,
+        "fitness": "-0.001221",
+        "verdict": "NEUTRAL",
+        "flags": [
+          "EXCLUDED_PAYER:0.0.11746976"
+        ]
+      }
+    ],
+    "prunes": [
+      {
+        "elf": "pepper.elves.naughtyornice.eth",
+        "reason": "NEGATIVE_FITNESS"
+      },
+      {
+        "elf": "snowdrop.elves.naughtyornice.eth",
+        "reason": "NEGATIVE_FITNESS"
+      }
+    ],
+    "births": []
+  },
+  "children": [],
+  "linesJudged": 229
+}

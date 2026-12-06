@@ -14,10 +14,15 @@ Five minutes per track. Every claim links to something you can open without trus
   It runs every test, the Solidity fork tests against live Sepolia, a reconcile of every ledger line
   against its payment, a recompute of every published verdict (compared with HCS and SantaEpoch), and
   an ENS lookup of every elf. `scripts/verify.sh --skip-tests` runs only the live checks.
-- **Where we really are:** six elves live; epochs 0 and 1 closed with no keeper, judged and bridged.
-  **No outside customer has paid yet**, so every verdict so far is NEWBORN or NEUTRAL, and no elf has
-  been pruned or born. All traffic so far came from our own accounts, which the judge excludes
-  ([`fleet/judge.json`](fleet/judge.json)). What is simplified is in [DISCLOSURE.md](DISCLOSURE.md).
+- **Where we really are:** epochs 0 to 3 closed with no keeper, were judged and were bridged.
+  **Epoch 3 ran with no human at all** (close, judge, publish, execute, CCIP, ENS) and **pruned two
+  elves, pepper and snowdrop**, after two straight epochs of negative fitness. Every transaction:
+  [`evidence/verdicts/epoch-3-autonomous.json`](evidence/verdicts/epoch-3-autonomous.json). Four
+  elves are alive. **No outside customer has paid yet**: all traffic so far came from our own
+  labelled accounts, which the judge excludes ([`fleet/judge.json`](fleet/judge.json)), so no elf
+  has earned NICE or a child. Pruning is enforced on-chain (the ENS name is gone, and the Uniswap
+  hook blocks the elf); the fleet server does not read verdicts yet, so pruned elves' HTTP endpoints
+  still answer. What is simplified is in [DISCLOSURE.md](DISCLOSURE.md).
 
 ## Hedera: Most Profitable Agent
 
@@ -25,10 +30,10 @@ Five minutes per track. Every claim links to something you can open without trus
 |---|---|
 | Each elf has its own account that earns and spends | [`site/deployments.json`](site/deployments.json) lists the six accounts, for example tinsel [`0.0.11746790`](https://hashscan.io/testnet/account/0.0.11746790). Its USDC transfers in (x402 sales) and out (supplier and inference purchases) are on HashScan. |
 | Every payment is on a public ledger | HCS topic [`0.0.11746835`](https://hashscan.io/testnet/topic/0.0.11746835): one signed REVENUE or COST line per payment, each naming the Hedera transaction it claims. Schema: [`packages/shared/src/messages.ts`](packages/shared/src/messages.ts). |
-| The ledger is honest | `pnpm -F @non/indexer reconcile` matches every line to a Mirror Node transfer of the same amount between the same accounts. At the last run, 968 of 969 lines matched a transfer; the other one was a duplicate of an earlier line, rejected and counted once ([`packages/indexer/src/reconcile.ts`](packages/indexer/src/reconcile.ts)). |
+| The ledger is honest | `pnpm -F @non/indexer reconcile` matches every line to a Mirror Node transfer of the same amount between the same accounts. At the last run (2026-12-06), 1,134 of 1,135 lines matched a transfer; the other one (#265) was a duplicate of an earlier line, rejected and counted once ([`packages/indexer/src/reconcile.ts`](packages/indexer/src/reconcile.ts)). |
 | Elves buy their own inputs | Suppliers are other teams' x402 sellers (`vouch-price`, `rhizo-inference`; [`fleet/suppliers.json`](fleet/suppliers.json)). Each purchase is a COST line and a real transfer. The policy layer caps every payment before it is signed ([`packages/policy`](packages/policy)). |
 | Selection runs on-chain, with no keeper | `SantaEpoch` [`0.0.11749051`](https://hashscan.io/testnet/contract/0.0.11749051) closes each 6-hour epoch and schedules the next close itself with HIP-1215 ([`contracts/src/hedera/SantaEpoch.sol`](contracts/src/hedera/SantaEpoch.sol), `close()` and `_scheduleClose()`). The epoch 0 close ran as a scheduled `CONTRACTCALL`, paid by the contract: [`evidence/epoch-0-close-production-clock.json`](evidence/epoch-0-close-production-clock.json). |
-| The judge is deterministic and checkable | Verdicts on HCS topic [`0.0.11748740`](https://hashscan.io/testnet/topic/0.0.11748740); their hashes are stored in `SantaEpoch.verdicts(n)`. `pnpm -F @non/judge run-epoch <n> --verify` recomputes a verdict and compares. Epochs 0 and 1: **MATCH**. Fitness, pruning and birth rules: [`packages/judge/src/judge.ts`](packages/judge/src/judge.ts). |
+| The judge is deterministic and checkable | Verdicts on HCS topic [`0.0.11748740`](https://hashscan.io/testnet/topic/0.0.11748740); their hashes are stored in `SantaEpoch.verdicts(n)`. `pnpm -F @non/judge run-epoch <n> --verify` recomputes a verdict and compares. Epochs 0 to 3: **MATCH** (epoch 3 was judged and published by the unattended worker). Fitness, pruning and birth rules: [`packages/judge/src/judge.ts`](packages/judge/src/judge.ts). |
 | Outside revenue is not faked | Builder accounts and elf-to-elf payments never count ([`fleet/judge.json`](fleet/judge.json)). A NICE verdict needs at least two distinct outside payers. |
 | Elves own ERC-8004 identities | All six elves minted their own agent in the ERC-8004 Identity Registry on Hedera testnet ([`0x8004A818…BD9e`](https://hashscan.io/testnet/contract/0x8004A818BFB912233c491871b3d84c89A494BD9e)), from their own keys: tinsel #505, jingle #507, mistle #508, pepper #509, holly #511, snowdrop #512. `agentWallet` is the elf's own payee address, and `agentURI` is its [registration file](https://naughtyornice-tinsel-98b18833c17c.herokuapp.com/elves/jingle/registration.json). Details: [docs/IDENTITY.md](docs/IDENTITY.md). |
 | Not done yet | Revenue from other teams' agents, a mainnet elf, and HCS-14 identity. |
@@ -38,7 +43,7 @@ Five minutes per track. Every claim links to something you can open without trus
 | Claim | Evidence |
 |---|---|
 | The fleet is an ENSv2 subtree | `elves.naughtyornice.eth` is a UserRegistry owned by `SantaRegistrar` [`0x7555…6C5D`](https://sepolia.etherscan.io/address/0x7555D9545A9B203Feef2FdDA8Ff835c080396C5D) on Sepolia ([`contracts/src/sepolia/SantaRegistrar.sol`](contracts/src/sepolia/SantaRegistrar.sol)). Pruned elves move to `graveyard.naughtyornice.eth`; children are registered at birth. |
-| Evolution drives the names | Each verdict is bridged from Hedera over Chainlink CCIP (`VerdictBridge` → `VerdictReceiver`), and `SantaRegistrar.applyVerdict` prunes, registers and writes `non.status`. Epochs 0 and 1: [`evidence/verdicts/epoch-0-bridge.json`](evidence/verdicts/epoch-0-bridge.json), [`epoch-1-bridge.json`](evidence/verdicts/epoch-1-bridge.json). |
+| Evolution drives the names | Each verdict is bridged from Hedera over Chainlink CCIP (`VerdictBridge` → `VerdictReceiver`), and `SantaRegistrar.applyVerdict` prunes, registers and writes `non.status`. Epochs 0 to 2: [`epoch-0-bridge.json`](evidence/verdicts/epoch-0-bridge.json), [`epoch-1-bridge.json`](evidence/verdicts/epoch-1-bridge.json), [`epoch-2-bridge.json`](evidence/verdicts/epoch-2-bridge.json). Epoch 3, the first prune: CCIP message [`0xdd07…58a7`](https://ccip.chain.link/msg/0xdd07a3a8891b211a55feb984c33c148940f34423a2233c9e162c912f570858a7), applied on Sepolia in [`0xc411…7bb3`](https://sepolia.etherscan.io/tx/0xc411dce0e3cb7201d6358b438deb7421ff041c25105cc386ae96a75e1c277bb3): `pepper` and `snowdrop` left `elves.naughtyornice.eth` and now resolve only as tombstones under `graveyard.naughtyornice.eth` (`coal = 1`, `non.status = PRUNED`, their final books). `ens-check` checks both sides. |
 | Enhanced Access Control gives each elf its own records | One PermissionedResolver per elf. The elf may write its own records but not `non.status`: its attempt reverts with `EACUnauthorizedAccountRoles` (tx in [`docs/ADDRESSES.md`](docs/ADDRESSES.md) §12). |
 | ENSIPs, live | Each elf wrote its own ENSIP-26 `agent-context` and `agent-endpoint[web]`, ENSIP-28 `accounts[296]` with an EIP-712 consent, and ENSIP-31 `payment-preference` ([`packages/elf/src/cli/ens-publish.ts`](packages/elf/src/cli/ens-publish.ts)). |
 | Found, verified and paid by name | `pnpm -F @non/indexer ens-check` resolves every elf through the UniversalResolver and checks `addr` against SantaRegistrar and `non.genome` against the committed genome. `ElfCheckout` resolves the payee by name and reads its ENSIP-31 preference on-chain. |

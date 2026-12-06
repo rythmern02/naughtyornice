@@ -1,0 +1,55 @@
+{
+  "what": "Epoch 3, run end to end with no human: closed by a HIP-1215 scheduled call, judged, published, executed on Hedera, bridged over Chainlink CCIP and applied to ENSv2 on Sepolia by the santa-loop worker on Heroku. The verdict pruned pepper and snowdrop (fitness negative two epochs running).",
+  "epoch": 3,
+  "window": { "from": "1796544522", "to": "1796566122" },
+  "matchedUsdcLines": 229,
+  "verdictHash": "0xa4b0ca283ccc1d98603c0ec376673b030cde7512c23a2569b103d680ed8b1f00",
+  "actionsHash": "0xe4d60230d359be2597958b286cdf2a14df7e39b13bf2a3433eca882ef807b935",
+  "actions": { "prunes": ["pepper", "snowdrop"], "births": [], "statusUpdates": 4 },
+  "steps": [
+    {
+      "step": "close (HIP-1215 scheduled CONTRACTCALL, 5 s after the boundary)",
+      "chain": "hedera-testnet",
+      "consensusTimestamp": "1796566127.046482208",
+      "transactionId": "0.0.7314364-1796490961-185327838",
+      "url": "https://hashscan.io/testnet/transaction/1796566127.046482208"
+    },
+    {
+      "step": "verdict published to HCS (topic 0.0.11748740, sequences 7 and 8)",
+      "chain": "hedera-testnet",
+      "consensusTimestamp": "1796566219.140728104",
+      "url": "https://hashscan.io/testnet/topic/0.0.11748740"
+    },
+    {
+      "step": "SantaEpoch.publishVerdict(3)",
+      "chain": "hedera-testnet",
+      "hash": "0xf596fbfd428b6753cd7bb7b2a9e73a7f08c483d0f13ff186286fd2667e70a602",
+      "consensusTimestamp": "1796566220.579654144",
+      "url": "https://hashscan.io/testnet/transaction/1796566220.579654144"
+    },
+    {
+      "step": "SantaEpoch.executeVerdict(3), after the challenge window",
+      "chain": "hedera-testnet",
+      "hash": "0x65571c9bce8410bc880398d061f028dc4f1580922ad303913b28598d3af16ac9",
+      "consensusTimestamp": "1796566890.186840190",
+      "url": "https://hashscan.io/testnet/transaction/1796566890.186840190"
+    },
+    {
+      "step": "VerdictBridge sends (epoch, verdictHash, actionsHash) over CCIP",
+      "chain": "hedera-testnet",
+      "hash": "0xafb86b29941c270769370a8746a56b168bfb3682af5419eef8176e926ed604f0",
+      "consensusTimestamp": "1796566952.278859104",
+      "ccipMessageId": "0xdd07a3a8891b211a55feb984c33c148940f34423a2233c9e162c912f570858a7",
+      "url": "https://ccip.chain.link/msg/0xdd07a3a8891b211a55feb984c33c148940f34423a2233c9e162c912f570858a7"
+    },
+    {
+      "step": "VerdictReceiver.execute: SantaRegistrar.applyVerdict prunes pepper and snowdrop, sets 4 statuses",
+      "chain": "sepolia",
+      "hash": "0xc411dce0e3cb7201d6358b438deb7421ff041c25105cc386ae96a75e1c277bb3",
+      "block": 12282778,
+      "gasUsed": 3457830,
+      "url": "https://sepolia.etherscan.io/tx/0xc411dce0e3cb7201d6358b438deb7421ff041c25105cc386ae96a75e1c277bb3"
+    }
+  ],
+  "check": "pnpm -F @non/indexer ens-check: 4 living elves resolve; pepper and snowdrop no longer resolve under elves.naughtyornice.eth and their tombstones under graveyard.naughtyornice.eth hold coal = 1, non.status = PRUNED and their final books."
+}
