@@ -58,8 +58,8 @@ check env EVIDENCE_DIR="$scratch" pnpm -s -F @non/indexer reconcile
 
 step "Santa: recompute each published verdict"
 for f in evidence/verdicts/epoch-*.json; do
-  [[ "$f" == *-bridge.json ]] && continue
   n=$(basename "$f" .json); n=${n#epoch-}
+  [[ "$n" =~ ^[0-9]+$ ]] || continue   # bridge records and drills are not published verdicts
   check env EVIDENCE_DIR="$scratch" pnpm -s -F @non/judge run-epoch "$n" --verify
 done
 
