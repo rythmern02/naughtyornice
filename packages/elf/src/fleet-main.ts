@@ -43,6 +43,8 @@ const SHARED_ENV = [
   "SEPOLIA_RPC_URL",
   "ELF_CHECKOUT_ADDRESS",
   "SEPOLIA_USDC_ADDRESS",
+  "CMC_API_KEY",
+  "CMC_DNS_SERVER",
   "PATH",
   "NODE_ENV",
 ] as const;
@@ -106,6 +108,8 @@ function main() {
     "/fleet/judge.json": env.JUDGE_CONFIG_PATH,
     "/fleet/elves.json": env.FLEET_PATH,
     "/fleet/suppliers.json": process.env.SUPPLIERS_PATH ?? "fleet/suppliers.json",
+    // what /cmc renders: briefs on live CoinMarketCap data, paid calls and Santa's grades
+    "/evidence/cmc/showcase.json": process.env.CMC_SHOWCASE_PATH ?? "evidence/cmc/showcase.json",
   });
   /** GET /checkout/quote?tokenIn=0x…&usdcOut=<atomic>&swapper=0x… (backend-only Trading API). */
   const serveQuote = async (url: string, res: http.ServerResponse) => {
@@ -286,6 +290,7 @@ export function siteFiles(dir: string, extra: Record<string, string>) {
   for (const f of [...list(""), ...list("assets")]) add(`/site/${f}`, join(dir, f));
   add("/", join(dir, "index.html"));
   add("/proof", join(dir, "proof.html"));
+  add("/cmc", join(dir, "cmc.html"));
   for (const [route, file] of Object.entries(extra)) add(route, file);
   return files;
 }

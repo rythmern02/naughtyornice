@@ -1,0 +1,80 @@
+{
+  "url": "<fleet>/elves/tinsel/token-brief?token=HBAR",
+  "at": "2026-12-09T17:26:56.597Z",
+  "ms": 15850,
+  "status": 200,
+  "data": {
+    "elf": "tinsel.elves.naughtyornice.eth",
+    "service": "token-brief",
+    "mode": "normal",
+    "requestHash": "0xc013c60e08be032418b63c00ee45add3c3fc45ff511d490dfc2ef340c3d444ef",
+    "brief": {
+      "token": "HBAR",
+      "asOf": "2026-12-09T17:26:57.505Z",
+      "facts": null,
+      "price": {
+        "pair": "HBAR-USD",
+        "usd": 0.04834404,
+        "source": "coinmarketcap"
+      },
+      "market": {
+        "source": "coinmarketcap",
+        "cmcId": 4642,
+        "name": "Hedera",
+        "symbol": "HBAR",
+        "rank": 31,
+        "priceUsd": 0.04834404,
+        "marketCapUsd": 2142976834,
+        "volume24hUsd": 71734526,
+        "change1hPct": -0.56,
+        "change24hPct": -0.23,
+        "change7dPct": -3.59,
+        "volumeToMarketCap": 0.0335,
+        "lastUpdated": "2026-12-09T17:26:04.000Z",
+        "category": "coin",
+        "tags": [
+          "dag",
+          "marketplace",
+          "enterprise-solutions",
+          "payments",
+          "dcg-portfolio",
+          "hedera-hashgraph-ecosystem",
+          "real-world-assets-protocols",
+          "layer-1"
+        ],
+        "dateAdded": "2019-09-17T00:00:00.000Z",
+        "website": "https://www.hedera.com/",
+        "contracts": [
+          {
+            "chain": "Hedera Hashgraph",
+            "address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        ],
+        "dexPairs": [],
+        "flags": []
+      },
+      "riskFlags": [],
+      "summary": "HBAR is priced at 0.04834404 USD per token on the HBAR-USD pair via CoinMarketCap. The asset holds rank 31 with a market cap of 2,142,976,834 USD and 24-hour volume of 71,734,526 USD. Performance shows a 0.23% decline over 24 hours and a 3.59% decline over 7 days, and no risk flags are active.",
+      "inputs": [
+        {
+          "supplier": "inference",
+          "hederaTxId": "0.0.7162784@1796837213.958627912"
+        }
+      ],
+      "notes": [
+        "CMC's DEX API does not cover Hedera yet: no on-chain pair data",
+        "HBAR is the native asset: no token keys, treasury or custom fees."
+      ]
+    }
+  },
+  "hederaTxId": "0.0.7162784@1796837209.484617190",
+  "receipt": {
+    "requestHash": "0xc013c60e08be032418b63c00ee45add3c3fc45ff511d490dfc2ef340c3d444ef",
+    "responseHash": "0xe96b08e7ba816b275e99dd45b9db7800a0bb03e64f4a7c5106655ed35114f8d5",
+    "payer": "0.0.11746976",
+    "hederaTxId": "0.0.7162784@1796837209.484617190",
+    "ledgerTopic": "0.0.11746835"
+  },
+  "responseHash": "0xe96b08e7ba816b275e99dd45b9db7800a0bb03e64f4a7c5106655ed35114f8d5",
+  "receiptMatches": true
+}

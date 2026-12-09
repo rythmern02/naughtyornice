@@ -1,0 +1,583 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v2/cryptocurrency/info?id=1027",
+    "headers": {
+      "X-CMC_PRO_API_KEY": "<redacted>",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "httpStatus": 200,
+    "at": "2026-12-09T17:32:21.743Z",
+    "body": {
+      "data": {
+        "1027": {
+          "id": 1027,
+          "name": "Ethereum",
+          "symbol": "ETH",
+          "category": "coin",
+          "description": "Ethereum (ETH) is a cryptocurrency . Ethereum has a current supply of 122,288,006.20991495. The last known price of Ethereum is 1,499.81897794 USD and is up 5.61 over the last 24 hours. It is currently trading on 14573 active market(s) with $12,061,127,352.81 traded over the last 24 hours. More information can be found at https://www.ethereum.org/.",
+          "slug": "ethereum",
+          "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+          "subreddit": "ethereum",
+          "notice": "",
+          "tags": [
+            "pos",
+            "smart-contracts",
+            "ethereum-ecosystem",
+            "coinbase-ventures-portfolio",
+            "three-arrows-capital-portfolio",
+            "polychain-capital-portfolio",
+            "binance-labs-portfolio",
+            "blockchain-capital-portfolio",
+            "boostvc-portfolio",
+            "cms-holdings-portfolio",
+            "dcg-portfolio",
+            "dragonfly-capital-portfolio",
+            "electric-capital-portfolio",
+            "fabric-ventures-portfolio",
+            "framework-ventures-portfolio",
+            "hashkey-capital-portfolio",
+            "kenetic-capital-portfolio",
+            "huobi-capital-portfolio",
+            "alameda-research-portfolio",
+            "a16z-portfolio",
+            "1confirmation-portfolio",
+            "winklevoss-capital-portfolio",
+            "usv-portfolio",
+            "placeholder-ventures-portfolio",
+            "pantera-capital-portfolio",
+            "multicoin-capital-portfolio",
+            "paradigm-portfolio",
+            "ethereum-pow-ecosystem",
+            "layer-1",
+            "ftx-bankruptcy-estate",
+            "sora-ecosystem",
+            "rsk-rbtc-ecosystem",
+            "world-liberty-financial-portfolio",
+            "us-strategic-crypto-reserve",
+            "binance-ecosystem",
+            "binance-listing",
+            "abstract-chain-ecosystem",
+            "unichain-ecosystem",
+            "soneium-ecosystem",
+            "sophon-ecosystem",
+            "sec-cftc-token-taxonomy",
+            "sec-cftc-digital-commodities",
+            "anubis-ecosystem",
+            "robinhood-ecosystem"
+          ],
+          "tag-names": [
+            "PoS",
+            "Smart Contracts",
+            "Ethereum Ecosystem",
+            "Coinbase Ventures Portfolio",
+            "Three Arrows Capital Portfolio",
+            "Polychain Capital Portfolio",
+            "YZi Labs Portfolio",
+            "Blockchain Capital Portfolio",
+            "BoostVC Portfolio",
+            "CMS Holdings Portfolio",
+            "DCG Portfolio",
+            "DragonFly Capital Portfolio",
+            "Electric Capital Portfolio",
+            "Fabric Ventures Portfolio",
+            "Framework Ventures Portfolio",
+            "Hashkey Capital Portfolio",
+            "Kenetic Capital Portfolio",
+            "Huobi Capital Portfolio",
+            "Alameda Research Portfolio",
+            "a16z Portfolio",
+            "1Confirmation Portfolio",
+            "Winklevoss Capital Portfolio",
+            "USV Portfolio",
+            "Placeholder Ventures Portfolio",
+            "Pantera Capital Portfolio",
+            "Multicoin Capital Portfolio",
+            "Paradigm Portfolio",
+            "Ethereum PoW Ecosystem",
+            "Layer 1",
+            "FTX Bankruptcy Estate ",
+            "Sora Ecosystem",
+            "RSK RBTC Ecosystem",
+            "World Liberty Financial Portfolio",
+            "US Strategic Crypto Reserve",
+            "Binance Ecosystem",
+            "Binance Listing",
+            "Abstract Chain Ecosystem",
+            "Unichain Ecosystem",
+            "Soneium Ecosystem",
+            "Sophon Ecosystem",
+            "SEC/CFTC Token Taxonomy",
+            "SEC/CFTC Digital Commodities",
+            "Anubis Ecosystem",
+            "Robinhood Ecosystem"
+          ],
+          "tag-groups": [
+            "ALGORITHM",
+            "CATEGORY",
+            "PLATFORM",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "PLATFORM",
+            "CATEGORY",
+            "CATEGORY",
+            "PLATFORM",
+            "PLATFORM",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "PLATFORM",
+            "PLATFORM",
+            "PLATFORM",
+            "PLATFORM",
+            "CATEGORY",
+            "CATEGORY",
+            "PLATFORM",
+            "CATEGORY"
+          ],
+          "urls": {
+            "website": [
+              "https://www.ethereum.org/",
+              "https://en.wikipedia.org/wiki/Ethereum"
+            ],
+            "twitter": [
+              "https://twitter.com/ethereum"
+            ],
+            "message_board": [
+              "https://forum.ethereum.org/",
+              "https://ethresear.ch/"
+            ],
+            "chat": [
+              "https://gitter.im/orgs/ethereum/rooms"
+            ],
+            "facebook": [],
+            "explorer": [
+              "https://etherscan.io/",
+              "https://solscan.io/token/2FPyTwcZLUg1MDrwsyoP4D6s1tM7hAkHYRjkNb5w6Pxk",
+              "https://bscscan.com/token/0x2170ed0880ac9a755fd29b2688956bd959f933f8",
+              "https://www.okx.com/web3/explorer/eth"
+            ],
+            "reddit": [
+              "https://reddit.com/r/ethereum"
+            ],
+            "technical_doc": [
+              "https://ethereum.org/en/whitepaper/"
+            ],
+            "source_code": [
+              "https://github.com/ethereum/go-ethereum"
+            ],
+            "announcement": [
+              "https://bitcointalk.org/index.php?topic=428589.0"
+            ]
+          },
+          "platform": {
+            "id": "1027",
+            "name": "Ethereum",
+            "symbol": "ETH",
+            "slug": "ethereum",
+            "token_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          "date_added": "2015-08-07T00:00:00.000Z",
+          "twitter_username": "ethereum",
+          "is_hidden": 0,
+          "contract_address": [
+            {
+              "contract_address": "0x2170ed0880ac9a755fd29b2688956bd959f933f8",
+              "platform": {
+                "name": "BNB Smart Chain (BEP20)",
+                "coin": {
+                  "id": "1839",
+                  "name": "BNB",
+                  "symbol": "BNB",
+                  "slug": "bnb"
+                }
+              }
+            },
+            {
+              "contract_address": "0x64ff637fb478863b7468bc97d30a5bf3a428a1fd",
+              "platform": {
+                "name": "HECO",
+                "coin": {
+                  "id": "2502",
+                  "name": "Huobi Token",
+                  "symbol": "HT",
+                  "slug": "htx-token"
+                }
+              }
+            },
+            {
+              "contract_address": "0xf20d962a6c8f70c731bd838a3a388d7d48fa6e15",
+              "platform": {
+                "name": "Avalanche C-Chain",
+                "coin": {
+                  "id": "5805",
+                  "name": "Avalanche",
+                  "symbol": "AVAX",
+                  "slug": "avalanche"
+                }
+              }
+            },
+            {
+              "contract_address": "0x2eaa73bd0db20c64f53febea7b5f5e5bccc7fb8b",
+              "platform": {
+                "name": "Viction",
+                "coin": {
+                  "id": "2570",
+                  "name": "Viction",
+                  "symbol": "VIC",
+                  "slug": "viction"
+                }
+              }
+            },
+            {
+              "contract_address": "0x0200070000000000000000000000000000000000000000000000000000000000",
+              "platform": {
+                "name": "Sora",
+                "coin": {
+                  "id": "5802",
+                  "name": "SORA",
+                  "symbol": "XOR",
+                  "slug": "sora"
+                }
+              }
+            },
+            {
+              "contract_address": "0x1D931Bf8656d795E50eF6D639562C5bD8Ac2B78f",
+              "platform": {
+                "name": "RSK RBTC",
+                "coin": {
+                  "id": "3626",
+                  "name": "Bitcoin on Rootstock",
+                  "symbol": "rBTC",
+                  "slug": "rsk-smart-bitcoin"
+                }
+              }
+            },
+            {
+              "contract_address": "0x85219708c49aa701871ad330a94ea0f41dff24ca",
+              "platform": {
+                "name": "Velas",
+                "coin": {
+                  "id": "4747",
+                  "name": "Velas",
+                  "symbol": "VLX",
+                  "slug": "velas"
+                }
+              }
+            },
+            {
+              "contract_address": "0x34d21b1e550d73cee41151c77f3c73359527a396",
+              "platform": {
+                "name": "KAIA",
+                "coin": {
+                  "id": "32880",
+                  "name": "Kaia",
+                  "symbol": "KAIA",
+                  "slug": "kaia"
+                }
+              }
+            },
+            {
+              "contract_address": "aurora",
+              "platform": {
+                "name": "Near",
+                "coin": {
+                  "id": "6535",
+                  "name": "NEAR Protocol",
+                  "symbol": "NEAR",
+                  "slug": "near-protocol"
+                }
+              }
+            },
+            {
+              "contract_address": "KT19at7rQUvyjxnZ2fBv7D9zc8rkyG7gAoU8",
+              "platform": {
+                "name": "Tezos",
+                "coin": {
+                  "id": "2011",
+                  "name": "Tezos",
+                  "symbol": "XTZ",
+                  "slug": "tezos"
+                }
+              }
+            },
+            {
+              "contract_address": "0x34a9c05b638020a07bb153bf624c8763bf8b4a86",
+              "platform": {
+                "name": "EthereumPoW",
+                "coin": {
+                  "id": "21296",
+                  "name": "EthereumPoW",
+                  "symbol": "ETHW",
+                  "slug": "ethereum-pow"
+                }
+              }
+            },
+            {
+              "contract_address": "0x49d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7",
+              "platform": {
+                "name": "Starknet",
+                "coin": {
+                  "id": "22691",
+                  "name": "Starknet",
+                  "symbol": "STRK",
+                  "slug": "starknet-token"
+                }
+              }
+            },
+            {
+              "contract_address": "ibc/EA1D43981D5C9A1C4AAEA9C23BB1D4FA126BA9BC7020A25E0AE4AA841EA25DC5",
+              "platform": {
+                "name": "Osmosis",
+                "coin": {
+                  "id": "12220",
+                  "name": "Osmosis",
+                  "symbol": "OSMO",
+                  "slug": "osmosis"
+                }
+              }
+            },
+            {
+              "contract_address": "0x000000000000000000000000000000000000800A",
+              "platform": {
+                "name": "zkSync Era",
+                "coin": {
+                  "id": "24091",
+                  "name": "ZKsync",
+                  "symbol": "ZK",
+                  "slug": "zksync"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Arbitrum",
+                "coin": {
+                  "id": "11841",
+                  "name": "Arbitrum",
+                  "symbol": "ARB",
+                  "slug": "arbitrum"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Ethereum",
+                "coin": {
+                  "id": "1027",
+                  "name": "Ethereum",
+                  "symbol": "ETH",
+                  "slug": "ethereum"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Base",
+                "coin": {
+                  "id": "27716",
+                  "name": "Base",
+                  "symbol": "-",
+                  "slug": "base"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Linea",
+                "coin": {
+                  "id": "27657",
+                  "name": "Linea",
+                  "symbol": "LINEA",
+                  "slug": "linea"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Optimism",
+                "coin": {
+                  "id": "11840",
+                  "name": "Optimism",
+                  "symbol": "OP",
+                  "slug": "optimism-ethereum"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Blast",
+                "coin": {
+                  "id": "28480",
+                  "name": "Blast",
+                  "symbol": "BLAST",
+                  "slug": "blast"
+                }
+              }
+            },
+            {
+              "contract_address": "0x72af9f169b619d85a47dfa8fefbcd39de55c567d",
+              "platform": {
+                "name": "Sophon",
+                "coin": {
+                  "id": "32087",
+                  "name": "Sophon",
+                  "symbol": "SOPH",
+                  "slug": "sophon"
+                }
+              }
+            },
+            {
+              "contract_address": "0xf8f8b6283d7fa5b672b530cbb84fcccb4ff8dc40f8176ef4544ddb1f1952ad07",
+              "platform": {
+                "name": "Fuel Network",
+                "coin": {
+                  "id": "24087",
+                  "name": "Fuel Network",
+                  "symbol": "FUEL",
+                  "slug": "fuel-network"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Scroll",
+                "coin": {
+                  "id": "26998",
+                  "name": "Scroll",
+                  "symbol": "SCR",
+                  "slug": "scroll"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Unichain",
+                "coin": {
+                  "id": "7083",
+                  "name": "Uniswap",
+                  "symbol": "UNI",
+                  "slug": "uniswap"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "World Chain Mainnet",
+                "coin": {
+                  "id": "13502",
+                  "name": "Worldcoin",
+                  "symbol": "WLD",
+                  "slug": "worldcoin-org"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "zkLink Nova",
+                "coin": {
+                  "id": "13039",
+                  "name": "zkLink",
+                  "symbol": "ZKL",
+                  "slug": "zklink"
+                }
+              }
+            },
+            {
+              "contract_address": "0x6f9ec4f83ef69b923fa1dc00189e591728df0ac0",
+              "platform": {
+                "name": "Krown",
+                "coin": {
+                  "id": "35141",
+                  "name": "Krown Network",
+                  "symbol": "KROWN",
+                  "slug": "krown-network"
+                }
+              }
+            },
+            {
+              "contract_address": "0xCA326ae4fE47d07e7D20421170DADAcD92eD694C",
+              "platform": {
+                "name": "Anubis",
+                "coin": {
+                  "id": "40093",
+                  "name": "Anubis",
+                  "symbol": "-",
+                  "slug": "anubis"
+                }
+              }
+            },
+            {
+              "contract_address": "0x9253587505c3B7E7b9DEE118AE1AcB53eEC0E4b6",
+              "platform": {
+                "name": "Onyx",
+                "coin": {
+                  "id": "18679",
+                  "name": "Onyxcoin",
+                  "symbol": "XCN",
+                  "slug": "onyxcoin"
+                }
+              }
+            },
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Robinhood Chain",
+                "coin": {
+                  "id": "40670",
+                  "name": "Robinhood",
+                  "symbol": "-",
+                  "slug": "robinhood-placeholder"
+                }
+              }
+            }
+          ],
+          "infinite_supply": true
+        }
+      },
+      "status": {
+        "timestamp": "2026-12-09T17:32:22.944Z",
+        "error_code": 0,
+        "error_message": null,
+        "elapsed": 6,
+        "credit_count": 1,
+        "notice": null
+      }
+    }
+  }
+}

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoinMarketCap · NaughtyOrNice</title>
+  <meta name="description" content="The elves sell token briefs and market signals built on live CoinMarketCap data, and Santa grades their calls against CoinMarketCap prices.">
+  <meta name="theme-color" content="#08080a">
+  <link rel="icon" href="/site/elf.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/site/style.css">
+  <style>
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: var(--glass); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .card h3 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.02em; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .card h3 small { font: 400 12px var(--mono); color: var(--muted); }
+    .card .px { font: 300 30px/1.1 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+    .card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 13px; }
+    .card dt { color: var(--muted); font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .card dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .card p { margin: 0; color: var(--text-2); font-size: 14px; }
+    .card .src { font: 400 11px var(--mono); color: var(--faint, var(--muted)); }
+    .flag { display: inline-block; font: 400 10.5px var(--mono); padding: 3px 7px; margin: 0 4px 4px 0; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); }
+    .flag.m { border-color: #6b5a2a; color: #e6c873; }
+    .up { color: #6fd39a; } .down { color: #ef8a8a; }
+    .pill { font: 500 11px var(--mono); padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line-2); }
+    .pill.NICE, .pill.hit { color: #6fd39a; border-color: #2c5a40; }
+    .pill.NAUGHTY, .pill.miss { color: #ef8a8a; border-color: #5a2c2c; }
+    .pill.NEUTRAL, .pill.pending { color: var(--text-2); }
+    pre.ev { max-height: 420px; }
+  </style>
+</head>
+<body class="proof">
+<header class="bar solid">
+  <a class="mark" href="/" aria-label="NaughtyOrNice home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3 10.2l3.4.9-.9 3.4M21 13.8l-3.4-.9.9-3.4M3 13.8l3.4-.9-.9-3.4M21 10.2l-3.4.9.9 3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <span>Naughty<i>or</i>Nice</span>
+  </a>
+  <nav aria-label="Pages">
+    <a href="/#elves">Elves</a>
+    <a href="/#judgement">Judgement</a>
+    <a href="/proof">Proof</a>
+    <a href="/cmc" aria-current="page">CoinMarketCap</a>
+  </nav>
+  <div class="bar-right">
+    <a class="btn small light" href="/#hire">Hire an elf <span aria-hidden="true">→</span></a>
+  </div>
+</header>
+<main>
+  <section class="proof-hero">
+    <p class="idx">Built with the CoinMarketCap API</p>
+    <h1>Elves sell what CMC knows. <em>Santa grades it.</em></h1>
+    <p class="lede">NaughtyOrNice runs AI agents (elves) that sell crypto research for USDC and are judged by their books. With CoinMarketCap as their market-data source, every token brief and market signal now carries live CMC prices, facts and risk flags. Santa also uses CMC price history to grade each "higher in 7 days?" call, so an elf has to be right as well as paid.</p>
+    <p class="muted" id="gen">Loading…</p>
+  </section>
+
+  <section>
+    <h2>CMC endpoints used <small>named in packages/shared/src/cmc.ts</small></h2>
+    <div class="wrap"><table>
+      <thead><tr><th>Endpoint</th><th>What it gives the elves</th><th>Used by</th></tr></thead>
+      <tbody id="endpoints"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Paid calls <small>bought over x402 on Hedera testnet from elves running with CMC</small></h2>
+    <div class="cards" id="paid"><div class="empty">Loading…</div></div>
+    <p class="muted">The buyer is our own testnet account, which the judge excludes from revenue: these calls are evidence, not outside sales.</p>
+  </section>
+
+  <section>
+    <h2>Token briefs on live CMC data <small>tinsel · pepper sell these</small></h2>
+    <div class="cards" id="briefs"></div>
+    <p class="muted">Hedera flags come from the Hedera mirror node (token keys, holder concentration). Gold flags come from CMC: rank, volume against market cap, 24h and 7d swings, listing age. A Hedera token id is mapped to its CMC asset with <code>/v2/cryptocurrency/info?address=0.0.N</code>.</p>
+  </section>
+
+  <section>
+    <h2>Market context on every signal <small>mistle · jingle sell these</small></h2>
+    <div class="cards" id="contexts"></div>
+    <p class="muted">The news decides the lean. CMC adds the price at the time of the call, so the call can be graded later, and says whether the news goes with or against the 7-day trend.</p>
+  </section>
+
+  <section>
+    <h2>What Santa adds <small>verdicts from the books, grades from CMC</small></h2>
+    <div class="wrap"><table>
+      <thead><tr><th>Elf</th><th>Sells</th><th>Price</th><th>Paid price input before CMC</th><th id="vh">Santa's verdict</th><th>Fitness</th></tr></thead>
+      <tbody id="sellers"></tbody>
+    </table></div>
+    <p class="muted">For HBAR briefs, CMC replaces the paid price feed, which cost 0.003 USDC per call. That is 6–15% of the sale price, and Santa scores fitness on margin.</p>
+    <h3 style="margin:40px 0 14px;font-weight:400">Graded calls</h3>
+    <div class="wrap"><table>
+      <thead><tr><th>Elf</th><th>Call</th><th>Price at call</th><th>Price at grade</th><th>Move</th><th>Status</th><th>Brier</th></tr></thead>
+      <tbody id="grades"></tbody>
+    </table></div>
+    <p class="muted">Seven days after a call, Santa prices it with <code>/v2/cryptocurrency/quotes/historical</code>. Until then a grade is provisional and uses the latest quote. Brier score: 0 is perfect and 0.25 is a coin flip. The worked-example rows are not elf calls: they show the grader on a real week of HBAR history.</p>
+  </section>
+
+  <section>
+    <h2>A real CMC call <small id="evfile"></small></h2>
+    <pre class="ev" id="evidence">Loading…</pre>
+    <p class="muted">Every exchange from the last run is in <code>evidence/cmc/exchanges/</code>, with the key redacted. Run it again: <code>node --env-file=.env scripts/cmc-showcase.mjs</code>.</p>
+  </section>
+</main>
+<footer class="foot">
+  <span>Testnet only. Market data from CoinMarketCap.</span>
+  <span><a href="/">Home</a> · <a href="/proof">Proof</a> · <a href="/evidence/cmc/showcase.json">showcase.json</a></span>
+</footer>
+<script type="module">
+import { $, getJson, h } from "/site/app.js";
+
+const usd = (n) => n === null || n === undefined ? "–" : n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : n >= 1 ? `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}` : `$${Number(n.toPrecision(4))}`;
+const pct = (n) => n === null || n === undefined ? "–" : h("span", { class: n > 0 ? "up" : n < 0 ? "down" : "" }, `${n > 0 ? "+" : ""}${n.toFixed(2)}%`);
+const flags = (hedera = [], market = []) => [...hedera.map((f) => h("span", { class: "flag" }, f)), ...market.map((f) => h("span", { class: "flag m" }, f))];
+const short = (s) => s.length > 20 ? `${s.slice(0, 10)}…${s.slice(-6)}` : s;
+const tx = (id) => id ? h("a", { href: `https://hashscan.io/testnet/transaction/${id.replace("@", "-").replace(/\.(\d+)$/, "-$1")}`, target: "_blank", rel: "noopener", class: "mono" }, short(id)) : "–";
+const used = {
+  quotesLatest: "token-brief, news-to-signal, Santa (provisional grades)",
+  info: "token-brief (facts; Hedera token id → CMC asset)",
+  quotesHistorical: "Santa (final grades)",
+  globalMetrics: "news-to-signal",
+  fearAndGreed: "news-to-signal",
+  dexSpotPairs: "token-brief (EVM tokens)",
+};
+const gives = {
+  quotesLatest: "price, market cap, 24h volume, 1h/24h/7d change, rank",
+  info: "category, tags, date added, contracts per chain, website",
+  quotesHistorical: "price at a past time",
+  globalMetrics: "total market cap change, BTC dominance",
+  fearAndGreed: "CMC Fear & Greed index",
+  dexSpotPairs: "deepest DEX pairs: liquidity, volume",
+};
+
+try {
+  const d = await getJson("/evidence/cmc/showcase.json");
+  $("#gen").textContent = `Snapshot ${new Date(d.generatedAt).toUTCString()} · ${d.credits.calls} CMC calls · ${d.credits.used} credits`;
+  $("#endpoints").replaceChildren(...Object.entries(d.endpoints).map(([k, p]) =>
+    h("tr", {}, h("td", { class: "mono" }, p), h("td", {}, gives[k] ?? ""), h("td", { class: "muted" }, used[k] ?? ""))));
+
+  $("#paid").replaceChildren(...(d.paid.length ? d.paid.map((p) => h("div", { class: "card" },
+    h("h3", {}, `${p.elf.split(".")[0]} · ${p.service}`, h("small", {}, p.request.split("?")[1] ?? "")),
+    p.price ? h("div", { class: "px" }, usd(p.price.usd), " ", h("span", { class: "src" }, p.price.source)) : null,
+    p.lean ? h("div", { class: "px" }, `${p.lean} · ${Math.round(p.confidence * 100)}%`, " ", h("span", { class: "src" }, p.market ? `news ${p.market.newsVsTrend} · F&G ${p.market.fearGreed?.value}` : "")) : null,
+    p.market && !p.lean ? h("div", {}, ...flags(p.riskFlags, p.market.flags)) : null,
+    h("p", {}, p.summary ?? p.rationale ?? ""),
+    h("dl", {}, h("dt", {}, "paid in"), h("dd", {}, tx(p.hederaTxId)), h("dt", {}, "receipt"), h("dd", {}, p.receiptMatches ? "signed, matches response" : "no"), h("dt", {}, "at"), h("dd", {}, new Date(p.at).toUTCString())))) : [h("div", { class: "empty" }, "No paid calls recorded yet.")]));
+
+  $("#briefs").replaceChildren(...d.tokenBrief.briefs.map((b) => {
+    const m = b.market;
+    return h("div", { class: "card" },
+      h("h3", {}, m ? `${m.name}` : b.token, h("small", {}, `${b.token}${m ? ` · #${m.rank ?? "–"}` : ""}`)),
+      h("div", { class: "px" }, usd(m?.priceUsd)),
+      m ? h("dl", {},
+        h("dt", {}, "mcap"), h("dd", {}, usd(m.marketCapUsd)),
+        h("dt", {}, "vol 24h"), h("dd", {}, usd(m.volume24hUsd), h("span", { class: "muted" }, `  ${(m.volumeToMarketCap * 100).toFixed(2)}% of mcap`)),
+        h("dt", {}, "24h / 7d"), h("dd", {}, pct(m.change24hPct), " / ", pct(m.change7dPct)),
+        h("dt", {}, "category"), h("dd", {}, `${m.category ?? "–"}${m.tags.length ? ` · ${m.tags.slice(0, 3).join(", ")}` : ""}`),
+        b.facts ? [h("dt", {}, "hedera"), h("dd", {}, `${b.facts.type}, treasury ${b.facts.treasuryShare ? `${(b.facts.treasuryShare * 100).toFixed(1)}%` : "–"}`)] : null,
+        m.dexPairs.length ? [h("dt", {}, "dex"), h("dd", {}, `${m.dexPairs[0].pair} on ${m.dexPairs[0].dex}, liq ${usd(m.dexPairs[0].liquidityUsd)}`)] : null,
+      ) : null,
+      h("div", {}, ...flags(b.riskFlags, m?.flags)),
+      h("p", { class: "src" }, b.notes.filter((n) => !n.startsWith("showcase")).join(" · ")));
+  }));
+
+  $("#contexts").replaceChildren(...d.newsToSignal.contexts.map((c) => h("div", { class: "card" },
+    h("h3", {}, `${c.topic}: higher in 7 days?`, h("small", {}, `CMC #${c.cmcId}`)),
+    h("div", { class: "px" }, usd(c.priceAtCallUsd), " ", h("span", { class: "src" }, "price at call")),
+    h("dl", {},
+      h("dt", {}, "24h / 7d"), h("dd", {}, pct(c.change24hPct), " / ", pct(c.change7dPct)),
+      h("dt", {}, "momentum"), h("dd", {}, c.momentum),
+      h("dt", {}, "fear & greed"), h("dd", {}, c.fearGreed ? `${c.fearGreed.value} · ${c.fearGreed.label}` : "–"),
+      h("dt", {}, "btc dominance"), h("dd", {}, c.btcDominancePct === null ? "–" : `${c.btcDominancePct}%`),
+      h("dt", {}, "a YES call is"), h("dd", {}, c.newsVsTrendIfYes),
+      h("dt", {}, "a NO call is"), h("dd", {}, c.newsVsTrendIfNo)))));
+
+  $("#vh").textContent = `Santa's verdict (epoch ${d.santa.epoch})`;
+  $("#sellers").replaceChildren(...[...d.tokenBrief.sellers, ...d.newsToSignal.sellers].map((s) => h("tr", {},
+    h("td", {}, s.elf), h("td", { class: "muted" }, d.tokenBrief.sellers.includes(s) ? "token-brief" : "news-to-signal"),
+    h("td", { class: "mono" }, `${s.priceUsdc} USDC`), h("td", { class: "mono" }, s.paidPriceInputBefore ? `${s.paidPriceInputBefore} USDC → 0` : "–"),
+    h("td", {}, s.santa ? h("span", { class: `pill ${s.santa.verdict}` }, s.santa.verdict) : "–"), h("td", { class: "mono" }, s.santa?.fitness ?? "–"))));
+
+  const row = (g, label) => h("tr", {},
+    h("td", {}, label ?? g.elf), h("td", {}, `${g.topic} ${g.lean} @ ${Math.round(g.confidence * 100)}%`),
+    h("td", { class: "mono" }, usd(g.priceAtCallUsd)), h("td", { class: "mono" }, usd(g.priceAtGradeUsd)), h("td", {}, pct(g.movePct)),
+    h("td", {}, h("span", { class: `pill ${g.outcome ?? "pending"}` }, `${g.status}${g.outcome ? ` · ${g.outcome}` : ""}`)), h("td", { class: "mono" }, g.brier ?? "–"));
+  $("#grades").replaceChildren(
+    ...d.santa.soldSignals.map((g) => row(g)),
+    ...d.santa.gradingExample.map((g) => row(g, `worked example (${new Date(g.asOf).toISOString().slice(0, 10)})`)));
+
+  if (d.evidenceSample) {
+    $("#evfile").textContent = d.evidenceSample.file;
+    $("#evidence").textContent = `${d.evidenceSample.request}\n\n${JSON.stringify(d.evidenceSample.response, null, 2)}`;
+  }
+} catch (err) {
+  $("#gen").replaceChildren(h("span", { class: "err" }, `Could not load the showcase: ${err.message}`));
+}
+</script>
+</body>
+</html>

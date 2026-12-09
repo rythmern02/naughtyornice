@@ -1,6 +1,7 @@
 import {
   agentRegistrationFile,
   agentRegistryId,
+  type CmcClient,
   canonicalHash,
   type DecisionInput,
   fromAtomic,
@@ -74,6 +75,8 @@ export interface ElfServerDeps {
   decisionsTopicId: string;
   facilitatorUrls: string[];
   mirror: Mirror;
+  /** CoinMarketCap client, or null when the elf runs without a CMC key. */
+  cmc?: CmcClient | null;
   buyer: Buyer;
   writer: LedgerWriter;
   decisions: DecisionWriter;
@@ -383,7 +386,7 @@ export function createElfApp(deps: ElfServerDeps): Express {
       }
     })();
     const inference = model ? (deps.inferenceSuppliers.get(model.supplier) ?? null) : null;
-    const plan = svc.plan(parsed.input, { supplier: supplierFor, inference });
+    const plan = svc.plan(parsed.input, { supplier: supplierFor, inference, cmc: !!deps.cmc });
     const down = plan.find((p) => !p.optional && deps.buyer.isSuspended(p.supplier.id));
     if (down) {
       // refuse before payment: the job could not be delivered
@@ -539,6 +542,7 @@ export function createElfApp(deps: ElfServerDeps): Express {
       mode: pending.mode,
       buyer: deps.buyer,
       mirror: deps.mirror,
+      cmc: deps.cmc ?? null,
       model: pending.model,
       inferenceSupplier,
       supplierFor,

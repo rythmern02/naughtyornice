@@ -435,13 +435,15 @@ describe("elf HTTP: pricing and refusals happen before payment", () => {
 
   it("400 on bad input, 402 at genome price when the margin holds", async () => {
     const e = await serve({ mode: "normal", balance: 1_000_000n });
-    expect((await fetch(`${e.base}/token-brief?token=nope`)).status).toBe(400);
+    expect((await fetch(`${e.base}/token-brief?token=no-pe!`)).status).toBe(400);
     // HBAR: price input 3000 + inference 3000 = 6000 <= 10000 * 0.8
     const r = await fetch(`${e.base}/token-brief?token=HBAR`);
     expect(r.status).toBe(402);
     expect(quote(r)).toMatchObject({ amount: "10000", payTo: "0.0.1001", asset: "0.0.429274" });
     const card = (await (await fetch(e.base)).json()) as { endpoint: string };
-    expect(card.endpoint).toBe("https://x.example/elves/tinsel/token-brief?token=<HBAR|0.0.N>");
+    expect(card.endpoint).toBe(
+      "https://x.example/elves/tinsel/token-brief?token=<HBAR|0.0.N|SYMBOL>",
+    );
     e.close();
   });
 

@@ -1,0 +1,165 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v2/cryptocurrency/info?id=4642",
+    "headers": {
+      "X-CMC_PRO_API_KEY": "<redacted>",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "httpStatus": 200,
+    "at": "2026-12-09T17:32:11.348Z",
+    "body": {
+      "data": {
+        "4642": {
+          "id": 4642,
+          "name": "Hedera",
+          "symbol": "HBAR",
+          "category": "coin",
+          "description": "Hedera (HBAR) is a cryptocurrency launched in 2017. Hedera has a current supply of 50,000,000,000 with 44,327,631,146.88865207 in circulation. The last known price of Hedera is 0.04830569 USD and is down -0.42 over the last 24 hours. It is currently trading on 474 active market(s) with $71,680,476.34 traded over the last 24 hours. More information can be found at https://www.hedera.com/.",
+          "slug": "hedera",
+          "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/4642.png",
+          "subreddit": "hedera",
+          "notice": "",
+          "tags": [
+            "dag",
+            "marketplace",
+            "enterprise-solutions",
+            "payments",
+            "dcg-portfolio",
+            "hedera-hashgraph-ecosystem",
+            "real-world-assets-protocols",
+            "layer-1",
+            "made-in-america",
+            "binance-ecosystem",
+            "binance-listing",
+            "iso-20022",
+            "sec-cftc-token-taxonomy",
+            "sec-cftc-digital-commodities"
+          ],
+          "tag-names": [
+            "DAG",
+            "Marketplace",
+            "Enterprise Solutions",
+            "Payments",
+            "DCG Portfolio",
+            "Hedera Hashgraph Ecosystem",
+            "Real World Assets Protocols",
+            "Layer 1",
+            "Made in America",
+            "Binance Ecosystem",
+            "Binance Listing",
+            "ISO 20022",
+            "SEC/CFTC Token Taxonomy",
+            "SEC/CFTC Digital Commodities"
+          ],
+          "tag-groups": [
+            "ALGORITHM",
+            "INDUSTRY",
+            "INDUSTRY",
+            "INDUSTRY",
+            "CATEGORY",
+            "PLATFORM",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY",
+            "CATEGORY"
+          ],
+          "urls": {
+            "website": [
+              "https://www.hedera.com/"
+            ],
+            "twitter": [
+              "https://twitter.com/hedera"
+            ],
+            "message_board": [
+              "https://hedera.com/blog",
+              "https://medium.com/hashgraph"
+            ],
+            "chat": [
+              "https://t.me/hederahashgraph",
+              "https://hedera.com/discord"
+            ],
+            "facebook": [],
+            "explorer": [
+              "https://app.dragonglass.me/hedera/home",
+              "https://app.metrika.co/hedera/dashboard/network-overview?tr=1d",
+              "https://ledger.hashlog.io/",
+              "https://hashscan.io/"
+            ],
+            "reddit": [
+              "https://reddit.com/r/hedera"
+            ],
+            "technical_doc": [
+              "https://www.hedera.com/papers"
+            ],
+            "source_code": [
+              "https://github.com/hashgraph"
+            ],
+            "announcement": [
+              "https://hedera.com/news"
+            ]
+          },
+          "platform": {
+            "id": "4642",
+            "name": "Hedera",
+            "symbol": "HBAR",
+            "slug": "hedera",
+            "token_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          "date_added": "2019-09-17T00:00:00.000Z",
+          "twitter_username": "hedera",
+          "is_hidden": 0,
+          "date_launched": "2017-08-01T00:00:00.000Z",
+          "contract_address": [
+            {
+              "contract_address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": {
+                "name": "Hedera Hashgraph",
+                "coin": {
+                  "id": "4642",
+                  "name": "Hedera",
+                  "symbol": "HBAR",
+                  "slug": "hedera"
+                }
+              }
+            }
+          ],
+          "self_reported_tags": [
+            "DAG",
+            "PoS",
+            "Energy",
+            "Marketplace",
+            "Platform",
+            "Enterprise Solutions",
+            "Collectibles & NFTs",
+            "Data Provenance",
+            "DeFi",
+            "Privacy",
+            "Identity",
+            "Payments",
+            "Quantum-Resistant",
+            "Smart Contracts",
+            "Timestamping",
+            "DCG Portfolio",
+            "Web3"
+          ],
+          "infinite_supply": false
+        }
+      },
+      "status": {
+        "timestamp": "2026-12-09T17:32:13.616Z",
+        "error_code": 0,
+        "error_message": null,
+        "elapsed": 7,
+        "credit_count": 1,
+        "notice": null
+      }
+    }
+  }
+}

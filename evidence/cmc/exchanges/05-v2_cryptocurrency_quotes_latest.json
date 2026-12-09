@@ -1,0 +1,95 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?id=21914&convert=USD",
+    "headers": {
+      "X-CMC_PRO_API_KEY": "<redacted>",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "httpStatus": 200,
+    "at": "2026-12-09T17:32:14.045Z",
+    "body": {
+      "data": {
+        "21914": {
+          "tags": [
+            {
+              "slug": "decentralized-exchange-dex-token",
+              "name": "Decentralized Exchange (DEX) Token",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "defi",
+              "name": "DeFi",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "hedera-hashgraph-ecosystem",
+              "name": "Hedera Hashgraph Ecosystem",
+              "category": "PLATFORM"
+            },
+            {
+              "slug": "base-ecosystem",
+              "name": "Base Ecosystem",
+              "category": "PLATFORM"
+            }
+          ],
+          "id": 21914,
+          "name": "SaucerSwap",
+          "symbol": "SAUCE",
+          "slug": "saucerswap",
+          "is_active": 1,
+          "infinite_supply": false,
+          "is_fiat": 0,
+          "circulating_supply": 932376547.240651,
+          "total_supply": 932376547.240651,
+          "max_supply": 1000000000,
+          "date_added": "2022-09-22T07:50:46.000Z",
+          "num_market_pairs": 53,
+          "cmc_rank": 960,
+          "last_updated": "2026-12-09T17:32:03.102Z",
+          "tvl_ratio": 0.44352742,
+          "platform": {
+            "id": 4642,
+            "slug": "hedera",
+            "name": "Hedera Hashgraph",
+            "symbol": "HBAR",
+            "token_address": "0.0.731861"
+          },
+          "self_reported_circulating_supply": 932376547.24,
+          "self_reported_market_cap": 7022610.28524658,
+          "minted_market_cap": 7022610.29,
+          "quote": {
+            "USD": {
+              "price": 0.007531946514565121,
+              "volume_24h": 16699.17178268819,
+              "volume_change_24h": -43.398272692068,
+              "cex_volume_24h": 3512.3115400786214,
+              "dex_volume_24h": 13186.860242609568,
+              "percent_change_1h": -0.397760080359,
+              "percent_change_24h": 0.161230256085,
+              "percent_change_7d": -0.380708574473,
+              "percent_change_30d": -21.247364584551,
+              "percent_change_60d": -38.609705635648,
+              "percent_change_90d": -43.051594968505,
+              "market_cap": 7022610.285251483,
+              "market_cap_dominance": 0,
+              "fully_diluted_market_cap": 7531946.51,
+              "tvl": 15827857,
+              "last_updated": "2026-12-09T17:31:04.000Z"
+            }
+          }
+        }
+      },
+      "status": {
+        "timestamp": "2026-12-09T17:32:15.246Z",
+        "error_code": 0,
+        "error_message": null,
+        "elapsed": 6,
+        "credit_count": 1,
+        "notice": null
+      }
+    }
+  }
+}

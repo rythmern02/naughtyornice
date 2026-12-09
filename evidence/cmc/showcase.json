@@ -1,0 +1,793 @@
+{
+  "generatedAt": "2026-12-09T17:32:28.733Z",
+  "endpoints": {
+    "quotesLatest": "/v2/cryptocurrency/quotes/latest",
+    "info": "/v2/cryptocurrency/info",
+    "quotesHistorical": "/v2/cryptocurrency/quotes/historical",
+    "globalMetrics": "/v1/global-metrics/quotes/latest",
+    "fearAndGreed": "/v3/fear-and-greed/latest",
+    "dexSpotPairs": "/v4/dex/spot-pairs/latest"
+  },
+  "credits": {
+    "calls": 19,
+    "used": 19
+  },
+  "tokenBrief": {
+    "sellers": [
+      {
+        "elf": "tinsel.elves.naughtyornice.eth",
+        "priceUsdc": "0.05",
+        "model": "rhizo-inference:nvidia/nemotron-3-super-120b",
+        "promptVariant": "risk-brief-v1",
+        "paidPriceInputBefore": "0.003",
+        "santa": {
+          "epoch": 3,
+          "verdict": "NEUTRAL",
+          "fitness": "-0.001221",
+          "revenueExt": "0.000000",
+          "cost": "0.006000",
+          "flags": [
+            "EXCLUDED_PAYER:0.0.11746976"
+          ]
+        }
+      },
+      {
+        "elf": "pepper.elves.naughtyornice.eth",
+        "priceUsdc": "0.02",
+        "model": "rhizo-inference:nvidia/minimax-m3.1-flash",
+        "promptVariant": "risk-brief-v2",
+        "paidPriceInputBefore": "0.003",
+        "santa": {
+          "epoch": 3,
+          "verdict": "NAUGHTY",
+          "fitness": "-0.035743",
+          "revenueExt": "0.000000",
+          "cost": "0.096000",
+          "flags": [
+            "EXCLUDED_PAYER:0.0.11746976"
+          ]
+        }
+      }
+    ],
+    "briefs": [
+      {
+        "token": "HBAR",
+        "asOf": "2026-12-09T17:32:11.348Z",
+        "facts": null,
+        "price": {
+          "pair": "HBAR-USD",
+          "usd": 0.04824305,
+          "source": "coinmarketcap"
+        },
+        "market": {
+          "source": "coinmarketcap",
+          "cmcId": 4642,
+          "name": "Hedera",
+          "symbol": "HBAR",
+          "rank": 31,
+          "priceUsd": 0.04824305,
+          "marketCapUsd": 2138500228,
+          "volume24hUsd": 71577342,
+          "change1hPct": -0.66,
+          "change24hPct": -0.62,
+          "change7dPct": -3.91,
+          "volumeToMarketCap": 0.0335,
+          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "category": "coin",
+          "tags": [
+            "dag",
+            "marketplace",
+            "enterprise-solutions",
+            "payments",
+            "dcg-portfolio",
+            "hedera-hashgraph-ecosystem",
+            "real-world-assets-protocols",
+            "layer-1"
+          ],
+          "dateAdded": "2019-09-17T00:00:00.000Z",
+          "website": "https://www.hedera.com/",
+          "contracts": [
+            {
+              "chain": "Hedera Hashgraph",
+              "address": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+            }
+          ],
+          "dexPairs": [],
+          "flags": []
+        },
+        "riskFlags": [],
+        "summary": null,
+        "inputs": [],
+        "notes": [
+          "CMC's DEX API does not cover Hedera yet: no on-chain pair data",
+          "HBAR is the native asset: no token keys, treasury or custom fees.",
+          "showcase run: no paid inference, so no model summary"
+        ]
+      },
+      {
+        "token": "0.0.731861",
+        "asOf": "2026-12-09T17:32:13.757Z",
+        "facts": {
+          "name": "SAUCE",
+          "symbol": "SAUCE",
+          "type": "FUNGIBLE_COMMON",
+          "decimals": 6,
+          "totalSupply": "934549162108823",
+          "maxSupply": "1000000000000000",
+          "treasury": "0.0.1077627",
+          "createdAt": "2022-02-28T10:01:26.000Z",
+          "treasuryShare": "0.0062",
+          "top10Share": null,
+          "holdersScanned": 1000,
+          "holderScanComplete": false
+        },
+        "price": {
+          "pair": "SAUCE-USD",
+          "usd": 0.00753195,
+          "source": "coinmarketcap"
+        },
+        "market": {
+          "source": "coinmarketcap",
+          "cmcId": 21914,
+          "name": "SaucerSwap",
+          "symbol": "SAUCE",
+          "rank": 960,
+          "priceUsd": 0.00753195,
+          "marketCapUsd": 7022610,
+          "volume24hUsd": 16699,
+          "change1hPct": -0.4,
+          "change24hPct": 0.16,
+          "change7dPct": -0.38,
+          "volumeToMarketCap": 0.0024,
+          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "category": "token",
+          "tags": [
+            "decentralized-exchange-dex-token",
+            "defi",
+            "hedera-hashgraph-ecosystem",
+            "base-ecosystem"
+          ],
+          "dateAdded": "2022-09-22T07:50:46.000Z",
+          "website": "https://www.saucerswap.finance/",
+          "contracts": [
+            {
+              "chain": "Hedera Hashgraph",
+              "address": "0.0.731861"
+            },
+            {
+              "chain": "Base",
+              "address": "0xA4FF56eF7Ef4a2CaD03cFa130208C9BC1b45d293"
+            }
+          ],
+          "dexPairs": [],
+          "flags": [
+            "RANK_OVER_500",
+            "THIN_VOLUME_UNDER_1PCT_OF_MCAP"
+          ]
+        },
+        "riskFlags": [
+          "ADMIN_KEY"
+        ],
+        "summary": null,
+        "inputs": [],
+        "notes": [
+          "CMC's DEX API does not cover Hedera yet: no on-chain pair data",
+          "more than 1000 holders: top-10 share not computed",
+          "showcase run: no paid inference, so no model summary"
+        ]
+      },
+      {
+        "token": "BTC",
+        "asOf": "2026-12-09T17:32:19.422Z",
+        "facts": null,
+        "price": {
+          "pair": "BTC-USD",
+          "usd": 50425.10351703,
+          "source": "coinmarketcap"
+        },
+        "market": {
+          "source": "coinmarketcap",
+          "cmcId": 1,
+          "name": "Bitcoin",
+          "symbol": "BTC",
+          "rank": 1,
+          "priceUsd": 50425.10351703,
+          "marketCapUsd": 1014549300880,
+          "volume24hUsd": 32229316410,
+          "change1hPct": -0.72,
+          "change24hPct": 7.73,
+          "change7dPct": -15.24,
+          "volumeToMarketCap": 0.0318,
+          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "category": "coin",
+          "tags": [
+            "mineable",
+            "pow",
+            "sha-256",
+            "store-of-value",
+            "state-channel",
+            "coinbase-ventures-portfolio",
+            "three-arrows-capital-portfolio",
+            "polychain-capital-portfolio"
+          ],
+          "dateAdded": "2010-07-13T00:00:00.000Z",
+          "website": "https://bitcoin.org/",
+          "contracts": [],
+          "dexPairs": [],
+          "flags": []
+        },
+        "riskFlags": [],
+        "summary": null,
+        "inputs": [],
+        "notes": [
+          "symbol lookup: market data from CoinMarketCap only, no Hedera token facts",
+          "showcase run: no paid inference, so no model summary"
+        ]
+      },
+      {
+        "token": "ETH",
+        "asOf": "2026-12-09T17:32:21.379Z",
+        "facts": null,
+        "price": {
+          "pair": "ETH-USD",
+          "usd": 1493.2336558,
+          "source": "coinmarketcap"
+        },
+        "market": {
+          "source": "coinmarketcap",
+          "cmcId": 1027,
+          "name": "Ethereum",
+          "symbol": "ETH",
+          "rank": 2,
+          "priceUsd": 1493.2336558,
+          "marketCapUsd": 182604566573,
+          "volume24hUsd": 11970835192,
+          "change1hPct": -1.55,
+          "change24hPct": 5.2,
+          "change7dPct": -10.46,
+          "volumeToMarketCap": 0.0656,
+          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "category": "coin",
+          "tags": [
+            "pos",
+            "smart-contracts",
+            "ethereum-ecosystem",
+            "coinbase-ventures-portfolio",
+            "three-arrows-capital-portfolio",
+            "polychain-capital-portfolio",
+            "binance-labs-portfolio",
+            "blockchain-capital-portfolio"
+          ],
+          "dateAdded": "2015-08-07T00:00:00.000Z",
+          "website": "https://www.ethereum.org/",
+          "contracts": [
+            {
+              "chain": "BNB Smart Chain (BEP20)",
+              "address": "0x2170ed0880ac9a755fd29b2688956bd959f933f8"
+            },
+            {
+              "chain": "HECO",
+              "address": "0x64ff637fb478863b7468bc97d30a5bf3a428a1fd"
+            },
+            {
+              "chain": "Avalanche C-Chain",
+              "address": "0xf20d962a6c8f70c731bd838a3a388d7d48fa6e15"
+            },
+            {
+              "chain": "Viction",
+              "address": "0x2eaa73bd0db20c64f53febea7b5f5e5bccc7fb8b"
+            },
+            {
+              "chain": "Sora",
+              "address": "0x0200070000000000000000000000000000000000000000000000000000000000"
+            },
+            {
+              "chain": "RSK RBTC",
+              "address": "0x1D931Bf8656d795E50eF6D639562C5bD8Ac2B78f"
+            }
+          ],
+          "dexPairs": [],
+          "flags": []
+        },
+        "riskFlags": [],
+        "summary": null,
+        "inputs": [],
+        "notes": [
+          "symbol lookup: market data from CoinMarketCap only, no Hedera token facts",
+          "showcase run: no paid inference, so no model summary"
+        ]
+      },
+      {
+        "token": "PEPE",
+        "asOf": "2026-12-09T17:32:23.075Z",
+        "facts": null,
+        "price": {
+          "pair": "PEPE-USD",
+          "usd": 0.00000365,
+          "source": "coinmarketcap"
+        },
+        "market": {
+          "source": "coinmarketcap",
+          "cmcId": 24478,
+          "name": "Pepe",
+          "symbol": "PEPE",
+          "rank": 39,
+          "priceUsd": 0.00000365,
+          "marketCapUsd": 1508710670,
+          "volume24hUsd": 259373919,
+          "change1hPct": -1.09,
+          "change24hPct": -1.6,
+          "change7dPct": 5.44,
+          "volumeToMarketCap": 0.1719,
+          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "category": "token",
+          "tags": [
+            "memes",
+            "ethereum-ecosystem",
+            "solana-ecosystem",
+            "binance-ecosystem",
+            "binance-listing",
+            "etherlink-ecosystem"
+          ],
+          "dateAdded": "2023-04-17T06:18:08.000Z",
+          "website": "https://www.pepe.vip/",
+          "contracts": [
+            {
+              "chain": "Ethereum",
+              "address": "0x6982508145454ce325ddbe47a25d4ec3d2311933"
+            },
+            {
+              "chain": "Solana",
+              "address": "PEPEqnuuCDbBC89p1u9vpnP1KQ2oj1xTcQBsjt9X55m"
+            }
+          ],
+          "dexPairs": [
+            {
+              "pair": "PEPE/WETH",
+              "dex": "uniswap-v3",
+              "network": "Ethereum",
+              "priceUsd": 0.00000366,
+              "liquidityUsd": 2205114,
+              "volume24hUsd": 74866
+            },
+            {
+              "pair": "PEPE/WETH",
+              "dex": "uniswap-v3",
+              "network": "Ethereum",
+              "priceUsd": 0.0000037,
+              "liquidityUsd": 35193,
+              "volume24hUsd": 990
+            },
+            {
+              "pair": "PEPE/GME",
+              "dex": "uniswap-v3",
+              "network": "Ethereum",
+              "priceUsd": 0.0000039,
+              "liquidityUsd": 18076,
+              "volume24hUsd": 0
+            }
+          ],
+          "flags": []
+        },
+        "riskFlags": [],
+        "summary": null,
+        "inputs": [],
+        "notes": [
+          "symbol lookup: market data from CoinMarketCap only, no Hedera token facts",
+          "showcase run: no paid inference, so no model summary"
+        ]
+      }
+    ]
+  },
+  "newsToSignal": {
+    "sellers": [
+      {
+        "elf": "jingle.elves.naughtyornice.eth",
+        "priceUsdc": "0.01",
+        "model": "rhizo-inference:nvidia/nemotron-3-super-120b",
+        "promptVariant": "signal-v1",
+        "paidPriceInputBefore": null,
+        "santa": {
+          "epoch": 3,
+          "verdict": "NEUTRAL",
+          "fitness": "-0.075579",
+          "revenueExt": "0.000000",
+          "cost": "0.084000",
+          "flags": [
+            "EXCLUDED_PAYER:0.0.11746976"
+          ]
+        }
+      },
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "priceUsdc": "0.015",
+        "model": "rhizo-inference:poolside/laguna-xs-2.1",
+        "promptVariant": "signal-v2",
+        "paidPriceInputBefore": null,
+        "santa": {
+          "epoch": 3,
+          "verdict": "NEUTRAL",
+          "fitness": "0.000000",
+          "revenueExt": "0.000000",
+          "cost": "0.000000",
+          "flags": []
+        }
+      }
+    ],
+    "contexts": [
+      {
+        "topic": "HBAR",
+        "source": "coinmarketcap",
+        "cmcId": 4642,
+        "symbol": "HBAR",
+        "priceAtCallUsd": 0.04824305,
+        "change24hPct": -0.62,
+        "change7dPct": -3.91,
+        "momentum": "down",
+        "fearGreed": {
+          "value": 5,
+          "label": "Extreme fear"
+        },
+        "btcDominancePct": 56.56,
+        "totalMarketCapChange24hPct": 5.72,
+        "newsVsTrendIfYes": "against-the-trend",
+        "newsVsTrendIfNo": "agrees"
+      },
+      {
+        "topic": "BTC",
+        "source": "coinmarketcap",
+        "cmcId": 1,
+        "symbol": "BTC",
+        "priceAtCallUsd": 50425.10351703,
+        "change24hPct": 7.73,
+        "change7dPct": -15.24,
+        "momentum": "down",
+        "fearGreed": {
+          "value": 5,
+          "label": "Extreme fear"
+        },
+        "btcDominancePct": 56.56,
+        "totalMarketCapChange24hPct": 5.72,
+        "newsVsTrendIfYes": "against-the-trend",
+        "newsVsTrendIfNo": "agrees"
+      }
+    ]
+  },
+  "paid": [
+    {
+      "file": "evidence/cmc/paid/mistle-news-to-signal-topic-BTC.json",
+      "elf": "mistle.elves.naughtyornice.eth",
+      "service": "news-to-signal",
+      "request": "/elves/mistle/news-to-signal?topic=BTC",
+      "at": "2026-12-09T17:28:51.519Z",
+      "hederaTxId": "0.0.7162784@1796837326.685680525",
+      "receiptMatches": true,
+      "topic": "BTC",
+      "lean": "ABSTAIN",
+      "confidence": 0,
+      "market": {
+        "source": "coinmarketcap",
+        "cmcId": 1,
+        "symbol": "BTC",
+        "priceAtCallUsd": 50690.02536889,
+        "change24hPct": 8.66,
+        "change7dPct": -14.66,
+        "momentum": "down",
+        "fearGreed": {
+          "value": 5,
+          "label": "Extreme fear"
+        },
+        "btcDominancePct": 56.6,
+        "totalMarketCapChange24hPct": 6.13,
+        "newsVsTrend": "abstained"
+      },
+      "rationale": null,
+      "gradeAt": "2026-12-16T17:29:08.886Z"
+    },
+    {
+      "file": "evidence/cmc/paid/mistle-news-to-signal-topic-HBAR.json",
+      "elf": "mistle.elves.naughtyornice.eth",
+      "service": "news-to-signal",
+      "request": "/elves/mistle/news-to-signal?topic=HBAR",
+      "at": "2026-12-09T17:27:29.491Z",
+      "hederaTxId": "0.0.7162784@1796837242.448287259",
+      "receiptMatches": true,
+      "topic": "HBAR",
+      "lean": "YES",
+      "confidence": 0.54,
+      "market": {
+        "source": "coinmarketcap",
+        "cmcId": 4642,
+        "symbol": "HBAR",
+        "priceAtCallUsd": 0.04833507,
+        "change24hPct": -0.25,
+        "change7dPct": -3.63,
+        "momentum": "down",
+        "fearGreed": {
+          "value": 5,
+          "label": "Extreme fear"
+        },
+        "btcDominancePct": 56.59,
+        "totalMarketCapChange24hPct": 6.23,
+        "newsVsTrend": "against-the-trend"
+      },
+      "rationale": "[HBAR is up despite XRP falling 22% according to [1], indicating relative strength. The 7-day decline of -3.63% occurs amid extreme fear with news moving against the trend [2], yet the fixed YES lean persists based on the momentum shown in [1].",
+      "gradeAt": "2026-12-16T17:27:58.286Z"
+    },
+    {
+      "file": "evidence/cmc/paid/tinsel-token-brief-token-BTC.json",
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "service": "token-brief",
+      "request": "/elves/tinsel/token-brief?token=BTC",
+      "at": "2026-12-09T17:28:27.718Z",
+      "hederaTxId": "0.0.7162784@1796837301.775551747",
+      "receiptMatches": true,
+      "token": "BTC",
+      "price": {
+        "pair": "BTC-USD",
+        "usd": 50729.7481682,
+        "source": "coinmarketcap"
+      },
+      "market": {
+        "rank": 1,
+        "change24hPct": 8.75,
+        "change7dPct": -14.59,
+        "flags": []
+      },
+      "riskFlags": [],
+      "summary": null
+    },
+    {
+      "file": "evidence/cmc/paid/tinsel-token-brief-token-HBAR.json",
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "service": "token-brief",
+      "request": "/elves/tinsel/token-brief?token=HBAR",
+      "at": "2026-12-09T17:26:56.597Z",
+      "hederaTxId": "0.0.7162784@1796837209.484617190",
+      "receiptMatches": true,
+      "token": "HBAR",
+      "price": {
+        "pair": "HBAR-USD",
+        "usd": 0.04834404,
+        "source": "coinmarketcap"
+      },
+      "market": {
+        "rank": 31,
+        "change24hPct": -0.23,
+        "change7dPct": -3.59,
+        "flags": []
+      },
+      "riskFlags": [],
+      "summary": "HBAR is priced at 0.04834404 USD per token on the HBAR-USD pair via CoinMarketCap. The asset holds rank 31 with a market cap of 2,142,976,834 USD and 24-hour volume of 71,734,526 USD. Performance shows a 0.23% decline over 24 hours and a 3.59% decline over 7 days, and no risk flags are active."
+    },
+    {
+      "file": "evidence/cmc/paid/tinsel-token-brief-token-SAUCE.json",
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "service": "token-brief",
+      "request": "/elves/tinsel/token-brief?token=SAUCE",
+      "at": "2026-12-09T17:27:12.458Z",
+      "hederaTxId": "0.0.7162784@1796837227.211264506",
+      "receiptMatches": true,
+      "token": "SAUCE",
+      "price": {
+        "pair": "SAUCE-USD",
+        "usd": 0.00752926,
+        "source": "coinmarketcap"
+      },
+      "market": {
+        "rank": 961,
+        "change24hPct": 0.13,
+        "change7dPct": -0.42,
+        "flags": [
+          "RANK_OVER_500",
+          "THIN_VOLUME_UNDER_1PCT_OF_MCAP"
+        ]
+      },
+      "riskFlags": [],
+      "summary": "SAUCE trades at $0.0075 against USD with a market cap of roughly $7 million, placing it at rank 961. The 24‑hour trading volume of $16.6 k represents less than 1 % of its market cap, and its 7‑day price has slipped 0.42 %. These factors, combined with its low rank and thin‑volume flag, indicate limited liquidity and modest price stability."
+    }
+  ],
+  "evidenceSample": {
+    "file": "evidence/cmc/exchanges/01-v2_cryptocurrency_quotes_latest.json",
+    "request": "GET https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?id=4642&convert=USD\nX-CMC_PRO_API_KEY: <redacted>",
+    "response": {
+      "data": {
+        "4642": {
+          "tags": [
+            {
+              "slug": "dag",
+              "name": "DAG",
+              "category": "ALGORITHM"
+            },
+            {
+              "slug": "marketplace",
+              "name": "Marketplace",
+              "category": "INDUSTRY"
+            },
+            {
+              "slug": "enterprise-solutions",
+              "name": "Enterprise Solutions",
+              "category": "INDUSTRY"
+            },
+            {
+              "slug": "payments",
+              "name": "Payments",
+              "category": "INDUSTRY"
+            },
+            {
+              "slug": "dcg-portfolio",
+              "name": "DCG Portfolio",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "hedera-hashgraph-ecosystem",
+              "name": "Hedera Hashgraph Ecosystem",
+              "category": "PLATFORM"
+            },
+            {
+              "slug": "real-world-assets-protocols",
+              "name": "Real World Assets Protocols",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "layer-1",
+              "name": "Layer 1",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "made-in-america",
+              "name": "Made in America",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "binance-ecosystem",
+              "name": "Binance Ecosystem",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "binance-listing",
+              "name": "Binance Listing",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "iso-20022",
+              "name": "ISO 20022",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "sec-cftc-token-taxonomy",
+              "name": "SEC/CFTC Token Taxonomy",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "sec-cftc-digital-commodities",
+              "name": "SEC/CFTC Digital Commodities",
+              "category": "CATEGORY"
+            }
+          ],
+          "id": 4642,
+          "name": "Hedera",
+          "symbol": "HBAR",
+          "slug": "hedera",
+          "is_active": 1,
+          "infinite_supply": false,
+          "is_fiat": 0,
+          "circulating_supply": 44327631146.88865,
+          "total_supply": 50000000000,
+          "max_supply": 50000000000,
+          "date_added": "2019-09-17T00:00:00.000Z",
+          "num_market_pairs": 474,
+          "cmc_rank": 31,
+          "last_updated": "2026-12-09T17:32:07.665Z",
+          "tvl_ratio": null,
+          "platform": null,
+          "self_reported_circulating_supply": null,
+          "self_reported_market_cap": null,
+          "minted_market_cap": 2412152615.01,
+          "quote": {
+            "USD": {
+              "price": 0.048243052300117925,
+              "volume_24h": 71577342.46394561,
+              "volume_change_24h": -0.427980541191,
+              "cex_volume_24h": 71577342.46394561,
+              "dex_volume_24h": 0,
+              "percent_change_1h": -0.661652879741,
+              "percent_change_24h": -0.618063275907,
+              "percent_change_7d": -3.913731662717,
+              "percent_change_30d": -28.730532769951,
+              "percent_change_60d": -47.840981447613,
+              "percent_change_90d": -36.033932419782,
+              "market_cap": 2138500227.7596855,
+              "market_cap_dominance": 0.1187,
+              "fully_diluted_market_cap": 2412152615.01,
+              "tvl": null,
+              "last_updated": "2026-12-09T17:31:04.000Z"
+            }
+          }
+        }
+      },
+      "status": {
+        "timestamp": "2026-12-09T17:32:11.608Z",
+        "error_code": 0,
+        "error_message": null,
+        "elapsed": 9,
+        "credit_count": 1,
+        "notice": null
+      }
+    }
+  },
+  "santa": {
+    "epoch": 3,
+    "judgeVersion": "ca0b6ca37621939ddb8ce7217f68f7754193b4c2",
+    "gradingExample": [
+      {
+        "elf": "example-yes",
+        "topic": "HBAR",
+        "asOf": "2026-12-02T16:30:00.000Z",
+        "lean": "YES",
+        "confidence": 0.7,
+        "priceAtCallUsd": 0.05003372235198806,
+        "priceAtGradeUsd": 0.04855610916496127,
+        "gradedAt": "2026-12-09T16:30:00.000Z",
+        "movePct": -2.95,
+        "status": "final",
+        "outcome": "miss",
+        "brier": 0.49
+      },
+      {
+        "elf": "example-no",
+        "topic": "HBAR",
+        "asOf": "2026-12-02T16:30:00.000Z",
+        "lean": "NO",
+        "confidence": 0.7,
+        "priceAtCallUsd": 0.05003372235198806,
+        "priceAtGradeUsd": 0.04855610916496127,
+        "gradedAt": "2026-12-09T16:30:00.000Z",
+        "movePct": -2.95,
+        "status": "final",
+        "outcome": "hit",
+        "brier": 0.09
+      }
+    ],
+    "soldSignals": [
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "topic": "HBAR",
+        "asOf": "2026-12-09T17:27:58.286Z",
+        "lean": "YES",
+        "confidence": 0.54,
+        "priceAtCallUsd": 0.04833507,
+        "priceAtGradeUsd": 0.048243052300117925,
+        "gradedAt": "2026-12-09T17:31:04.000Z",
+        "movePct": -0.19,
+        "status": "provisional",
+        "outcome": "miss",
+        "brier": 0.2916
+      },
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "topic": "BTC",
+        "asOf": "2026-12-09T17:29:08.886Z",
+        "lean": "ABSTAIN",
+        "confidence": 0,
+        "priceAtCallUsd": 50690.02536889,
+        "priceAtGradeUsd": 50425.103517032716,
+        "gradedAt": "2026-12-09T17:31:04.000Z",
+        "movePct": -0.52,
+        "status": "abstained",
+        "outcome": null,
+        "brier": null
+      }
+    ],
+    "scorecard": [
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "calls": 2,
+        "graded": 1,
+        "hits": 0,
+        "hitRate": 0,
+        "meanBrier": 0.2916
+      }
+    ]
+  }
+}

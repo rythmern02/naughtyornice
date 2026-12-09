@@ -1,0 +1,133 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v2/cryptocurrency/info?id=21914",
+    "headers": {
+      "X-CMC_PRO_API_KEY": "<redacted>",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "httpStatus": 200,
+    "at": "2026-12-09T17:32:14.046Z",
+    "body": {
+      "data": {
+        "21914": {
+          "id": 21914,
+          "name": "SaucerSwap",
+          "symbol": "SAUCE",
+          "category": "token",
+          "description": "SaucerSwap (SAUCE) is a cryptocurrency launched in 2022and operates on the Hedera Hashgraph platform. SaucerSwap has a current supply of 932,376,547.240651. The last known price of SaucerSwap is 0.00752928 USD and is up 0.13 over the last 24 hours. It is currently trading on 53 active market(s) with $16,603.49 traded over the last 24 hours. More information can be found at https://www.saucerswap.finance/.",
+          "slug": "saucerswap",
+          "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/21914.png",
+          "subreddit": "SaucerSwap",
+          "notice": "",
+          "tags": [
+            "decentralized-exchange-dex-token",
+            "defi",
+            "hedera-hashgraph-ecosystem",
+            "base-ecosystem"
+          ],
+          "tag-names": [
+            "Decentralized Exchange (DEX) Token",
+            "DeFi",
+            "Hedera Hashgraph Ecosystem",
+            "Base Ecosystem"
+          ],
+          "tag-groups": [
+            "CATEGORY",
+            "CATEGORY",
+            "PLATFORM",
+            "PLATFORM"
+          ],
+          "urls": {
+            "website": [
+              "https://www.saucerswap.finance/"
+            ],
+            "twitter": [
+              "https://twitter.com/SaucerSwapLabs"
+            ],
+            "message_board": [
+              "https://www.saucerswap.finance/blog"
+            ],
+            "chat": [
+              "https://discord.gg/PvgKSTTMbf",
+              "https://t.me/SaucerSwapLabs"
+            ],
+            "facebook": [],
+            "explorer": [
+              "https://hashscan.io/mainnet/token/0.0.731861"
+            ],
+            "reddit": [
+              "https://reddit.com/r/SaucerSwap"
+            ],
+            "technical_doc": [
+              "https://www.saucerswap.finance/whitepaper.pdf"
+            ],
+            "source_code": [
+              "https://github.com/saucerswaplabs/"
+            ],
+            "announcement": [
+              "https://www.saucerswap.finance/blog"
+            ]
+          },
+          "platform": {
+            "id": "4642",
+            "name": "Hedera",
+            "symbol": "HBAR",
+            "slug": "hedera",
+            "token_address": "0.0.731861"
+          },
+          "date_added": "2022-09-22T07:50:46.000Z",
+          "twitter_username": "SaucerSwapLabs",
+          "is_hidden": 0,
+          "date_launched": "2022-08-01T00:00:00.000Z",
+          "contract_address": [
+            {
+              "contract_address": "0.0.731861",
+              "platform": {
+                "name": "Hedera Hashgraph",
+                "coin": {
+                  "id": "4642",
+                  "name": "Hedera",
+                  "symbol": "HBAR",
+                  "slug": "hedera"
+                }
+              }
+            },
+            {
+              "contract_address": "0xA4FF56eF7Ef4a2CaD03cFa130208C9BC1b45d293",
+              "platform": {
+                "name": "Base",
+                "coin": {
+                  "id": "27716",
+                  "name": "Base",
+                  "symbol": "-",
+                  "slug": "base"
+                }
+              }
+            }
+          ],
+          "self_reported_circulating_supply": 932376547.24,
+          "self_reported_tags": [
+            "Decentralized Exchange (DEX) Token",
+            "DeFi",
+            "AMM",
+            "DEX",
+            "Hedera Hashgraph Ecosystem"
+          ],
+          "self_reported_market_cap": 7022610.28524658,
+          "infinite_supply": false
+        }
+      },
+      "status": {
+        "timestamp": "2026-12-09T17:32:14.335Z",
+        "error_code": 0,
+        "error_message": null,
+        "elapsed": 58,
+        "credit_count": 1,
+        "notice": null
+      }
+    }
+  }
+}

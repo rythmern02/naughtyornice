@@ -1,7 +1,14 @@
 import { join } from "node:path";
 import { MirrorLedgerSource, SepoliaCheckoutSource } from "@non/indexer";
 import { type PolicyConfig, SpendLedger } from "@non/policy";
-import { type PqMessage, pqKeysFromSeed, toAtomic, toMirrorTxId, USDC } from "@non/shared";
+import {
+  CmcClient,
+  type PqMessage,
+  pqKeysFromSeed,
+  toAtomic,
+  toMirrorTxId,
+  USDC,
+} from "@non/shared";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import type { Address, Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
@@ -42,6 +49,8 @@ async function main() {
   const evmAccount = privateKeyToAccount(`0x${key.toStringRaw()}`);
   const client = clientFor(env.HEDERA_NETWORK, { accountId: env.ELF_ACCOUNT_ID, key });
   const mirror = new Mirror(env.HEDERA_MIRROR_URL);
+  // CoinMarketCap: market data for token-brief and news-to-signal, when CMC_API_KEY is set
+  const cmc = CmcClient.fromEnv(process.env);
   const epoch = epochClock(env.EPOCH_GENESIS_UNIX, env.EPOCH_SECONDS);
 
   // Fee payers we accept on transfers we sign: the ones the configured facilitators advertise.
@@ -178,6 +187,7 @@ async function main() {
     decisionsTopicId: env.ELF_DECISIONS_TOPIC_ID,
     facilitatorUrls: env.X402_FACILITATOR_URLS,
     mirror,
+    cmc,
     buyer,
     writer,
     decisions,

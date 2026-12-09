@@ -1,5 +1,6 @@
 export * from "./amounts.js";
 export * from "./canonical.js";
+export * from "./cmc.js";
 export * from "./constants.js";
 export * from "./decisions.js";
 export * from "./ensip.js";

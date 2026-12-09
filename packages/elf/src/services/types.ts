@@ -1,4 +1,4 @@
-import type { DecisionInput, Service } from "@non/shared";
+import type { CmcClient, DecisionInput, Service } from "@non/shared";
 import type { Request } from "express";
 import { z } from "zod";
 import type { Mode } from "../balance.js";
@@ -33,6 +33,8 @@ export interface PlanEnv {
   supplier(provides: Supplier["provides"]): Supplier | null;
   /** Inference supplier for the current mode, or null if the genome has no model. */
   inference: Supplier | null;
+  /** True when the elf has CoinMarketCap data, which replaces a paid price input. */
+  cmc?: boolean;
 }
 
 export class RequiredInputUnavailable extends Error {}
@@ -54,6 +56,8 @@ export class Job {
       mode: Exclude<Mode, "stopped">;
       buyer: Buyer;
       mirror: Mirror;
+      /** CoinMarketCap market data (credits, not USDC); null when not configured. */
+      cmc?: CmcClient | null;
       model: ModelEntry | null;
       inferenceSupplier: Supplier | null;
       supplierFor: (provides: Supplier["provides"]) => Supplier | null;
@@ -71,6 +75,9 @@ export class Job {
 
   get mirror() {
     return this.deps.mirror;
+  }
+  get cmc(): CmcClient | null {
+    return this.deps.cmc ?? null;
   }
   get now() {
     return this.deps.now();

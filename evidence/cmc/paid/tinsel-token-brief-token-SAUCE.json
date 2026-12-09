@@ -1,0 +1,82 @@
+{
+  "url": "<fleet>/elves/tinsel/token-brief?token=SAUCE",
+  "at": "2026-12-09T17:27:12.458Z",
+  "ms": 17033,
+  "status": 200,
+  "data": {
+    "elf": "tinsel.elves.naughtyornice.eth",
+    "service": "token-brief",
+    "mode": "normal",
+    "requestHash": "0xa6be103bc67bdf1695669c0f9f323bacb480939e2f3b5937efdac265af35b20a",
+    "brief": {
+      "token": "SAUCE",
+      "asOf": "2026-12-09T17:27:12.811Z",
+      "facts": null,
+      "price": {
+        "pair": "SAUCE-USD",
+        "usd": 0.00752926,
+        "source": "coinmarketcap"
+      },
+      "market": {
+        "source": "coinmarketcap",
+        "cmcId": 21914,
+        "name": "SaucerSwap",
+        "symbol": "SAUCE",
+        "rank": 961,
+        "priceUsd": 0.00752926,
+        "marketCapUsd": 7020104,
+        "volume24hUsd": 16603,
+        "change1hPct": -0.35,
+        "change24hPct": 0.13,
+        "change7dPct": -0.42,
+        "volumeToMarketCap": 0.0024,
+        "lastUpdated": "2026-12-09T17:26:04.000Z",
+        "category": "token",
+        "tags": [
+          "decentralized-exchange-dex-token",
+          "defi",
+          "hedera-hashgraph-ecosystem",
+          "base-ecosystem"
+        ],
+        "dateAdded": "2022-09-22T07:50:46.000Z",
+        "website": "https://www.saucerswap.finance/",
+        "contracts": [
+          {
+            "chain": "Hedera Hashgraph",
+            "address": "0.0.731861"
+          },
+          {
+            "chain": "Base",
+            "address": "0xA4FF56eF7Ef4a2CaD03cFa130208C9BC1b45d293"
+          }
+        ],
+        "dexPairs": [],
+        "flags": [
+          "RANK_OVER_500",
+          "THIN_VOLUME_UNDER_1PCT_OF_MCAP"
+        ]
+      },
+      "riskFlags": [],
+      "summary": "SAUCE trades at $0.0075 against USD with a market cap of roughly $7 million, placing it at rank 961. The 24‑hour trading volume of $16.6 k represents less than 1 % of its market cap, and its 7‑day price has slipped 0.42 %. These factors, combined with its low rank and thin‑volume flag, indicate limited liquidity and modest price stability.",
+      "inputs": [
+        {
+          "supplier": "inference",
+          "hederaTxId": "0.0.7162784@1796837232.667517182"
+        }
+      ],
+      "notes": [
+        "symbol lookup: market data from CoinMarketCap only, no Hedera token facts"
+      ]
+    }
+  },
+  "hederaTxId": "0.0.7162784@1796837227.211264506",
+  "receipt": {
+    "requestHash": "0xa6be103bc67bdf1695669c0f9f323bacb480939e2f3b5937efdac265af35b20a",
+    "responseHash": "0xc605352a8f95ba00ed346059b201ca2b63cfcaecb960943c5b63fee8bf3a2f7d",
+    "payer": "0.0.11746976",
+    "hederaTxId": "0.0.7162784@1796837227.211264506",
+    "ledgerTopic": "0.0.11746835"
+  },
+  "responseHash": "0xc605352a8f95ba00ed346059b201ca2b63cfcaecb960943c5b63fee8bf3a2f7d",
+  "receiptMatches": true
+}

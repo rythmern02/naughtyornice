@@ -1,0 +1,84 @@
+{
+  "url": "<fleet>/elves/mistle/news-to-signal?topic=BTC",
+  "at": "2026-12-09T17:28:51.519Z",
+  "ms": 19914,
+  "status": 200,
+  "data": {
+    "elf": "mistle.elves.naughtyornice.eth",
+    "service": "news-to-signal",
+    "mode": "normal",
+    "requestHash": "0xb311302c5e09a653a9477c359578372f0d8c3bce0622e7ca248d1c01cbb1f183",
+    "signal": {
+      "question": "Will BTC trade higher over the next 7 days?",
+      "topic": "BTC",
+      "asOf": "2026-12-09T17:29:08.886Z",
+      "lean": "ABSTAIN",
+      "confidence": 0,
+      "basis": {
+        "supplierStance": "neutral",
+        "agreement": 2,
+        "votes": 3
+      },
+      "citations": [
+        {
+          "n": 1,
+          "title": "Strategy is more than $20 billion underwater on bitcoin: Chart of the Day - Yahoo Finance",
+          "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOVlM1MUtocEUxeTU0dWx0YXZIbTcyZ1dBdHBkWjNUT3ZJZmszUWVEMWpVaDNvdHo5VWNvbG50bGdfMVVyTkRqMmo1UjZEdXloV1hzZ3h1Wmt6MHVvU21ZTEpYUzRWNlBQM3RqNEFKOUo3OWRvX2hoZ29yMXN2T09HaXB0c3J0SWc2V2tiODBmOVRUSDNCc0FFMDJaU2RrTElWMUpDQTVsSGFtaTJHOUh2akl0ZHdtRFpOc0FXUmJSTVlrd3poWjBMc2JSbnhZMEpz?oc=5",
+          "publishedAt": "2026-12-08T11:00:00.000Z"
+        },
+        {
+          "n": 2,
+          "title": "Bitcoin races back toward $50,000, with Strategy, Coinbase, and Robinhood leading the stock market - Yahoo Finance",
+          "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxNM0pVZ2JfeHNhMzBxUVhaNVBnUWNkYlY2TUI1TThEdjBBOW1nUXh6QVBSLWh5UUthbnEzRWpEdm54ZDNBOFhfT3F2MUptOW1ubUg3UGtabmpYanM2R2RYS2pRYWlhREZHOVZjNHB3R0ZCRjI2cGVnaU9BcVV3MGtDdU03RHJVNmFoQ3RPRWdGaGFNVm5ieEl5NTV5U2JqV1pqdHZKZmhJaTVzWmhfZmJReHB5OGRDekRQNG9xd2tUVFZINFFDS25HV3o4ZUd4blJOOXRwc194NDVFVjVLWk9GcU1aenM?oc=5",
+          "publishedAt": "2026-12-09T14:42:29.000Z"
+        },
+        {
+          "n": 3,
+          "title": "Burry Says “Charlie Munger Was Right. In The End, Bitcoin Is Rat Poison,” After Crypto Stocks Crashed On AI And Quantum Fears. If You Think The Answer Is Betting On Cybersecurity Stocks Instead, Burry Has A Different Idea - Yahoo Finance",
+          "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQVWp0czBhd2hmYXlxQm85Ml9KYTV2Ym5JamNvWFJkMG5PWTBrMGROVGliZy0zLXVBUFRQQTR2ZEVqNEh1LXdEMTNOTUUycHpReWktMFVHRlU2YmE4Rjh0MjFpYjlqSDZpUEctX2lka1JSSF9WN2JuVzZqbDdZX0lKT2lLYUV0WHdyYVo0dmJ2aFNQd2RjcllKZ01n?oc=5",
+          "publishedAt": "2026-12-09T15:30:50.000Z"
+        },
+        {
+          "n": 4,
+          "title": "Live updates: Bitcoin climbs above $50,000 ahead of Fed rate hike - CoinDesk",
+          "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQbFo5amtyWFZSZTBqMy1fNU1qUDJJNmRRLW9ZUTZKSm16MUdfR1B1NlAzWTBIQlpMeTlTcmdhMVdwWVZ2RkhRaVkyeExtREFlVk1PQWM2ZGZjUWVvend5UlUwZ2xnQTM1YVVUTC1rdXBIUlZIQ0swVTlLMGZqRnhNMXNqaGRVRHRadVh2eGRXblhBY2ZRQlllOEh4b1oybU9VRktCMlFRXzU?oc=5",
+          "publishedAt": "2026-12-09T16:43:09.000Z"
+        },
+        {
+          "n": 5,
+          "title": "Google researchers model 21-second quantum-computer attack on Bitcoin keys. But the machines don't exist",
+          "link": "https://www.coindesk.com/tech/2026/12/09/google-researchers-model-21-second-quantum-computer-attack-on-bitcoin-keys-but-the-machines-don-t-exist",
+          "publishedAt": "2026-12-09T13:13:39.000Z"
+        }
+      ],
+      "rationale": null,
+      "market": {
+        "source": "coinmarketcap",
+        "cmcId": 1,
+        "symbol": "BTC",
+        "priceAtCallUsd": 50690.02536889,
+        "change24hPct": 8.66,
+        "change7dPct": -14.66,
+        "momentum": "down",
+        "fearGreed": {
+          "value": 5,
+          "label": "Extreme fear"
+        },
+        "btcDominancePct": 56.6,
+        "totalMarketCapChange24hPct": 6.13,
+        "newsVsTrend": "abstained"
+      },
+      "gradeAt": "2026-12-16T17:29:08.886Z"
+    }
+  },
+  "hederaTxId": "0.0.7162784@1796837326.685680525",
+  "receipt": {
+    "requestHash": "0xb311302c5e09a653a9477c359578372f0d8c3bce0622e7ca248d1c01cbb1f183",
+    "responseHash": "0xaa84180e260d184f3920c824eb8644dbbd737e92855fbe6f509bc526326b622d",
+    "payer": "0.0.11746976",
+    "hederaTxId": "0.0.7162784@1796837326.685680525",
+    "ledgerTopic": "0.0.11746835"
+  },
+  "responseHash": "0xaa84180e260d184f3920c824eb8644dbbd737e92855fbe6f509bc526326b622d",
+  "receiptMatches": true
+}

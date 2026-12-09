@@ -1,0 +1,84 @@
+{
+  "url": "<fleet>/elves/mistle/news-to-signal?topic=HBAR",
+  "at": "2026-12-09T17:27:29.491Z",
+  "ms": 31117,
+  "status": 200,
+  "data": {
+    "elf": "mistle.elves.naughtyornice.eth",
+    "service": "news-to-signal",
+    "mode": "normal",
+    "requestHash": "0x5ee4cc396b5663cf5f3c48ba8a724f08bdcc9bd774a049d763bd260c5b2a7392",
+    "signal": {
+      "question": "Will HBAR trade higher over the next 7 days?",
+      "topic": "HBAR",
+      "asOf": "2026-12-09T17:27:58.286Z",
+      "lean": "YES",
+      "confidence": 0.54,
+      "basis": {
+        "supplierStance": "bullish",
+        "agreement": 3,
+        "votes": 3
+      },
+      "citations": [
+        {
+          "n": 1,
+          "title": "Could Hedera Beat XRP This December? HBAR Is Up as XRP Falls 22% - 24/7 Wall St.",
+          "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNLVplZXdELXdWZVpjMS1uQm45MXdZMDV5azVCTWVIbDd5eG1ScDJaS2NSZjB3dGtDYU9IMVRLa3VGUHROdzczNlZ6Y216M1RhYmZOX3JsTHV3UzB6UXRfZW55VGJTSHhzYTVEOGhzazc5NmE0ejJEMjh3NGJibW8yUHIwbXZwZWpNenBpVXByaDNVLWQ0cUFXVW5SMnhZOGtsU1dXcElVaWwycjdTQ3BKdFh5cGdCUmlkSmFNRHR3?oc=5",
+          "publishedAt": "2026-12-06T17:49:00.000Z"
+        },
+        {
+          "n": 2,
+          "title": "Hedera Hashgraph Price, HBAR to USD, Research, News & Fundraising | Blockworks Intel - Blockworks",
+          "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9oVzBBcmRtVU1KNmt1azlCTkZXcHNxcThzU3NOYWdtb0NNMlo1LWtKR3RFTHRYeklMXzJtTXNYWTVkN2xjSGtUdjFvTHZPRDhGb0dVSHFWOTNZY3JpWDJEa2NB?oc=5",
+          "publishedAt": "2026-10-02T12:41:44.000Z"
+        },
+        {
+          "n": 3,
+          "title": "Scaffold-HBAR Template Bounty - Hedera",
+          "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE13Nl9raTZGcE9JQVFCLWQwYmh4eHM0Wnk3WWFHQ09uWU9BZVU2OFZyZlBZLU9YMFdlRlJ5QjZzNkVJSi1PXzFkbUhZN3dJekNPSXRuRzFQOUs3cTNCM0NGOVNGM0o?oc=5",
+          "publishedAt": "2026-09-16T07:00:00.000Z"
+        },
+        {
+          "n": 4,
+          "title": "Will HBAR Soar by 2030? Explore Hedera’s Exciting Price Potential! - Phemex",
+          "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE05WXhTNkladmxKWTNpeXJvSElVeTF0RmZrVktWM1ZnNGZZMHRtVnl0M1V4cF95MUpkMWpvemE0Y2RsYVRRMW9TNXlJakxWR0VCWG45aER4b2djNDhOT0FnUkpicw?oc=5",
+          "publishedAt": "2026-08-03T07:00:00.000Z"
+        },
+        {
+          "n": 5,
+          "title": "Solana aims to get ahead of quantum threats, with Mastercard, Stripe, Coinbase on board",
+          "link": "https://www.coindesk.com/business/2026/12/09/solana-aims-to-get-ahead-of-quantum-threats-with-mastercard-stripe-coinbase-on-board",
+          "publishedAt": "2026-12-09T17:23:14.000Z"
+        }
+      ],
+      "rationale": "[HBAR is up despite XRP falling 22% according to [1], indicating relative strength. The 7-day decline of -3.63% occurs amid extreme fear with news moving against the trend [2], yet the fixed YES lean persists based on the momentum shown in [1].",
+      "market": {
+        "source": "coinmarketcap",
+        "cmcId": 4642,
+        "symbol": "HBAR",
+        "priceAtCallUsd": 0.04833507,
+        "change24hPct": -0.25,
+        "change7dPct": -3.63,
+        "momentum": "down",
+        "fearGreed": {
+          "value": 5,
+          "label": "Extreme fear"
+        },
+        "btcDominancePct": 56.59,
+        "totalMarketCapChange24hPct": 6.23,
+        "newsVsTrend": "against-the-trend"
+      },
+      "gradeAt": "2026-12-16T17:27:58.286Z"
+    }
+  },
+  "hederaTxId": "0.0.7162784@1796837242.448287259",
+  "receipt": {
+    "requestHash": "0x5ee4cc396b5663cf5f3c48ba8a724f08bdcc9bd774a049d763bd260c5b2a7392",
+    "responseHash": "0xa252f4f5bdee31618b6a887f37cc66062267dba6394967406e8dfc86cd60d5d2",
+    "payer": "0.0.11746976",
+    "hederaTxId": "0.0.7162784@1796837242.448287259",
+    "ledgerTopic": "0.0.11746835"
+  },
+  "responseHash": "0xa252f4f5bdee31618b6a887f37cc66062267dba6394967406e8dfc86cd60d5d2",
+  "receiptMatches": true
+}

@@ -1,0 +1,237 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/historical?id=4642&time_start=2026-12-09T16%3A00%3A00.000Z&time_end=2026-12-09T17%3A00%3A00.000Z&interval=5m&count=30&convert=USD",
+    "headers": {
+      "X-CMC_PRO_API_KEY": "<redacted>",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "httpStatus": 200,
+    "at": "2026-12-09T17:32:28.344Z",
+    "body": {
+      "data": {
+        "id": 4642,
+        "name": "Hedera",
+        "symbol": "HBAR",
+        "is_active": 1,
+        "is_fiat": 0,
+        "quotes": [
+          {
+            "timestamp": "2026-12-09T16:05:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.048863699413309446,
+                "percent_change_1h": -0.203655148663,
+                "percent_change_24h": 0.271088751611,
+                "percent_change_7d": -2.684112372409,
+                "percent_change_30d": -28.619645015584,
+                "volume_24h": 71220285.01,
+                "market_cap": 2166012044.061777,
+                "circulating_supply": 44327631146.81,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:05:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:10:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.04882610363657555,
+                "percent_change_1h": -0.496138642685,
+                "percent_change_24h": 0.152485644188,
+                "percent_change_7d": -2.647748883116,
+                "percent_change_30d": -28.48363536157,
+                "volume_24h": 70939502.5,
+                "market_cap": 2164345512.3380394,
+                "circulating_supply": 44327631146.81,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:10:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:15:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.04879183191792791,
+                "percent_change_1h": -0.405944243491,
+                "percent_change_24h": 0.026025040281,
+                "percent_change_7d": -2.908357898218,
+                "percent_change_30d": -28.477744364237,
+                "volume_24h": 70982458.57,
+                "market_cap": 2162826328.2350597,
+                "circulating_supply": 44327631146.81,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:15:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:20:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.048624973992945374,
+                "percent_change_1h": -0.430798080597,
+                "percent_change_24h": -0.348299070198,
+                "percent_change_7d": -3.093742517672,
+                "percent_change_30d": -28.616263984048,
+                "volume_24h": 71010788.77,
+                "market_cap": 2155429911.682512,
+                "circulating_supply": 44327631146.81,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:20:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:25:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.04863417316104336,
+                "percent_change_1h": -0.506533628338,
+                "percent_change_24h": -0.227926958992,
+                "percent_change_7d": -2.832499174746,
+                "percent_change_30d": -28.636765825445,
+                "volume_24h": 71302803.18,
+                "market_cap": 2155837689.0128164,
+                "circulating_supply": 44327631146.81,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:25:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:30:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.04855610916496127,
+                "percent_change_1h": -0.643055397781,
+                "percent_change_24h": -0.365115798844,
+                "percent_change_7d": -2.953234573738,
+                "percent_change_30d": -28.392434101596,
+                "volume_24h": 71400073.5,
+                "market_cap": 2152377296.9886436,
+                "circulating_supply": 44327631146.81,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:30:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:35:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.04858606011749206,
+                "percent_change_1h": -0.492953288817,
+                "percent_change_24h": -0.310536109486,
+                "percent_change_7d": -2.862369146086,
+                "percent_change_30d": -28.4305980908,
+                "volume_24h": 71602528.28,
+                "market_cap": 2153704951.768811,
+                "circulating_supply": 44327631146.89,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:35:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:40:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.04851053125378646,
+                "percent_change_1h": -0.727611174596,
+                "percent_change_24h": -0.507455824906,
+                "percent_change_7d": -2.820353887716,
+                "percent_change_30d": -28.652992563902,
+                "volume_24h": 71632116.75,
+                "market_cap": 2150356936.1575255,
+                "circulating_supply": 44327631146.89,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:40:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:45:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.04855957025667332,
+                "percent_change_1h": -0.614039529052,
+                "percent_change_24h": -0.305504132892,
+                "percent_change_7d": -3.004493230323,
+                "percent_change_30d": -28.459064473393,
+                "volume_24h": 71696851.28,
+                "market_cap": 2152530718.9893055,
+                "circulating_supply": 44327631146.89,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:45:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:50:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.048583792580931505,
+                "percent_change_1h": -0.859527161042,
+                "percent_change_24h": -0.141766263089,
+                "percent_change_7d": -3.416878210745,
+                "percent_change_30d": -28.232894377533,
+                "volume_24h": 71793104.59,
+                "market_cap": 2153604437.2445426,
+                "circulating_supply": 44327631146.89,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:50:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T16:55:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.048532518423404794,
+                "percent_change_1h": -0.816782623031,
+                "percent_change_24h": -0.310834716694,
+                "percent_change_7d": -3.690666514281,
+                "percent_change_30d": -28.453831138279,
+                "volume_24h": 71741689.56,
+                "market_cap": 2151331575.302331,
+                "circulating_supply": 44327631146.89,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T16:55:00.000Z"
+              }
+            }
+          },
+          {
+            "timestamp": "2026-12-09T17:00:00.000Z",
+            "quote": {
+              "USD": {
+                "price": 0.0484182551680449,
+                "percent_change_1h": -0.917324238086,
+                "percent_change_24h": -0.404249388322,
+                "percent_change_7d": -3.693650345504,
+                "percent_change_30d": -28.752925527676,
+                "volume_24h": 71778989.07,
+                "market_cap": 2146266555.865095,
+                "circulating_supply": 44327631146.89,
+                "total_supply": 50000000000,
+                "timestamp": "2026-12-09T17:00:00.000Z"
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "timestamp": "2026-12-09T17:32:28.605Z",
+        "error_code": 0,
+        "error_message": null,
+        "elapsed": 12,
+        "credit_count": 1,
+        "notice": null
+      }
+    }
+  }
+}

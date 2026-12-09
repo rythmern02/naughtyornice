@@ -1,9 +1,15 @@
 import { z } from "zod";
 import { type Mirror, MirrorNotFound, type TokenInfo } from "../mirror.js";
+import { type MarketBlock, marketBlock, resolveCmcId } from "./market.js";
 import type { Job, PlannedInput, ServiceDef } from "./types.js";
 
+/** HBAR, a Hedera token id, or (with CoinMarketCap configured) any CMC symbol such as BTC or SAUCE. */
 export const TokenBriefInput = z.object({
-  token: z.union([z.literal("HBAR"), z.string().regex(/^0\.0\.\d{1,12}$/)]),
+  token: z.union([
+    z.literal("HBAR"),
+    z.string().regex(/^0\.0\.\d{1,12}$/),
+    z.string().regex(/^[A-Z0-9]{2,10}$/),
+  ]),
 });
 export type TokenBriefInput = z.infer<typeof TokenBriefInput>;
 
@@ -49,6 +55,8 @@ export interface TokenBrief {
     holderScanComplete: boolean;
   } | null;
   price: { pair: string; usd: number; source: string } | null;
+  /** CoinMarketCap: quotes/latest + info (+ DEX pairs). Null when the elf has no CMC key. */
+  market: MarketBlock | null;
   riskFlags: RiskFlag[];
   summary: string | null;
   inputs: Array<{ supplier: string; hederaTxId: string }>;
@@ -128,19 +136,23 @@ async function holderStats(mirror: Mirror, t: TokenInfo) {
 export const tokenBriefService: ServiceDef<TokenBriefInput> = {
   name: "token-brief",
   path: "/token-brief",
-  usage: "?token=<HBAR|0.0.N>",
+  usage: "?token=<HBAR|0.0.N|SYMBOL>",
   description:
-    "Token brief: supply, holder concentration, key-based risk flags, HBAR price, model summary",
+    "Token brief: CoinMarketCap market data and flags, supply, holder concentration, key-based risk flags, model summary",
   parseInput(req) {
-    const r = TokenBriefInput.safeParse({ token: req.query.token });
+    const raw = typeof req.query.token === "string" ? req.query.token : undefined;
+    const r = TokenBriefInput.safeParse({
+      token: raw && !raw.startsWith("0.0.") ? raw.toUpperCase() : raw,
+    });
     return r.success
       ? { ok: true, input: r.data }
-      : { ok: false, error: "token must be HBAR or a Hedera token id 0.0.N" };
+      : { ok: false, error: "token must be HBAR, a Hedera token id 0.0.N or a CMC symbol" };
   },
   plan(input, env) {
     const p: PlannedInput[] = [];
     const price = env.supplier("price");
-    if (input.token === "HBAR" && price)
+    // With CoinMarketCap the HBAR price comes from CMC: the paid price input is not bought.
+    if (input.token === "HBAR" && price && !env.cmc)
       p.push({ supplier: price, category: "input", optional: false });
     if (env.inference) p.push({ supplier: env.inference, category: "inference", optional: true });
     return p;
@@ -158,14 +170,45 @@ export async function tokenBrief(input: TokenBriefInput, job: Job): Promise<Toke
     asOf: now.toISOString(),
     facts: null,
     price: null,
+    market: null,
     riskFlags: [],
     summary: null,
     inputs: [],
     notes: [],
   };
 
-  if (input.token === "HBAR") {
+  const cmc = job.cmc;
+  const isSymbol = input.token !== "HBAR" && !input.token.startsWith("0.0.");
+  if (cmc) {
+    try {
+      const id = await resolveCmcId(cmc, input.token);
+      if (id === null) {
+        if (isSymbol) throw new UnknownToken(input.token);
+        brief.notes.push("not listed on CoinMarketCap");
+      } else {
+        brief.market = await marketBlock(cmc, id, now, brief.notes);
+        if (brief.market.priceUsd !== null)
+          brief.price = {
+            pair: `${brief.market.symbol}-USD`,
+            usd: brief.market.priceUsd,
+            source: "coinmarketcap",
+          };
+      }
+    } catch (err) {
+      if (err instanceof UnknownToken) throw err;
+      if (isSymbol) throw new UnknownToken(input.token);
+      brief.notes.push(`CoinMarketCap unavailable: ${(err as Error).message.slice(0, 120)}`);
+    }
+  } else if (isSymbol) {
+    throw new UnknownToken(input.token);
+  }
+
+  if (isSymbol) {
+    brief.notes.push("symbol lookup: market data from CoinMarketCap only, no Hedera token facts");
+  } else if (input.token === "HBAR") {
     brief.notes.push("HBAR is the native asset: no token keys, treasury or custom fees.");
+  }
+  if (input.token === "HBAR" && !brief.price) {
     const p = await job.buy(priceSupplier, { query: { pair: "HBAR-USDC" } }, PriceQuote, {
       optional: false,
     });
@@ -173,43 +216,57 @@ export async function tokenBrief(input: TokenBriefInput, job: Job): Promise<Toke
       brief.price = { pair: "HBAR-USDC", usd: p.data.price, source: priceSupplier.id };
       brief.inputs.push({ supplier: priceSupplier.id, hederaTxId: p.hederaTxId });
     }
-  } else {
-    let t: TokenInfo;
+  } else if (!isSymbol && input.token !== "HBAR") {
+    let t: TokenInfo | null = null;
     try {
       t = await job.mirror.token(input.token);
     } catch (err) {
-      if (err instanceof MirrorNotFound) throw new UnknownToken(input.token);
-      throw err;
+      if (!(err instanceof MirrorNotFound)) throw err;
+      if (!brief.market) throw new UnknownToken(input.token);
+      brief.notes.push(
+        "token not on this elf's Hedera mirror: market data only (CMC lists the mainnet token)",
+      );
     }
-    const stats = t.type === "FUNGIBLE_COMMON" ? await holderStats(job.mirror, t) : null;
-    brief.facts = {
-      name: t.name,
-      symbol: t.symbol,
-      type: t.type,
-      decimals: Number(t.decimals),
-      totalSupply: t.total_supply,
-      maxSupply: t.max_supply,
-      treasury: t.treasury_account_id,
-      createdAt: new Date(Number(t.created_timestamp.split(".")[0]) * 1000).toISOString(),
-      treasuryShare: stats?.treasuryShare ?? null,
-      top10Share: stats?.top10Share ?? null,
-      holdersScanned: stats?.holdersScanned ?? 0,
-      holderScanComplete: stats?.holderScanComplete ?? false,
-    };
-    brief.riskFlags = riskFlags(t, Math.floor(now.getTime() / 1000), {
-      treasury: brief.facts.treasuryShare,
-      top10: brief.facts.top10Share,
-    });
-    if (stats && !stats.holderScanComplete) {
-      brief.notes.push(`more than ${stats.holdersScanned} holders: top-10 share not computed`);
+    if (t) {
+      const stats = t.type === "FUNGIBLE_COMMON" ? await holderStats(job.mirror, t) : null;
+      brief.facts = {
+        name: t.name,
+        symbol: t.symbol,
+        type: t.type,
+        decimals: Number(t.decimals),
+        totalSupply: t.total_supply,
+        maxSupply: t.max_supply,
+        treasury: t.treasury_account_id,
+        createdAt: new Date(Number(t.created_timestamp.split(".")[0]) * 1000).toISOString(),
+        treasuryShare: stats?.treasuryShare ?? null,
+        top10Share: stats?.top10Share ?? null,
+        holdersScanned: stats?.holdersScanned ?? 0,
+        holderScanComplete: stats?.holderScanComplete ?? false,
+      };
+      brief.riskFlags = riskFlags(t, Math.floor(now.getTime() / 1000), {
+        treasury: brief.facts.treasuryShare,
+        top10: brief.facts.top10Share,
+      });
+      if (stats && !stats.holderScanComplete) {
+        brief.notes.push(`more than ${stats.holdersScanned} holders: top-10 share not computed`);
+      }
+      if (!brief.market) brief.notes.push("no market price for this HTS token");
     }
-    brief.notes.push("no market price source is registered for HTS tokens yet");
   }
 
   const facts = JSON.stringify({
     token: brief.token,
     facts: brief.facts,
     price: brief.price,
+    market: brief.market && {
+      rank: brief.market.rank,
+      marketCapUsd: brief.market.marketCapUsd,
+      volume24hUsd: brief.market.volume24hUsd,
+      change24hPct: brief.market.change24hPct,
+      change7dPct: brief.market.change7dPct,
+      category: brief.market.category,
+      flags: brief.market.flags,
+    },
     riskFlags: brief.riskFlags,
   });
   const s = await job.infer(

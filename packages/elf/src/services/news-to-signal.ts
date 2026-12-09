@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { agreement, type MarketContext, marketContext } from "./market.js";
 import type { PlannedInput, ServiceDef } from "./types.js";
 
 /**
@@ -78,12 +79,30 @@ export const newsToSignalService: ServiceDef<NewsInput> = {
     const citations = signal.headlines
       .slice(0, 5)
       .map((h, i) => ({ n: i + 1, title: h.title, link: h.link, publishedAt: h.publishedAt }));
+    // CoinMarketCap market context. It never changes the lean; it records the price Santa grades
+    // the call against and tells the buyer whether the news goes with or against the trend.
+    let market: (MarketContext & { newsVsTrend: ReturnType<typeof agreement> }) | null = null;
+    let marketNote: string | null = null;
+    if (job.cmc) {
+      try {
+        const m = await marketContext(job.cmc, input.topic);
+        market = { ...m, newsVsTrend: agreement(lean, m.momentum) };
+      } catch (err) {
+        marketNote = `CoinMarketCap unavailable: ${(err as Error).message.slice(0, 120)}`;
+      }
+    }
     const r = await job.infer(
-      "Write a 2-sentence rationale for a fixed market lean, citing headlines as [n]. Use only the headlines given. The lean is fixed; do not change it. No advice.",
+      "Write a 2-sentence rationale for a fixed market lean, citing headlines as [n]. Use only the headlines and market figures given. The lean is fixed; do not change it. No advice.",
       JSON.stringify({
         question: `Will ${input.topic} trade higher over the next 7 days?`,
         lean,
         citations,
+        market: market && {
+          change24hPct: market.change24hPct,
+          change7dPct: market.change7dPct,
+          fearGreed: market.fearGreed,
+          newsVsTrend: market.newsVsTrend,
+        },
       }),
       { optional: true },
     );
@@ -101,6 +120,10 @@ export const newsToSignalService: ServiceDef<NewsInput> = {
         },
         citations,
         rationale: r?.text ?? null,
+        market,
+        ...(marketNote && { notes: [marketNote] }),
+        /** Santa grades this call 7 days on with CMC /v2/cryptocurrency/quotes/historical. */
+        gradeAt: market ? new Date(job.now.getTime() + 7 * 86_400_000).toISOString() : null,
       },
     };
   },

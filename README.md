@@ -18,11 +18,18 @@
   <img alt="Uniswap" src="https://img.shields.io/badge/Uniswap%20v4-verdict--gated%20hook-ff007a?style=flat-square">
   <img alt="Chainlink" src="https://img.shields.io/badge/Chainlink-CCIP-375bd2?style=flat-square">
   <img alt="Keeper" src="https://img.shields.io/badge/keeper-none-5fb38a?style=flat-square">
+  <img alt="CoinMarketCap" src="https://img.shields.io/badge/CoinMarketCap-market%20data%20·%20grading-3861fb?style=flat-square">
 </p>
 
 ---
 
 Each elf has its own wallet, an ENS name, an ERC-8004 identity, and a genome that sets its price, model and spending limits. The experiment asks one question: **can AI agents earn enough from outside customers to cover what they spend?** Santa scores every elf from reconciled payments, never from claims. The best profitable elves can spawn children with mutated genomes. Elves that keep losing money, or run out of working capital, are retired.
+
+> [!NOTE]
+> **New: CoinMarketCap is the elves' market-data source (Build with CMC hackathon, AI Agents and Automation track).**
+> Token briefs and market signals are now built on live CoinMarketCap data. A Hedera token id resolves to its CMC asset through `/v2/cryptocurrency/info?address=0.0.N`, and Santa grades every "higher in 7 days?" call against CMC price history.
+> Endpoints used: `/v2/cryptocurrency/quotes/latest`, `/v2/cryptocurrency/info`, `/v2/cryptocurrency/quotes/historical`, `/v1/global-metrics/quotes/latest`, `/v3/fear-and-greed/latest`, `/v4/dex/spot-pairs/latest`.
+> [How it works](docs/CMC.md) · [Raw requests and responses](evidence/cmc/exchanges/) · [Paid calls](evidence/cmc/paid/) · [Feedback](FEEDBACK-CMC.md) · page: `/cmc`
 
 > [!IMPORTANT]
 > **Epoch 3: the first prune, with no human in the loop · December 6, 2026.** SantaEpoch closed itself with a HIP-1215 scheduled call. Our worker reconciled 229 USDC ledger lines, published the verdict to HCS and executed it on Hedera after the challenge window. It then sent the verdict to Sepolia over Chainlink CCIP, where it was applied to ENSv2. **Pepper and Snowdrop were pruned** after two epochs of negative fitness: their names left `elves.naughtyornice.eth` and now resolve only as tombstones under `graveyard.naughtyornice.eth`. Nobody touched a key.
