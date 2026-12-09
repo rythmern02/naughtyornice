@@ -29,6 +29,7 @@ Each elf has its own wallet, an ENS name, an ERC-8004 identity, and a genome tha
 > **New: CoinMarketCap is the elves' market-data source (Build with CMC hackathon, AI Agents and Automation track).**
 > Token briefs and market signals are now built on live CoinMarketCap data. A Hedera token id resolves to its CMC asset through `/v2/cryptocurrency/info?address=0.0.N`, and Santa grades every "higher in 7 days?" call against CMC price history.
 > Endpoints used: `/v2/cryptocurrency/quotes/latest`, `/v2/cryptocurrency/info`, `/v2/cryptocurrency/quotes/historical`, `/v1/global-metrics/quotes/latest`, `/v3/fear-and-greed/latest`, `/v4/dex/spot-pairs/latest`.
+> **Live:** [https://naughtyornice-cmc-f1fb3c7070bd.herokuapp.com/cmc](https://naughtyornice-cmc-f1fb3c7070bd.herokuapp.com/cmc) (a separate deployment of this branch; the ETHGlobal fleet above is unchanged)
 > [How it works](docs/CMC.md) · [Raw requests and responses](evidence/cmc/exchanges/) · [Paid calls](evidence/cmc/paid/) · [Feedback](FEEDBACK-CMC.md) · page: `/cmc`
 
 > [!IMPORTANT]

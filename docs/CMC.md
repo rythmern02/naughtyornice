@@ -7,6 +7,12 @@ Hedera, and Santa judges them on reconciled books. **Everything on this page is 
 and is on the `cmc-api-hackathon` branch.** The integration is listed in full under
 [What is new](#what-is-new).
 
+**Live deployment:** [https://naughtyornice-cmc-f1fb3c7070bd.herokuapp.com/cmc](https://naughtyornice-cmc-f1fb3c7070bd.herokuapp.com/cmc). It is a separate Heroku app running this branch:
+the same six elves, accounts and HCS topics as the main fleet, with CoinMarketCap switched on. It runs
+only the web process. Santa still runs once, from the main deployment, and judges both.
+
+Hire a CMC-backed elf directly: `https://naughtyornice-cmc-f1fb3c7070bd.herokuapp.com/elves/tinsel/token-brief?token=SAUCE` (x402, testnet USDC).
+
 ## What CMC made possible
 
 1. **The elves sell CMC data.** Tinsel's and Pepper's `token-brief` gets price, market cap, volume,
@@ -48,8 +54,8 @@ for 60 seconds, and the client counts credits from CMC's own `status.credit_coun
 | --- | --- |
 | Every raw CMC request and response from the last showcase run, with the key redacted | [`evidence/cmc/exchanges/`](../evidence/cmc/exchanges/) |
 | Elves' briefs and signal context on live CMC data, Santa's verdicts and grades | [`evidence/cmc/showcase.json`](../evidence/cmc/showcase.json), rendered at `/cmc` |
-| Five paid calls to elves running with CMC, over x402 on Hedera testnet, with signed receipts | [`evidence/cmc/paid/`](../evidence/cmc/paid/) |
-| The two signals Santa will finalise on 16 Dec 2026 | [`evidence/cmc/signals.jsonl`](../evidence/cmc/signals.jsonl) |
+| Seven paid calls to elves running with CMC, over x402 on Hedera testnet, with signed receipts (`heroku-*` against the live deployment) | [`evidence/cmc/paid/`](../evidence/cmc/paid/) |
+| The signals Santa will finalise on 16 Dec 2026 | [`evidence/cmc/signals.jsonl`](../evidence/cmc/signals.jsonl) |
 
 For example, Tinsel's paid HBAR brief (Hedera testnet tx `0.0.7162784@1796837209.484617190`)
 returned `"price": {"pair": "HBAR-USD", "usd": 0.04834404, "source": "coinmarketcap"}` and this

@@ -1,0 +1,84 @@
+{
+  "url": "https://naughtyornice-cmc-f1fb3c7070bd.herokuapp.com/elves/mistle/news-to-signal?topic=HBAR",
+  "at": "2026-12-09T17:40:15.194Z",
+  "ms": 23343,
+  "status": 200,
+  "data": {
+    "elf": "mistle.elves.naughtyornice.eth",
+    "service": "news-to-signal",
+    "mode": "normal",
+    "requestHash": "0x5ee4cc396b5663cf5f3c48ba8a724f08bdcc9bd774a049d763bd260c5b2a7392",
+    "signal": {
+      "question": "Will HBAR trade higher over the next 7 days?",
+      "topic": "HBAR",
+      "asOf": "2026-12-09T17:40:36.622Z",
+      "lean": "ABSTAIN",
+      "confidence": 0,
+      "basis": {
+        "supplierStance": "neutral",
+        "agreement": 3,
+        "votes": 3
+      },
+      "citations": [
+        {
+          "n": 1,
+          "title": "Could Hedera Beat XRP This December? HBAR Is Up as XRP Falls 22% - 24/7 Wall St.",
+          "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNLVplZXdELXdWZVpjMS1uQm45MXdZMDV5azVCTWVIbDd5eG1ScDJaS2NSZjB3dGtDYU9IMVRLa3VGUHROdzczNlZ6Y216M1RhYmZOX3JsTHV3UzB6UXRfZW55VGJTSHhzYTVEOGhzazc5NmE0ejJEMjh3NGJibW8yUHIwbXZwZWpNenBpVXByaDNVLWQ0cUFXVW5SMnhZOGtsU1dXcElVaWwycjdTQ3BKdFh5cGdCUmlkSmFNRHR3?oc=5",
+          "publishedAt": "2026-12-06T17:49:00.000Z"
+        },
+        {
+          "n": 2,
+          "title": "Hedera Hashgraph Price, HBAR to USD, Research, News & Fundraising | Blockworks Intel - Blockworks",
+          "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9oVzBBcmRtVU1KNmt1azlCTkZXcHNxcThzU3NOYWdtb0NNMlo1LWtKR3RFTHRYeklMXzJtTXNYWTVkN2xjSGtUdjFvTHZPRDhGb0dVSHFWOTNZY3JpWDJEa2NB?oc=5",
+          "publishedAt": "2026-10-02T12:41:44.000Z"
+        },
+        {
+          "n": 3,
+          "title": "Scaffold-HBAR Template Bounty - Hedera",
+          "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE13Nl9raTZGcE9JQVFCLWQwYmh4eHM0Wnk3WWFHQ09uWU9BZVU2OFZyZlBZLU9YMFdlRlJ5QjZzNkVJSi1PXzFkbUhZN3dJekNPSXRuRzFQOUs3cTNCM0NGOVNGM0o?oc=5",
+          "publishedAt": "2026-09-16T07:00:00.000Z"
+        },
+        {
+          "n": 4,
+          "title": "Hedera HBAR Drops 3.4% Amid Weak Crypto Market Conditions - CoinMarketCap",
+          "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1McnpiVFdnYkllTWFPaGZIdkRMRDltM1FzMjNfQ0dNQi1Hbk1DbHBUSGo2QVFBLTNpX3JVZi1fVVVqNlZKX29NZENKc1RhRGlvVGZ5X2o3cnptdmRUc18xSl9ITlpmQTUtSEQ4aXVjbDk?oc=5",
+          "publishedAt": "2026-11-29T09:04:30.000Z"
+        },
+        {
+          "n": 5,
+          "title": "Solana aims to get ahead of quantum threats, with Mastercard, Stripe, Coinbase on board",
+          "link": "https://www.coindesk.com/business/2026/12/09/solana-aims-to-get-ahead-of-quantum-threats-with-mastercard-stripe-coinbase-on-board",
+          "publishedAt": "2026-12-09T17:23:14.000Z"
+        }
+      ],
+      "rationale": null,
+      "market": {
+        "source": "coinmarketcap",
+        "cmcId": 4642,
+        "symbol": "HBAR",
+        "priceAtCallUsd": 0.04821339,
+        "change24hPct": -1.21,
+        "change7dPct": -3.92,
+        "momentum": "down",
+        "fearGreed": {
+          "value": 5,
+          "label": "Extreme fear"
+        },
+        "btcDominancePct": 56.58,
+        "totalMarketCapChange24hPct": 5.26,
+        "newsVsTrend": "abstained"
+      },
+      "gradeAt": "2026-12-16T17:40:36.622Z"
+    }
+  },
+  "hederaTxId": "0.0.7162784@1796838008.294613428",
+  "receipt": {
+    "requestHash": "0x5ee4cc396b5663cf5f3c48ba8a724f08bdcc9bd774a049d763bd260c5b2a7392",
+    "responseHash": "0x84b08c5ba7c3cad930c51e90e755e4ab1cb5d64d0c61b4f4a7f083939f95530e",
+    "payer": "0.0.11746976",
+    "hederaTxId": "0.0.7162784@1796838008.294613428",
+    "ledgerTopic": "0.0.11746835"
+  },
+  "responseHash": "0x84b08c5ba7c3cad930c51e90e755e4ab1cb5d64d0c61b4f4a7f083939f95530e",
+  "receiptMatches": true
+}

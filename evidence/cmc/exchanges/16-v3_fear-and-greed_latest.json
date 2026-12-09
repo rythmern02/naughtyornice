@@ -9,18 +9,18 @@
   },
   "response": {
     "httpStatus": 200,
-    "at": "2026-12-09T17:32:26.719Z",
+    "at": "2026-12-09T17:41:05.422Z",
     "body": {
       "data": {
         "value": 5,
-        "update_time": "2026-12-09T17:23:10.221Z",
+        "update_time": "2026-12-09T17:38:10.038Z",
         "value_classification": "Extreme fear"
       },
       "status": {
-        "timestamp": "2026-12-09T17:32:26.888Z",
+        "timestamp": "2026-12-09T17:41:05.643Z",
         "error_code": "0",
         "error_message": "",
-        "elapsed": 4,
+        "elapsed": 3,
         "credit_count": 1
       }
     }

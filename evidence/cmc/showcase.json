@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T17:32:28.733Z",
+  "generatedAt": "2026-12-09T17:41:07.582Z",
   "endpoints": {
     "quotesLatest": "/v2/cryptocurrency/quotes/latest",
     "info": "/v2/cryptocurrency/info",
@@ -52,11 +52,11 @@
     "briefs": [
       {
         "token": "HBAR",
-        "asOf": "2026-12-09T17:32:11.348Z",
+        "asOf": "2026-12-09T17:40:49.298Z",
         "facts": null,
         "price": {
           "pair": "HBAR-USD",
-          "usd": 0.04824305,
+          "usd": 0.0482145,
           "source": "coinmarketcap"
         },
         "market": {
@@ -65,14 +65,14 @@
           "name": "Hedera",
           "symbol": "HBAR",
           "rank": 31,
-          "priceUsd": 0.04824305,
-          "marketCapUsd": 2138500228,
-          "volume24hUsd": 71577342,
-          "change1hPct": -0.66,
-          "change24hPct": -0.62,
+          "priceUsd": 0.0482145,
+          "marketCapUsd": 2137234683,
+          "volume24hUsd": 71337440,
+          "change1hPct": -0.61,
+          "change24hPct": -1.21,
           "change7dPct": -3.91,
-          "volumeToMarketCap": 0.0335,
-          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "volumeToMarketCap": 0.0334,
+          "lastUpdated": "2026-12-09T17:40:04.000Z",
           "category": "coin",
           "tags": [
             "dag",
@@ -106,7 +106,7 @@
       },
       {
         "token": "0.0.731861",
-        "asOf": "2026-12-09T17:32:13.757Z",
+        "asOf": "2026-12-09T17:40:51.755Z",
         "facts": {
           "name": "SAUCE",
           "symbol": "SAUCE",
@@ -123,7 +123,7 @@
         },
         "price": {
           "pair": "SAUCE-USD",
-          "usd": 0.00753195,
+          "usd": 0.00752883,
           "source": "coinmarketcap"
         },
         "market": {
@@ -131,15 +131,15 @@
           "cmcId": 21914,
           "name": "SaucerSwap",
           "symbol": "SAUCE",
-          "rank": 960,
-          "priceUsd": 0.00753195,
-          "marketCapUsd": 7022610,
-          "volume24hUsd": 16699,
-          "change1hPct": -0.4,
-          "change24hPct": 0.16,
-          "change7dPct": -0.38,
+          "rank": 959,
+          "priceUsd": 0.00752883,
+          "marketCapUsd": 7019702,
+          "volume24hUsd": 16790,
+          "change1hPct": -0.44,
+          "change24hPct": 0.12,
+          "change7dPct": -0.43,
           "volumeToMarketCap": 0.0024,
-          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "lastUpdated": "2026-12-09T17:40:04.000Z",
           "category": "token",
           "tags": [
             "decentralized-exchange-dex-token",
@@ -178,11 +178,11 @@
       },
       {
         "token": "BTC",
-        "asOf": "2026-12-09T17:32:19.422Z",
+        "asOf": "2026-12-09T17:40:57.718Z",
         "facts": null,
         "price": {
           "pair": "BTC-USD",
-          "usd": 50425.10351703,
+          "usd": 50760.94990775,
           "source": "coinmarketcap"
         },
         "market": {
@@ -191,14 +191,14 @@
           "name": "Bitcoin",
           "symbol": "BTC",
           "rank": 1,
-          "priceUsd": 50425.10351703,
-          "marketCapUsd": 1014549300880,
-          "volume24hUsd": 32229316410,
-          "change1hPct": -0.72,
-          "change24hPct": 7.73,
-          "change7dPct": -15.24,
-          "volumeToMarketCap": 0.0318,
-          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "priceUsd": 50760.94990775,
+          "marketCapUsd": 1021306505073,
+          "volume24hUsd": 32354109776,
+          "change1hPct": 0.05,
+          "change24hPct": 8.03,
+          "change7dPct": -14.64,
+          "volumeToMarketCap": 0.0317,
+          "lastUpdated": "2026-12-09T17:40:04.000Z",
           "category": "coin",
           "tags": [
             "mineable",
@@ -226,11 +226,11 @@
       },
       {
         "token": "ETH",
-        "asOf": "2026-12-09T17:32:21.379Z",
+        "asOf": "2026-12-09T17:41:00.014Z",
         "facts": null,
         "price": {
           "pair": "ETH-USD",
-          "usd": 1493.2336558,
+          "usd": 1502.20002439,
           "source": "coinmarketcap"
         },
         "market": {
@@ -239,14 +239,14 @@
           "name": "Ethereum",
           "symbol": "ETH",
           "rank": 2,
-          "priceUsd": 1493.2336558,
-          "marketCapUsd": 182604566573,
-          "volume24hUsd": 11970835192,
-          "change1hPct": -1.55,
-          "change24hPct": 5.2,
-          "change7dPct": -10.46,
-          "volumeToMarketCap": 0.0656,
-          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "priceUsd": 1502.20002439,
+          "marketCapUsd": 183701045911,
+          "volume24hUsd": 11995861403,
+          "change1hPct": -0.85,
+          "change24hPct": 5.47,
+          "change7dPct": -9.87,
+          "volumeToMarketCap": 0.0653,
+          "lastUpdated": "2026-12-09T17:40:04.000Z",
           "category": "coin",
           "tags": [
             "pos",
@@ -299,11 +299,11 @@
       },
       {
         "token": "PEPE",
-        "asOf": "2026-12-09T17:32:23.075Z",
+        "asOf": "2026-12-09T17:41:01.958Z",
         "facts": null,
         "price": {
           "pair": "PEPE-USD",
-          "usd": 0.00000365,
+          "usd": 0.00000364,
           "source": "coinmarketcap"
         },
         "market": {
@@ -312,14 +312,14 @@
           "name": "Pepe",
           "symbol": "PEPE",
           "rank": 39,
-          "priceUsd": 0.00000365,
-          "marketCapUsd": 1508710670,
-          "volume24hUsd": 259373919,
-          "change1hPct": -1.09,
-          "change24hPct": -1.6,
+          "priceUsd": 0.00000364,
+          "marketCapUsd": 1507177691,
+          "volume24hUsd": 257752196,
+          "change1hPct": -1.17,
+          "change24hPct": -2.33,
           "change7dPct": 5.44,
-          "volumeToMarketCap": 0.1719,
-          "lastUpdated": "2026-12-09T17:31:04.000Z",
+          "volumeToMarketCap": 0.171,
+          "lastUpdated": "2026-12-09T17:40:04.000Z",
           "category": "token",
           "tags": [
             "memes",
@@ -346,9 +346,9 @@
               "pair": "PEPE/WETH",
               "dex": "uniswap-v3",
               "network": "Ethereum",
-              "priceUsd": 0.00000366,
-              "liquidityUsd": 2205114,
-              "volume24hUsd": 74866
+              "priceUsd": 0.00000364,
+              "liquidityUsd": 2190754,
+              "volume24hUsd": 73026
             },
             {
               "pair": "PEPE/WETH",
@@ -420,16 +420,16 @@
         "source": "coinmarketcap",
         "cmcId": 4642,
         "symbol": "HBAR",
-        "priceAtCallUsd": 0.04824305,
-        "change24hPct": -0.62,
+        "priceAtCallUsd": 0.0482145,
+        "change24hPct": -1.21,
         "change7dPct": -3.91,
         "momentum": "down",
         "fearGreed": {
           "value": 5,
           "label": "Extreme fear"
         },
-        "btcDominancePct": 56.56,
-        "totalMarketCapChange24hPct": 5.72,
+        "btcDominancePct": 56.59,
+        "totalMarketCapChange24hPct": 5.34,
         "newsVsTrendIfYes": "against-the-trend",
         "newsVsTrendIfNo": "agrees"
       },
@@ -438,16 +438,16 @@
         "source": "coinmarketcap",
         "cmcId": 1,
         "symbol": "BTC",
-        "priceAtCallUsd": 50425.10351703,
-        "change24hPct": 7.73,
-        "change7dPct": -15.24,
+        "priceAtCallUsd": 50760.94990775,
+        "change24hPct": 8.03,
+        "change7dPct": -14.64,
         "momentum": "down",
         "fearGreed": {
           "value": 5,
           "label": "Extreme fear"
         },
-        "btcDominancePct": 56.56,
-        "totalMarketCapChange24hPct": 5.72,
+        "btcDominancePct": 56.59,
+        "totalMarketCapChange24hPct": 5.34,
         "newsVsTrendIfYes": "against-the-trend",
         "newsVsTrendIfNo": "agrees"
       }
@@ -455,10 +455,69 @@
   },
   "paid": [
     {
+      "file": "evidence/cmc/paid/heroku-mistle-news-to-signal-topic-HBAR.json",
+      "elf": "mistle.elves.naughtyornice.eth",
+      "service": "news-to-signal",
+      "request": "/elves/mistle/news-to-signal?topic=HBAR",
+      "ranOn": "naughtyornice-cmc-f1fb3c7070bd.herokuapp.com",
+      "at": "2026-12-09T17:40:15.194Z",
+      "hederaTxId": "0.0.7162784@1796838008.294613428",
+      "receiptMatches": true,
+      "topic": "HBAR",
+      "lean": "ABSTAIN",
+      "confidence": 0,
+      "market": {
+        "source": "coinmarketcap",
+        "cmcId": 4642,
+        "symbol": "HBAR",
+        "priceAtCallUsd": 0.04821339,
+        "change24hPct": -1.21,
+        "change7dPct": -3.92,
+        "momentum": "down",
+        "fearGreed": {
+          "value": 5,
+          "label": "Extreme fear"
+        },
+        "btcDominancePct": 56.58,
+        "totalMarketCapChange24hPct": 5.26,
+        "newsVsTrend": "abstained"
+      },
+      "rationale": null,
+      "gradeAt": "2026-12-16T17:40:36.622Z"
+    },
+    {
+      "file": "evidence/cmc/paid/heroku-tinsel-token-brief-token-SAUCE.json",
+      "elf": "tinsel.elves.naughtyornice.eth",
+      "service": "token-brief",
+      "request": "/elves/tinsel/token-brief?token=SAUCE",
+      "ranOn": "naughtyornice-cmc-f1fb3c7070bd.herokuapp.com",
+      "at": "2026-12-09T17:39:57.079Z",
+      "hederaTxId": "0.0.7162784@1796837993.588071770",
+      "receiptMatches": true,
+      "token": "SAUCE",
+      "price": {
+        "pair": "SAUCE-USD",
+        "usd": 0.00752882,
+        "source": "coinmarketcap"
+      },
+      "market": {
+        "rank": 958,
+        "change24hPct": 0.12,
+        "change7dPct": -0.43,
+        "flags": [
+          "RANK_OVER_500",
+          "THIN_VOLUME_UNDER_1PCT_OF_MCAP"
+        ]
+      },
+      "riskFlags": [],
+      "summary": "SAUCE is priced at $0.00752882 per unit on CoinMarketCap and holds a market rank of 958 with a market capitalization of roughly $7.0 million. The 24‑hour trading volume of $16,790 is well below 1 % of its market cap, reflecting thin liquidity, and the token carries the “RANK_OVER_500” and “THIN_VOLUME_UNDER_1PCT_OF_MCAP” flags. Price change is modest at +0.12 % over the last 24 hours but has declined 0.43 % over the past seven days, with no additional risk flags identified."
+    },
+    {
       "file": "evidence/cmc/paid/mistle-news-to-signal-topic-BTC.json",
       "elf": "mistle.elves.naughtyornice.eth",
       "service": "news-to-signal",
       "request": "/elves/mistle/news-to-signal?topic=BTC",
+      "ranOn": "local fleet",
       "at": "2026-12-09T17:28:51.519Z",
       "hederaTxId": "0.0.7162784@1796837326.685680525",
       "receiptMatches": true,
@@ -489,6 +548,7 @@
       "elf": "mistle.elves.naughtyornice.eth",
       "service": "news-to-signal",
       "request": "/elves/mistle/news-to-signal?topic=HBAR",
+      "ranOn": "local fleet",
       "at": "2026-12-09T17:27:29.491Z",
       "hederaTxId": "0.0.7162784@1796837242.448287259",
       "receiptMatches": true,
@@ -519,6 +579,7 @@
       "elf": "tinsel.elves.naughtyornice.eth",
       "service": "token-brief",
       "request": "/elves/tinsel/token-brief?token=BTC",
+      "ranOn": "local fleet",
       "at": "2026-12-09T17:28:27.718Z",
       "hederaTxId": "0.0.7162784@1796837301.775551747",
       "receiptMatches": true,
@@ -542,6 +603,7 @@
       "elf": "tinsel.elves.naughtyornice.eth",
       "service": "token-brief",
       "request": "/elves/tinsel/token-brief?token=HBAR",
+      "ranOn": "local fleet",
       "at": "2026-12-09T17:26:56.597Z",
       "hederaTxId": "0.0.7162784@1796837209.484617190",
       "receiptMatches": true,
@@ -565,6 +627,7 @@
       "elf": "tinsel.elves.naughtyornice.eth",
       "service": "token-brief",
       "request": "/elves/tinsel/token-brief?token=SAUCE",
+      "ranOn": "local fleet",
       "at": "2026-12-09T17:27:12.458Z",
       "hederaTxId": "0.0.7162784@1796837227.211264506",
       "receiptMatches": true,
@@ -588,7 +651,7 @@
     }
   ],
   "evidenceSample": {
-    "file": "evidence/cmc/exchanges/01-v2_cryptocurrency_quotes_latest.json",
+    "file": "evidence/cmc/exchanges/02-v2_cryptocurrency_quotes_latest.json",
     "request": "GET https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?id=4642&convert=USD\nX-CMC_PRO_API_KEY: <redacted>",
     "response": {
       "data": {
@@ -672,45 +735,45 @@
           "is_active": 1,
           "infinite_supply": false,
           "is_fiat": 0,
-          "circulating_supply": 44327631146.88865,
+          "circulating_supply": 44327631146.96602,
           "total_supply": 50000000000,
           "max_supply": 50000000000,
           "date_added": "2019-09-17T00:00:00.000Z",
           "num_market_pairs": 474,
           "cmc_rank": 31,
-          "last_updated": "2026-12-09T17:32:07.665Z",
+          "last_updated": "2026-12-09T17:40:48.307Z",
           "tvl_ratio": null,
           "platform": null,
           "self_reported_circulating_supply": null,
           "self_reported_market_cap": null,
-          "minted_market_cap": 2412152615.01,
+          "minted_market_cap": 2410725125.35,
           "quote": {
             "USD": {
-              "price": 0.048243052300117925,
-              "volume_24h": 71577342.46394561,
-              "volume_change_24h": -0.427980541191,
-              "cex_volume_24h": 71577342.46394561,
+              "price": 0.04821450250708849,
+              "volume_24h": 71337439.63329943,
+              "volume_change_24h": -1.737436463128,
+              "cex_volume_24h": 71337439.63329943,
               "dex_volume_24h": 0,
-              "percent_change_1h": -0.661652879741,
-              "percent_change_24h": -0.618063275907,
-              "percent_change_7d": -3.913731662717,
-              "percent_change_30d": -28.730532769951,
-              "percent_change_60d": -47.840981447613,
-              "percent_change_90d": -36.033932419782,
-              "market_cap": 2138500227.7596855,
-              "market_cap_dominance": 0.1187,
-              "fully_diluted_market_cap": 2412152615.01,
+              "percent_change_1h": -0.610236043694,
+              "percent_change_24h": -1.207109788828,
+              "percent_change_7d": -3.914597783852,
+              "percent_change_30d": -28.665162142788,
+              "percent_change_60d": -47.857391452431,
+              "percent_change_90d": -36.039721474325,
+              "market_cap": 2137234683.068687,
+              "market_cap_dominance": 0.119,
+              "fully_diluted_market_cap": 2410725125.35,
               "tvl": null,
-              "last_updated": "2026-12-09T17:31:04.000Z"
+              "last_updated": "2026-12-09T17:40:04.000Z"
             }
           }
         }
       },
       "status": {
-        "timestamp": "2026-12-09T17:32:11.608Z",
+        "timestamp": "2026-12-09T17:40:51.615Z",
         "error_code": 0,
         "error_message": null,
-        "elapsed": 9,
+        "elapsed": 32,
         "credit_count": 1,
         "notice": null
       }
@@ -723,13 +786,13 @@
       {
         "elf": "example-yes",
         "topic": "HBAR",
-        "asOf": "2026-12-02T16:30:00.000Z",
+        "asOf": "2026-12-02T16:40:00.000Z",
         "lean": "YES",
         "confidence": 0.7,
-        "priceAtCallUsd": 0.05003372235198806,
-        "priceAtGradeUsd": 0.04855610916496127,
-        "gradedAt": "2026-12-09T16:30:00.000Z",
-        "movePct": -2.95,
+        "priceAtCallUsd": 0.04991840698589925,
+        "priceAtGradeUsd": 0.04851053125378646,
+        "gradedAt": "2026-12-09T16:40:00.000Z",
+        "movePct": -2.82,
         "status": "final",
         "outcome": "miss",
         "brier": 0.49
@@ -737,13 +800,13 @@
       {
         "elf": "example-no",
         "topic": "HBAR",
-        "asOf": "2026-12-02T16:30:00.000Z",
+        "asOf": "2026-12-02T16:40:00.000Z",
         "lean": "NO",
         "confidence": 0.7,
-        "priceAtCallUsd": 0.05003372235198806,
-        "priceAtGradeUsd": 0.04855610916496127,
-        "gradedAt": "2026-12-09T16:30:00.000Z",
-        "movePct": -2.95,
+        "priceAtCallUsd": 0.04991840698589925,
+        "priceAtGradeUsd": 0.04851053125378646,
+        "gradedAt": "2026-12-09T16:40:00.000Z",
+        "movePct": -2.82,
         "status": "final",
         "outcome": "hit",
         "brier": 0.09
@@ -757,9 +820,9 @@
         "lean": "YES",
         "confidence": 0.54,
         "priceAtCallUsd": 0.04833507,
-        "priceAtGradeUsd": 0.048243052300117925,
-        "gradedAt": "2026-12-09T17:31:04.000Z",
-        "movePct": -0.19,
+        "priceAtGradeUsd": 0.04821450250708849,
+        "gradedAt": "2026-12-09T17:40:04.000Z",
+        "movePct": -0.25,
         "status": "provisional",
         "outcome": "miss",
         "brier": 0.2916
@@ -771,9 +834,23 @@
         "lean": "ABSTAIN",
         "confidence": 0,
         "priceAtCallUsd": 50690.02536889,
-        "priceAtGradeUsd": 50425.103517032716,
-        "gradedAt": "2026-12-09T17:31:04.000Z",
-        "movePct": -0.52,
+        "priceAtGradeUsd": 50760.94990775386,
+        "gradedAt": "2026-12-09T17:40:04.000Z",
+        "movePct": 0.14,
+        "status": "abstained",
+        "outcome": null,
+        "brier": null
+      },
+      {
+        "elf": "mistle.elves.naughtyornice.eth",
+        "topic": "HBAR",
+        "asOf": "2026-12-09T17:40:36.622Z",
+        "lean": "ABSTAIN",
+        "confidence": 0,
+        "priceAtCallUsd": 0.04821339,
+        "priceAtGradeUsd": 0.04821450250708849,
+        "gradedAt": "2026-12-09T17:40:04.000Z",
+        "movePct": 0,
         "status": "abstained",
         "outcome": null,
         "brier": null
@@ -782,7 +859,7 @@
     "scorecard": [
       {
         "elf": "mistle.elves.naughtyornice.eth",
-        "calls": 2,
+        "calls": 3,
         "graded": 1,
         "hits": 0,
         "hitRate": 0,

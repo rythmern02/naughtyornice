@@ -9,7 +9,7 @@
   },
   "response": {
     "httpStatus": 200,
-    "at": "2026-12-09T17:32:21.743Z",
+    "at": "2026-12-09T17:41:00.515Z",
     "body": {
       "data": {
         "1027": {
@@ -17,7 +17,7 @@
           "name": "Ethereum",
           "symbol": "ETH",
           "category": "coin",
-          "description": "Ethereum (ETH) is a cryptocurrency . Ethereum has a current supply of 122,288,006.20991495. The last known price of Ethereum is 1,499.81897794 USD and is up 5.61 over the last 24 hours. It is currently trading on 14573 active market(s) with $12,061,127,352.81 traded over the last 24 hours. More information can be found at https://www.ethereum.org/.",
+          "description": "Ethereum (ETH) is a cryptocurrency . Ethereum has a current supply of 122,288,006.20991495. The last known price of Ethereum is 1,499.7487643 USD and is up 5.23 over the last 24 hours. It is currently trading on 14573 active market(s) with $12,013,099,522.47 traded over the last 24 hours. More information can be found at https://www.ethereum.org/.",
           "slug": "ethereum",
           "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
           "subreddit": "ethereum",
@@ -571,10 +571,10 @@
         }
       },
       "status": {
-        "timestamp": "2026-12-09T17:32:22.944Z",
+        "timestamp": "2026-12-09T17:41:01.846Z",
         "error_code": 0,
         "error_message": null,
-        "elapsed": 6,
+        "elapsed": 8,
         "credit_count": 1,
         "notice": null
       }

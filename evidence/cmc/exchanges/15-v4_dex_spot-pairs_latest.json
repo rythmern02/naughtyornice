@@ -9,21 +9,21 @@
   },
   "response": {
     "httpStatus": 200,
-    "at": "2026-12-09T17:32:25.119Z",
+    "at": "2026-12-09T17:41:03.929Z",
     "body": {
       "data": [
         {
           "quote": [
             {
               "convert_id": "2781",
-              "price": 0.0000036637682717014197,
-              "price_by_quote_asset": 2.425758789e-9,
-              "last_updated": "2026-12-09T17:10:59.000Z",
-              "volume_24h": 74865.5630941135,
-              "percent_change_price_1h": -0.0081,
-              "percent_change_price_24h": -0.0136,
-              "liquidity": 2205113.7692088042,
-              "fully_diluted_value": 1541310306.5409832
+              "price": 0.0000036395487965690355,
+              "price_by_quote_asset": 2.422292121e-9,
+              "last_updated": "2026-12-09T17:35:11.000Z",
+              "volume_24h": 73025.82774654808,
+              "percent_change_price_1h": -0.0147,
+              "percent_change_price_24h": -0.0176,
+              "liquidity": 2190753.9928941946,
+              "fully_diluted_value": 1531121417.9781098
             }
           ],
           "scroll_id": "MTAw",
@@ -43,7 +43,7 @@
           "dex_slug": "uniswap-v3",
           "network_id": "1",
           "network_slug": "Ethereum",
-          "last_updated": "2026-12-09T17:10:59.000Z",
+          "last_updated": "2026-12-09T17:35:11.000Z",
           "created_at": null
         },
         {
@@ -3414,10 +3414,10 @@
         }
       ],
       "status": {
-        "timestamp": "2026-12-09T17:32:26.177Z",
+        "timestamp": "2026-12-09T17:41:04.747Z",
         "error_code": "0",
         "error_message": "",
-        "elapsed": 897,
+        "elapsed": 596,
         "credit_count": 1
       }
     }

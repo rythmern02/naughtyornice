@@ -9,7 +9,7 @@
   },
   "response": {
     "httpStatus": 200,
-    "at": "2026-12-09T17:32:13.758Z",
+    "at": "2026-12-09T17:40:51.755Z",
     "body": {
       "data": {
         "21914": {
@@ -17,7 +17,7 @@
           "name": "SaucerSwap",
           "symbol": "SAUCE",
           "category": "token",
-          "description": "SaucerSwap (SAUCE) is a cryptocurrency launched in 2022and operates on the Hedera Hashgraph platform. SaucerSwap has a current supply of 932,376,547.240651. The last known price of SaucerSwap is 0.00752928 USD and is up 0.13 over the last 24 hours. It is currently trading on 53 active market(s) with $16,603.49 traded over the last 24 hours. More information can be found at https://www.saucerswap.finance/.",
+          "description": "SaucerSwap (SAUCE) is a cryptocurrency launched in 2022and operates on the Hedera Hashgraph platform. SaucerSwap has a current supply of 932,376,547.240651. The last known price of SaucerSwap is 0.00752884 USD and is up 0.12 over the last 24 hours. It is currently trading on 53 active market(s) with $16,790.46 traded over the last 24 hours. More information can be found at https://www.saucerswap.finance/.",
           "slug": "saucerswap",
           "logo": "https://s2.coinmarketcap.com/static/img/coins/64x64/21914.png",
           "subreddit": "SaucerSwap",
@@ -116,15 +116,15 @@
             "DEX",
             "Hedera Hashgraph Ecosystem"
           ],
-          "self_reported_market_cap": 7022610.28524658,
+          "self_reported_market_cap": 7019701.779665179,
           "infinite_supply": false
         }
       },
       "status": {
-        "timestamp": "2026-12-09T17:32:13.930Z",
+        "timestamp": "2026-12-09T17:40:52.018Z",
         "error_code": 0,
         "error_message": null,
-        "elapsed": 11,
+        "elapsed": 14,
         "credit_count": 1,
         "notice": null
       }

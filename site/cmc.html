@@ -144,7 +144,7 @@ try {
     p.lean ? h("div", { class: "px" }, `${p.lean} · ${Math.round(p.confidence * 100)}%`, " ", h("span", { class: "src" }, p.market ? `news ${p.market.newsVsTrend} · F&G ${p.market.fearGreed?.value}` : "")) : null,
     p.market && !p.lean ? h("div", {}, ...flags(p.riskFlags, p.market.flags)) : null,
     h("p", {}, p.summary ?? p.rationale ?? ""),
-    h("dl", {}, h("dt", {}, "paid in"), h("dd", {}, tx(p.hederaTxId)), h("dt", {}, "receipt"), h("dd", {}, p.receiptMatches ? "signed, matches response" : "no"), h("dt", {}, "at"), h("dd", {}, new Date(p.at).toUTCString())))) : [h("div", { class: "empty" }, "No paid calls recorded yet.")]));
+    h("dl", {}, h("dt", {}, "paid in"), h("dd", {}, tx(p.hederaTxId)), h("dt", {}, "receipt"), h("dd", {}, p.receiptMatches ? "signed, matches response" : "no"), h("dt", {}, "at"), h("dd", {}, new Date(p.at).toUTCString()), h("dt", {}, "ran on"), h("dd", {}, p.ranOn ?? "–")))) : [h("div", { class: "empty" }, "No paid calls recorded yet.")]));
 
   $("#briefs").replaceChildren(...d.tokenBrief.briefs.map((b) => {
     const m = b.market;
