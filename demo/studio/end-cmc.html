@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>end</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#08080a; --text:#f1efea; --dim:#8d8a84; --faint:#55534f; --line:rgba(241,239,234,.1); }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--text); font-family:Geist, sans-serif; }
+  body::before { content:""; position:fixed; inset:0; background:radial-gradient(900px 520px at 50% 40%, rgba(241,239,234,.06), transparent 70%); }
+  canvas { position:fixed; inset:0; }
+  .wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .r { opacity:0; transform:translateY(18px); animation:in 1.1s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes in { to { opacity:1; transform:none; } }
+  .logo { display:flex; align-items:center; gap:18px; font:500 30px Geist; letter-spacing:-.01em; }
+  .logo svg { width:34px; height:34px; }
+  .logo em { font-family:"Instrument Serif"; font-style:italic; font-weight:400; color:var(--dim); margin:0 2px; }
+  h1 { font:300 104px/1.04 Geist; letter-spacing:-.04em; margin:56px 0 0; }
+  h1 em { font-family:"Instrument Serif"; font-style:italic; font-weight:400; }
+  .url { margin-top:46px; font:400 21px "Geist Mono"; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:14px 26px; }
+  .url b { color:var(--text); font-weight:500; }
+  .built { margin-top:70px; display:flex; gap:44px; align-items:center; font:400 15px "Geist Mono"; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
+  .built span { color:var(--text); letter-spacing:.02em; text-transform:none; font:500 22px Geist; }
+  .foot { position:absolute; bottom:56px; left:0; right:0; text-align:center; font:400 14px "Geist Mono"; color:var(--faint); letter-spacing:.06em; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div class="wrap">
+  <div class="logo r" style="animation-delay:.1s">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#f1efea" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2 2m2-2l2 2M12 22l-2-2m2 2l2-2"/></svg>
+    <span>Naughty<em>or</em>Nice</span>
+  </div>
+  <h1 class="r" style="animation-delay:.35s">Sells what CMC knows.<br><em>Graded on it.</em></h1>
+  <div class="url r" style="animation-delay:.9s"><b>naughtyornice-cmc</b>.herokuapp.com<b>/cmc</b> &nbsp;·&nbsp; github.com/rythmern02/naughtyornice</div>
+  <div class="built r" style="animation-delay:1.3s">Built with <span>CoinMarketCap API</span><span>Hedera</span><span>x402</span></div>
+</div>
+<div class="foot r" style="animation-delay:1.8s">#BuildwithCMC · AI Agents and Automation · everything shown runs on testnet</div>
+<script>
+  // slow snow
+  const c = document.getElementById("c"), g = c.getContext("2d");
+  const flakes = Array.from({ length: 220 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, r: .6 + Math.random() * 2.2, v: 12 + Math.random() * 30, p: Math.random() * 6 }));
+  let last = performance.now();
+  const f = (now) => { const dt = (now - last) / 1000; last = now; g.clearRect(0, 0, 1920, 1080);
+    for (const s of flakes) { s.y += s.v * dt; s.x += Math.sin(now / 1500 + s.p) * 8 * dt; if (s.y > 1090) { s.y = -10; s.x = Math.random() * 1920; }
+      g.globalAlpha = .18 + s.r / 6; g.fillStyle = "#f1efea"; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill(); }
+    requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+</script>
+</body>
+</html>

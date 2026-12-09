@@ -2,7 +2,7 @@
 const scene = process.env.SCENE;
 export default {
   async prepare(p) {
-    await p.goto(`http://127.0.0.1:5181/studio/term.html?scene=${scene}`, 200);
+    await p.goto(`http://127.0.0.1:5181/studio/term.html?scene=${scene}${process.env.CFG ? `&cfg=${process.env.CFG}` : ""}`, 200);
     await p.eval("window.__cur && (window.__cur.style.display = 'none')");
   },
   async run(p) {

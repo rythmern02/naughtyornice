@@ -1,0 +1,23 @@
+{
+ "command": "node demo/cmc/call.mjs https://naughtyornice-cmc\u2026herokuapp.com 0.0.731861",
+ "code": 0,
+ "seconds": 14.272,
+ "events": [
+  [
+   0.633,
+   "\u2192 GET /elves/tinsel/token-brief?token=0.0.731861\n"
+  ],
+  [
+   0.633,
+   "\u2190 402 Payment Required \u00b7 paying in USDC on hedera:testnet \u2026\n"
+  ],
+  [
+   14.254,
+   "\u2190 200 \u00b7 paid in 0.0.7162784@1796838535.314716410\n"
+  ],
+  [
+   14.257,
+   "receipt signed by the elf, matches response: true\n\n{\n  \"token\": \"0.0.731861\",\n  \"price\": {\n    \"pair\": \"SAUCE-USD\",\n    \"usd\": 0.00753888,\n    \"source\": \"coinmarketcap\"\n  },\n  \"market\": {\n    \"source\": \"coinmarketcap\",\n    \"cmcId\": 21914,\n    \"name\": \"SaucerSwap\",\n    \"rank\": 960,\n    \"marketCapUsd\": 7029070,\n    \"volume24hUsd\": 25991,\n    \"change24hPct\": 0.26,\n    \"change7dPct\": -0.29,\n    \"category\": \"token\",\n    \"contracts\": [\n      {\n        \"chain\": \"Hedera Hashgraph\",\n        \"address\": \"0.0.731861\"\n      },\n      {\n        \"chain\": \"Base\",\n        \"address\": \"0xA4FF56eF7Ef4a2CaD03cFa130208C9BC1b45d293\"\n      }\n    ],\n    \"flags\": [\n      \"RANK_OVER_500\",\n      \"THIN_VOLUME_UNDER_1PCT_OF_MCAP\"\n    ]\n  },\n  \"summary\": \"The token SAUCE trades at $0.00753888 on CoinMarketCap and holds a market rank of 960 with a market capitalization of about $7.03\u202fmillion. Its 24\u2011hour trading volume of $25,991 represents less than 1\u202f% of its market cap, and its price has risen 0.26\u202f% in the last day but fallen 0.29\u202f% over the past week. The listed flags indicate it is a thin\u2011volume token with a rank above 500, suggesting limited liquidity and higher volatility risk.\"\n}\n"
+  ]
+ ]
+}

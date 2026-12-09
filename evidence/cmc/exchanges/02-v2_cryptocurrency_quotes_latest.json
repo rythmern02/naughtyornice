@@ -1,0 +1,139 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?id=4642&convert=USD",
+    "headers": {
+      "X-CMC_PRO_API_KEY": "<redacted>",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "httpStatus": 200,
+    "at": "2026-12-09T17:40:49.299Z",
+    "body": {
+      "data": {
+        "4642": {
+          "tags": [
+            {
+              "slug": "dag",
+              "name": "DAG",
+              "category": "ALGORITHM"
+            },
+            {
+              "slug": "marketplace",
+              "name": "Marketplace",
+              "category": "INDUSTRY"
+            },
+            {
+              "slug": "enterprise-solutions",
+              "name": "Enterprise Solutions",
+              "category": "INDUSTRY"
+            },
+            {
+              "slug": "payments",
+              "name": "Payments",
+              "category": "INDUSTRY"
+            },
+            {
+              "slug": "dcg-portfolio",
+              "name": "DCG Portfolio",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "hedera-hashgraph-ecosystem",
+              "name": "Hedera Hashgraph Ecosystem",
+              "category": "PLATFORM"
+            },
+            {
+              "slug": "real-world-assets-protocols",
+              "name": "Real World Assets Protocols",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "layer-1",
+              "name": "Layer 1",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "made-in-america",
+              "name": "Made in America",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "binance-ecosystem",
+              "name": "Binance Ecosystem",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "binance-listing",
+              "name": "Binance Listing",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "iso-20022",
+              "name": "ISO 20022",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "sec-cftc-token-taxonomy",
+              "name": "SEC/CFTC Token Taxonomy",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "sec-cftc-digital-commodities",
+              "name": "SEC/CFTC Digital Commodities",
+              "category": "CATEGORY"
+            }
+          ],
+          "id": 4642,
+          "name": "Hedera",
+          "symbol": "HBAR",
+          "slug": "hedera",
+          "is_active": 1,
+          "infinite_supply": false,
+          "is_fiat": 0,
+          "circulating_supply": 44327631146.96602,
+          "total_supply": 50000000000,
+          "max_supply": 50000000000,
+          "date_added": "2019-09-17T00:00:00.000Z",
+          "num_market_pairs": 474,
+          "cmc_rank": 31,
+          "last_updated": "2026-12-09T17:40:48.307Z",
+          "tvl_ratio": null,
+          "platform": null,
+          "self_reported_circulating_supply": null,
+          "self_reported_market_cap": null,
+          "minted_market_cap": 2410725125.35,
+          "quote": {
+            "USD": {
+              "price": 0.04821450250708849,
+              "volume_24h": 71337439.63329943,
+              "volume_change_24h": -1.737436463128,
+              "cex_volume_24h": 71337439.63329943,
+              "dex_volume_24h": 0,
+              "percent_change_1h": -0.610236043694,
+              "percent_change_24h": -1.207109788828,
+              "percent_change_7d": -3.914597783852,
+              "percent_change_30d": -28.665162142788,
+              "percent_change_60d": -47.857391452431,
+              "percent_change_90d": -36.039721474325,
+              "market_cap": 2137234683.068687,
+              "market_cap_dominance": 0.119,
+              "fully_diluted_market_cap": 2410725125.35,
+              "tvl": null,
+              "last_updated": "2026-12-09T17:40:04.000Z"
+            }
+          }
+        }
+      },
+      "status": {
+        "timestamp": "2026-12-09T17:40:51.615Z",
+        "error_code": 0,
+        "error_message": null,
+        "elapsed": 32,
+        "credit_count": 1,
+        "notice": null
+      }
+    }
+  }
+}

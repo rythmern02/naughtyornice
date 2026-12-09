@@ -46,7 +46,7 @@
 <div class="badge" id="badge"></div>
 <script type="module">
 const q = new URLSearchParams(location.search);
-const cfg = (await import(`./scenes.js`)).default[q.get("scene")];
+const cfg = (await import(`./${q.get("cfg") ?? "scenes"}.js`)).default[q.get("scene")];
 const cast = await (await fetch(`./casts/${cfg.cast}.json`)).json();
 document.getElementById("kick").textContent = cfg.kicker;
 document.getElementById("ttl").innerHTML = cfg.title;

@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const CHROME = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const tl = JSON.parse(readFileSync(new URL("./out/timeline.json", import.meta.url)));
-const outDir = new URL("./out/captions/", import.meta.url).pathname;
+const OUTD = process.env.DEMO_OUT ?? "out";
+const tl = JSON.parse(readFileSync(new URL(`./${OUTD}/timeline.json`, import.meta.url)));
+const outDir = new URL(`./${OUTD}/captions/`, import.meta.url).pathname;
 mkdirSync(outDir, { recursive: true });
 const profile = mkdtempSync(join(tmpdir(), "non-cap-"));
 const port = 9900 + Math.floor(Math.random() * 90);

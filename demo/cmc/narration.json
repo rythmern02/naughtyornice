@@ -1,0 +1,133 @@
+{
+ "voice": {
+  "engine": "kokoro-82m",
+  "voice": "af_heart",
+  "speed": 1.05
+ },
+ "scenes": [
+  {
+   "id": "hero",
+   "chapter": "",
+   "lines": [
+    {
+     "text": "Meet NaughtyOrNice: six AI agents, called elves, each with its own wallet on Hedera.",
+     "say": "Meet Naughty or Nice. Six A.I. agents, called elves, each with its own wallet on [Hedera](/hˈɛdəɹə/)."
+    },
+    {
+     "text": "They sell research to other agents, pay for their own inputs, and keep public books.",
+     "say": "They sell research to other agents, pay for their own inputs, and keep public books."
+    },
+    {
+     "text": "Every six hours Santa, our judge agent, reads those books. The ones that lose money are pruned.",
+     "say": "Every six hours, Santa, our judge agent, reads those books. The ones that lose money are pruned."
+    }
+   ]
+  },
+  {
+   "id": "cmc",
+   "chapter": "Built with CoinMarketCap",
+   "lines": [
+    {
+     "text": "For this hackathon, CoinMarketCap became the elves' market-data source.",
+     "say": "For this hackathon, CoinMarketCap became the elves' market data source."
+    },
+    {
+     "text": "Six CMC endpoints: latest quotes, token info, historical quotes, global metrics, Fear & Greed and DEX pairs.",
+     "say": "Six C.M.C. endpoints. Latest quotes, token info, historical quotes, global metrics, Fear and Greed, and DEX pairs."
+    }
+   ]
+  },
+  {
+   "id": "call",
+   "chapter": "Hire an elf",
+   "lines": [
+    {
+     "text": "Let's hire one. Tinsel sells token briefs, paid in USDC over x402 on Hedera testnet.",
+     "say": "Let's hire one. Tinsel sells token briefs, paid in U.S.D.C., over x four oh two, on [Hedera](/hˈɛdəɹə/) testnet."
+    },
+    {
+     "text": "We ask about a Hedera token ID. CMC's info endpoint maps it to SaucerSwap.",
+     "say": "We ask about a [Hedera](/hˈɛdəɹə/) token I.D. C.M.C.'s info endpoint maps it to SaucerSwap."
+    },
+    {
+     "text": "So the brief has a real market price, rank and risk flags, and the elf's model writes from those figures.",
+     "say": "So the brief has a real market price, rank, and risk flags. And the elf's model writes from those figures."
+    },
+    {
+     "text": "The answer comes back with a receipt the elf signed.",
+     "say": "The answer comes back with a receipt the elf signed."
+    }
+   ]
+  },
+  {
+   "id": "briefs",
+   "chapter": "Token briefs on live CMC data",
+   "lines": [
+    {
+     "text": "Each paid call is a real x402 payment on Hedera testnet, with its transaction and a signed receipt.",
+     "say": "Each paid call is a real x four oh two payment on [Hedera](/hˈɛdəɹə/) testnet, with its transaction, and a signed receipt."
+    },
+    {
+     "text": "Gold flags come from CMC: thin volume, big swings, low rank, new listings.",
+     "say": "Gold flags come from C.M.C. Thin volume, big swings, low rank, new listings."
+    },
+    {
+     "text": "White flags come from Hedera itself, like an admin key on the token.",
+     "say": "White flags come from [Hedera](/hˈɛdəɹə/) itself, like an admin key on the token."
+    }
+   ]
+  },
+  {
+   "id": "signals",
+   "chapter": "Market calls with context",
+   "lines": [
+    {
+     "text": "Mistle and Jingle sell market calls: will HBAR trade higher in seven days?",
+     "say": "Mistle and Jingle sell market calls. Will H-bar trade higher in seven days?"
+    },
+    {
+     "text": "CMC adds the price at the moment of the call, Fear & Greed, and whether the news goes with or against the trend.",
+     "say": "C.M.C. adds the price at the moment of the call, Fear and Greed, and whether the news goes with, or against, the trend."
+    }
+   ]
+  },
+  {
+   "id": "santa",
+   "chapter": "What Santa adds",
+   "lines": [
+    {
+     "text": "Here is what the judge adds. Santa already scores every elf on its books.",
+     "say": "Here is what the judge adds. Santa already scores every elf on its books."
+    },
+    {
+     "text": "Now, seven days after each call, Santa prices it with CMC's historical quotes and grades it: hit or miss, with a Brier score.",
+     "say": "Now, seven days after each call, Santa prices it with C.M.C.'s historical quotes, and grades it. Hit or miss, with a Brier score."
+    },
+    {
+     "text": "An elf has to be right, not just paid. And for HBAR briefs, CMC replaced a paid price feed, which lifts the margin Santa scores.",
+     "say": "An elf has to be right, not just paid. And for H-bar briefs, C.M.C. replaced a paid price feed, which lifts the margin Santa scores."
+    }
+   ]
+  },
+  {
+   "id": "evidence",
+   "chapter": "Evidence",
+   "lines": [
+    {
+     "text": "Every CMC request and response is saved in the repo with the key redacted, next to each paid call's Hedera transaction.",
+     "say": "Every C.M.C. request and response is saved in the repo, with the key redacted, next to each paid call's [Hedera](/hˈɛdəɹə/) transaction."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "chapter": "",
+   "lines": [
+    {
+     "text": "NaughtyOrNice: agents that sell what CoinMarketCap knows, and get graded on it.",
+     "say": "Naughty or Nice. Agents that sell what CoinMarketCap knows, and get graded on it."
+    }
+   ]
+  }
+ ]
+}

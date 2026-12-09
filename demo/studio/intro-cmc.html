@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>intro</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#08080a; --text:#f1efea; --dim:#8d8a84; --faint:#55534f; --line:rgba(241,239,234,.1); --red:#e0493a; --pine:#3861fb; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--text); font-family:Geist, sans-serif; }
+  body::before { content:""; position:fixed; inset:0; background:radial-gradient(1000px 600px at 50% 46%, rgba(241,239,234,.07), transparent 70%); opacity:0; animation:fade 2.4s ease forwards; }
+  canvas { position:fixed; inset:0; }
+  .wrap { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .mark { width:64px; height:64px; margin-bottom:34px; }
+  .mark path { stroke-dasharray:60; stroke-dashoffset:60; animation:draw 1.1s cubic-bezier(.6,0,.2,1) forwards; }
+  .mark path:nth-child(2) { animation-delay:.12s } .mark path:nth-child(3) { animation-delay:.24s } .mark path:nth-child(4) { animation-delay:.36s }
+  h1 { font:300 150px/1 Geist; letter-spacing:-.045em; display:flex; gap:.22em; }
+  h1 .w { display:inline-flex; overflow:hidden; padding-bottom:.08em; }
+  h1 .w span { display:inline-block; transform:translateY(105%); animation:rise .95s cubic-bezier(.2,.85,.2,1) forwards; }
+  h1 em { font-family:"Instrument Serif"; font-style:italic; font-weight:400; color:var(--dim); }
+  .sub { margin-top:34px; font:400 20px "Geist Mono"; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); opacity:0; animation:fade .9s ease 1.25s forwards; display:flex; gap:18px; align-items:center; }
+  .sub i { width:7px; height:7px; border-radius:50%; background:var(--pine); box-shadow:0 0 12px var(--pine); }
+  .rule { width:0; height:1px; background:linear-gradient(90deg, transparent, rgba(241,239,234,.35), transparent); margin-top:30px; animation:grow 1.4s cubic-bezier(.2,.8,.2,1) 1s forwards; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  @keyframes rise { to { transform:none; } }
+  @keyframes fade { to { opacity:1; } }
+  @keyframes grow { to { width:720px; } }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div class="wrap">
+  <svg class="mark" viewBox="0 0 24 24" fill="none" stroke="#f1efea" stroke-width="1.2" stroke-linecap="round">
+    <path d="M12 2v20"/><path d="M3.3 7l17.4 10"/><path d="M3.3 17L20.7 7"/><path d="M12 2l-2 2m2-2l2 2M12 22l-2-2m2 2l2-2"/>
+  </svg>
+  <h1><span class="w"><span style="animation-delay:.25s">Naughty</span></span><span class="w"><span style="animation-delay:.4s"><em>or</em></span></span><span class="w"><span style="animation-delay:.55s">Nice</span></span></h1>
+  <div class="rule"></div>
+  <div class="sub"><i></i>Built with the CoinMarketCap API · live on Hedera testnet</div>
+</div>
+<script>
+  const c = document.getElementById("c"), g = c.getContext("2d");
+  const flakes = Array.from({ length: 260 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, r: .5 + Math.random() * 2.4, v: 14 + Math.random() * 36, p: Math.random() * 6 }));
+  let last = performance.now(); const born = last;
+  const f = (now) => { const dt = (now - last) / 1000; last = now; const a = Math.min(1, (now - born) / 1500);
+    g.clearRect(0, 0, 1920, 1080);
+    for (const s of flakes) { s.y += s.v * dt; s.x += Math.sin(now / 1500 + s.p) * 9 * dt; if (s.y > 1090) { s.y = -10; s.x = Math.random() * 1920; }
+      g.globalAlpha = a * (.14 + s.r / 6); g.fillStyle = "#f1efea"; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill(); }
+    requestAnimationFrame(f); };
+  document.fonts.ready.then(() => { window.__ready = true; requestAnimationFrame(f); });
+</script>
+</body>
+</html>
